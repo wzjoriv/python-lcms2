@@ -108,3 +108,13 @@ def test_format_table_generator_matches_header():
     assert set(_header.format_names(text)) == set(lcms2.FORMATS)
     assert "cmsCreateTransform" in _header.cmsapi_functions(text)
     assert newest_stable_tag(["lcms2.9", "lcms2.20", "lcms2.21rc1", "lcms2.20.1", "foo"]) == "lcms2.20.1"
+
+
+def test_integer_lists_into_lab_or_xyz_are_float_values():
+    np.testing.assert_allclose(
+        lcms2.convert([50, 20, -30], "Lab", "sRGB"), lcms2.convert([50.0, 20.0, -30.0], "Lab", "sRGB")
+    )
+    np.testing.assert_allclose(
+        lcms2.convert([0, 1, 0], "XYZ", "Lab"), lcms2.convert([0.0, 1.0, 0.0], "XYZ", "Lab")
+    )
+    assert lcms2.convert([255, 0, 0], "sRGB", "Lab").dtype == np.float64

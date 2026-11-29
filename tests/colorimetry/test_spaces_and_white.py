@@ -138,3 +138,14 @@ def test_ciecam02_validation():
     with pytest.raises(ValueError, match="white_point"):
         CIECAM02([1, 2], 64)
     assert "CIECAM02" in repr(CIECAM02(D65))
+
+
+def test_temperature_from_xyz_white():
+    from lcms2.colorimetry import D50, D65, D65_xyY, temperature_from_white_point
+
+    assert temperature_from_white_point(D65, space="XYZ") == pytest.approx(
+        temperature_from_white_point(D65_xyY), abs=3
+    )
+    assert temperature_from_white_point(D50, space="xyz") == pytest.approx(5001, abs=3)
+    with pytest.raises(ValueError, match="xyY"):
+        temperature_from_white_point(D65, space="Lab")

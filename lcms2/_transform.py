@@ -361,7 +361,7 @@ class Transform:
         ----------
         data : array-like
             ``(..., channels)`` pixels (``(H, W)`` works for gray). Lists of ints become uint8/uint16,
-            floats float64. Non-contiguous input is copied.
+            floats float64; lists into a Lab or XYZ source are always float64. Non-contiguous input is copied.
         out : numpy.ndarray, optional
             Preallocated C-contiguous output of the right shape and dtype.
         out_dtype : dtype, optional
@@ -395,7 +395,8 @@ class Transform:
                 )
             odt = format_info(out_fmt).dtype
         else:
-            arr = as_array(data)
+            lab_or_xyz = self.profiles[0].color_space in _FLOAT_SPACES
+            arr = as_array(data, np.float64 if lab_or_xyz and isinstance(data, (list, tuple)) else None)
             in_fmt, out_fmt, odt = self._infer(arr, out_dtype)
             if self._proof_chain is not None:
                 to_proof, from_proof = self._proof_chain
