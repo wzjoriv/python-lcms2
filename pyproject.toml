@@ -201,6 +201,56 @@ args = [
     "--cov-report=term-missing",
 ]
 
+[tool.devkit.tiers.py310]
+help = "The whole suite on the local py310 venv."
+args = [
+    "tests",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+]
+runner = [
+    "{venv:.venvs/py310}",
+    "-m",
+    "pytest",
+]
+
+[tool.devkit.tiers.py313]
+help = "The whole suite on the local py313 venv."
+args = [
+    "tests",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+]
+runner = [
+    "{venv:.venvs/py313}",
+    "-m",
+    "pytest",
+]
+
+[tool.devkit.tiers.py314]
+help = "The whole suite on the local py314 venv."
+args = [
+    "tests",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+]
+runner = [
+    "{venv:.venvs/py314}",
+    "-m",
+    "pytest",
+]
+
+[tool.devkit.tiers.interpreters]
+help = "The suite on every local interpreter."
+parts = [
+    "py310",
+    "py313",
+    "py314",
+]
+
 [tool.cibuildwheel]
 build = "cp310-* cp311-* cp312-* cp313-* cp314-* cp314t-* cp315-* cp315t-* pp311-*"
 enable = ["pypy"]
