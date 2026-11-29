@@ -8,6 +8,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from .. import _lcms2
+from ._convert import xyz_to_xyy
 from ._core import _triple
 
 __all__ = ["temperature_from_white_point", "white_point_from_temperature"]
@@ -44,18 +45,26 @@ def white_point_from_temperature(kelvin: ArrayLike) -> np.ndarray:
     return _lcms2.white_from_temp(np.asarray(kelvin, dtype=np.float64))
 
 
-def temperature_from_white_point(xyy: ArrayLike) -> np.ndarray:
+def temperature_from_white_point(xyy: ArrayLike, *, space: str = "xyY") -> np.ndarray:
     """Correlated color temperature of a white point.
 
     Parameters
     ----------
     xyy : array_like
-        xyY of shape ``(..., 3)``, or just ``(x, y)`` of shape ``(..., 2)``.
+        The white point: xyY of shape ``(..., 3)`` or ``(x, y)`` of shape ``(..., 2)``, or XYZ of shape
+        ``(..., 3)`` with ``space="XYZ"``.
+    space : {"xyY", "XYZ"}, optional
+        How ``xyy`` is given. Defaults to "xyY".
 
     Returns
     -------
     numpy.ndarray
         Temperature in kelvin (a scalar for a single white point).
+
+    Raises
+    ------
+    ValueError
+        If ``space`` is not "xyY" or "XYZ".
 
     See Also
     --------
@@ -66,7 +75,14 @@ def temperature_from_white_point(xyy: ArrayLike) -> np.ndarray:
     >>> from lcms2.colorimetry import D65_xyY, temperature_from_white_point
     >>> round(float(temperature_from_white_point(D65_xyY)))
     6504
+    >>> from lcms2.colorimetry import D65
+    >>> round(float(temperature_from_white_point(D65, space="XYZ")))
+    6502
     """
+    if space.upper() == "XYZ":
+        xyy = xyz_to_xyy(xyy)
+    elif space.lower() != "xyy":
+        raise ValueError(f'space must be "xyY" or "XYZ", got {space!r}')
     arr = np.asarray(xyy, dtype=np.float64)
     if arr.ndim >= 1 and arr.shape[-1] == 2:
         arr = np.concatenate([arr, np.ones(arr.shape[:-1] + (1,))], axis=-1)
