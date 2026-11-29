@@ -1,5 +1,5 @@
 """
-Every script in ``examples/`` runs cleanly and prints something.
+Every script in ``examples/`` runs cleanly, prints something and draws its figures headless.
 """
 
 from __future__ import annotations
@@ -11,6 +11,11 @@ import runpy
 from pathlib import Path
 
 import pytest
+
+matplotlib = pytest.importorskip("matplotlib")
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = sorted((ROOT / "examples").glob("[0-9][0-9]_*.py"))
@@ -25,6 +30,7 @@ def _run(script: Path, cwd: Path) -> str:
             runpy.run_path(str(script), run_name="__main__")
     finally:
         os.chdir(previous)
+        plt.close("all")
     return out.getvalue()
 
 
@@ -32,6 +38,7 @@ def test_examples_exist():
     assert len(SCRIPTS) >= 10
 
 
+@pytest.mark.filterwarnings("ignore:.*non-interactive.*:UserWarning")
 @pytest.mark.parametrize("script", SCRIPTS, ids=lambda path: path.name)
 def test_example_runs(script, tmp_path, monkeypatch):
     monkeypatch.setenv("LCMS2_EXAMPLES_OUT", str(tmp_path))

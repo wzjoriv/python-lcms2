@@ -4,6 +4,7 @@
 Build, evaluate, invert and compose ToneCurve objects, and use them to make RGB and gray profiles.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import lcms2
@@ -68,3 +69,25 @@ print(lcms2.convert([0.5, 0.5, 0.5], rgb, "srgb-linear").round(4))
 link = lcms2.Profile.linearization([gamma] * 3, color_space="RGB")
 print(link, link.device_class)
 print(lcms2.Transform([link])(np.array([[0.0, 0.5, 1.0]])).round(4))
+
+# %% [markdown]
+# The curves side by side on a fine grid. The sRGB curve stays close to gamma 2.2, the inverse of
+# gamma 2.2 bends the other way, and the dashed diagonal is the identity.
+
+# %%
+fine = np.linspace(0, 1, 256)
+curves = {
+    "gamma 2.2": gamma,
+    "sRGB": srgb,
+    "parametric": ToneCurve.parametric(1, [1.8]),
+    "gamma 2.2 inverse": gamma.inverse(),
+}
+fig, ax = plt.subplots(figsize=(4.5, 4.5))
+ax.plot(fine, fine, color="lightgray", linestyle="--")
+for label, curve in curves.items():
+    ax.plot(fine, curve(fine), label=label)
+ax.set_xlabel("input")
+ax.set_ylabel("output")
+ax.set_aspect("equal")
+ax.legend()
+plt.show()

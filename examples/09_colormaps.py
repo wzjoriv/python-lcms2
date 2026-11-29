@@ -8,6 +8,7 @@ import os
 import tempfile
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import lcms2
@@ -50,6 +51,19 @@ for m in maps:
     print(f"{m.name:15s} monotonic L: {m.is_lightness_monotonic()!s:5s} step spread: {m.uniformity():.3f}")
 
 # %% [markdown]
+# Every built-in as a strip of 256 steps.
+
+# %%
+names = lcms2.colormap.list()
+fig, axes = plt.subplots(len(names), 1, figsize=(6, 0.35 * len(names)), constrained_layout=True)
+for ax, name in zip(axes, names, strict=True):
+    ax.imshow(Colormap.get(name)(np.linspace(0, 1, 256))[None], aspect="auto")
+    ax.set_ylabel(name, rotation=0, ha="right", va="center", fontsize=8)
+    ax.set_xticks([])
+    ax.set_yticks([])
+plt.show()
+
+# %% [markdown]
 # Calling a colormap looks values up in an array of any shape. Values are scaled by `vmin` and `vmax` (0..1
 # by default), `bytes=True` returns uint8, `alpha` adds a channel and `nan_color` replaces NaN.
 
@@ -75,15 +89,36 @@ print(cmap.simulate("deuteranopia")(0.5).round(3))
 print(cmap.simulate("protanopia", severity=0.5)(0.5).round(3))
 
 # %% [markdown]
+# The same map as seen normally and with each deficiency.
+
+# %%
+views = {"normal": cmap} | {
+    kind: cmap.simulate(kind) for kind in ("deuteranopia", "protanopia", "tritanopia")
+}
+fig, axes = plt.subplots(len(views), 1, figsize=(6, 2), constrained_layout=True)
+for ax, (label, view) in zip(axes, views.items(), strict=True):
+    ax.imshow(view(np.linspace(0, 1, 256))[None], aspect="auto")
+    ax.set_ylabel(label, rotation=0, ha="right", va="center", fontsize=8)
+    ax.set_xticks([])
+    ax.set_yticks([])
+plt.show()
+
+# %% [markdown]
 # Save to PNG, CSV, JSON or TXT and load a map back. `to_matplotlib()` converts to a matplotlib colormap
-# and `register()` makes it available by name (matplotlib is optional).
+# and `register()` makes it available by name. It plots like any other colormap.
 
 # %%
 for suffix in ("png", "csv", "json"):
     print(cmap.save(out / f"dusk.{suffix}").name)
 print(Colormap.load(out / "dusk.json"))
-try:
-    mpl = cmap.to_matplotlib()
-    print(type(mpl).__name__, mpl.name)
-except ImportError:
-    print("matplotlib is not installed")
+mpl = cmap.to_matplotlib()
+print(type(mpl).__name__, mpl.name)
+
+# %%
+yy, xx = np.mgrid[-2:2:200j, -2:2:200j]
+field = np.exp(-(xx**2 + yy**2)) * np.cos(3 * xx)
+fig, ax = plt.subplots(figsize=(4, 3.4))
+shown = ax.imshow(field, cmap=mpl, extent=(-2, 2, -2, 2))
+ax.set_title("imshow with dusk")
+fig.colorbar(shown)
+plt.show()
