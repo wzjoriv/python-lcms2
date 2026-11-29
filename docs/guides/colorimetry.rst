@@ -37,6 +37,9 @@ Conversions and white points
    >>> from lcms2.colorimetry import temperature_from_white_point, D65_xyY
    >>> round(float(temperature_from_white_point(D65_xyY)))
    6504
+   >>> from lcms2.colorimetry import D65
+   >>> round(float(temperature_from_white_point(D65, space="XYZ")))   # an XYZ white
+   6502
 
 Tone curves
 -----------
