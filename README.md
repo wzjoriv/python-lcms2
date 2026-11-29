@@ -11,7 +11,8 @@ all backed by [LittleCMS 2](https://github.com/mm2/Little-CMS).
 [![PyPy](https://img.shields.io/badge/PyPy-3.11-blue)](https://pypi.org/project/python-lcms2/#files)
 [![Pyodide](https://img.shields.io/badge/Pyodide-3.12%20%7C%203.13%20%7C%203.14-blue)](https://pypi.org/project/python-lcms2/#files)
 [![LittleCMS 2.20](https://img.shields.io/badge/LittleCMS-2.20-blue)](https://github.com/mm2/Little-CMS)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Linux · Windows · macOS](https://img.shields.io/badge/OS-Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-blue)](https://pypi.org/project/python-lcms2/#files)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/wzjoriv/python-lcms2/blob/main/LICENSE)
 [![Documentation](https://img.shields.io/badge/docs-wzjoriv.github.io%2Fpython--lcms2-blue)](https://wzjoriv.github.io/python-lcms2)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
@@ -133,15 +134,23 @@ plt.imshow(np.random.rand(64, 64), cmap=cm.to_matplotlib())
 
 ## Examples
 
-A numbered learning path from first conversions to ICC authoring, each as a script and a notebook with outputs: [examples/](examples/README.md).
+[`examples/`](https://github.com/wzjoriv/python-lcms2/tree/main/examples) is an 11-step learning path, from one-call conversions to profiles, transforms, soft proofing, color spaces, ICC authoring, colorimetry, tone curves, colormaps, CGATS files and device links. Each step is a runnable script with a Jupyter notebook beside it that shows the results (see its [README](https://github.com/wzjoriv/python-lcms2/blob/main/examples/README.md)). All figures below are drawn by the examples.
+
+| | | |
+|:---:|:---:|:---:|
+| [![Soft proof and out-of-gamut pixels](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/docs/_static/examples/soft_proofing.png)](https://github.com/wzjoriv/python-lcms2/blob/main/examples/04_soft_proofing_and_gamut.ipynb)<br>[Soft proof and out-of-gamut pixels](https://github.com/wzjoriv/python-lcms2/blob/main/examples/04_soft_proofing_and_gamut.ipynb) | [![Gradients mixed in sRGB vs OKLab](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/docs/_static/examples/gradients.png)](https://github.com/wzjoriv/python-lcms2/blob/main/examples/05_color_spaces.ipynb)<br>[Gradients mixed in sRGB vs OKLab](https://github.com/wzjoriv/python-lcms2/blob/main/examples/05_color_spaces.ipynb) | [![CIEDE2000 heatmap](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/docs/_static/examples/delta_e.png)](https://github.com/wzjoriv/python-lcms2/blob/main/examples/07_colorimetry.ipynb)<br>[CIEDE2000 heatmap](https://github.com/wzjoriv/python-lcms2/blob/main/examples/07_colorimetry.ipynb) |
+| [![Tone curves](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/docs/_static/examples/tone_curves.png)](https://github.com/wzjoriv/python-lcms2/blob/main/examples/08_tone_curves.ipynb)<br>[Tone curves](https://github.com/wzjoriv/python-lcms2/blob/main/examples/08_tone_curves.ipynb) | [![Built-in perceptual colormaps](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/docs/_static/examples/colormaps.png)](https://github.com/wzjoriv/python-lcms2/blob/main/examples/09_colormaps.ipynb)<br>[Built-in perceptual colormaps](https://github.com/wzjoriv/python-lcms2/blob/main/examples/09_colormaps.ipynb) | [![Color-vision-deficiency preview](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/docs/_static/examples/color_blindness.png)](https://github.com/wzjoriv/python-lcms2/blob/main/examples/09_colormaps.ipynb)<br>[Color-vision-deficiency preview](https://github.com/wzjoriv/python-lcms2/blob/main/examples/09_colormaps.ipynb) |
 
 ## Documentation
 
-Guides and the API reference: <https://wzjoriv.github.io/python-lcms2>.
+- [Installation](https://wzjoriv.github.io/python-lcms2/stable/start/installation.html) and [quickstart](https://wzjoriv.github.io/python-lcms2/stable/start/quickstart.html)
+- Guides: [profiles](https://wzjoriv.github.io/python-lcms2/stable/guides/profiles.html), [transforms and proofing](https://wzjoriv.github.io/python-lcms2/stable/guides/transforms.html), [color spaces](https://wzjoriv.github.io/python-lcms2/stable/guides/spaces.html), [ICC authoring](https://wzjoriv.github.io/python-lcms2/stable/guides/icc-authoring.html), [colorimetry](https://wzjoriv.github.io/python-lcms2/stable/guides/colorimetry.html), [colormaps](https://wzjoriv.github.io/python-lcms2/stable/guides/colormaps.html), [CGATS files](https://wzjoriv.github.io/python-lcms2/stable/guides/cgats.html)
+- [Value ranges and pixel formats](https://wzjoriv.github.io/python-lcms2/stable/explanation/formats.html)
+- [API reference](https://wzjoriv.github.io/python-lcms2/stable/reference/api.html)
 
 ## Contributing
 
-Building from source and the developer commands are in [docs/contributing.rst](docs/contributing.rst).
+Building from source and the developer commands are in the [contributing guide](https://wzjoriv.github.io/python-lcms2/stable/contributing.html).
 
 ## License
 
