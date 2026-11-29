@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>lcms2.colorimetry._whites - python-lcms2 0.4.5</title>
+        <title>lcms2.colorimetry._whites - python-lcms2 0.4.6</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../index.html"><div class="brand">python-lcms2 0.4.5</div></a>
+      <a href="../../../index.html"><div class="brand">python-lcms2 0.4.6</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,10 +188,10 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../../index.html">
   
-  <span class="sidebar-brand-text">python-lcms2 0.4.5</span>
+  <span class="sidebar-brand-text">python-lcms2 0.4.6</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.4.5</span>
+  <span class="sidebar-versions-label">0.4.6</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
@@ -288,6 +288,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArrayLike</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">_lcms2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._convert</span><span class="w"> </span><span class="kn">import</span> <span class="n">xyz_to_xyy</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._core</span><span class="w"> </span><span class="kn">import</span> <span class="n">_triple</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"temperature_from_white_point"</span><span class="p">,</span> <span class="s2">"white_point_from_temperature"</span><span class="p">]</span>
@@ -329,18 +330,26 @@
 
 <div class="viewcode-block" id="temperature_from_white_point">
 <a class="viewcode-back" href="../../../reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.temperature_from_white_point">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">temperature_from_white_point</span><span class="p">(</span><span class="n">xyy</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">temperature_from_white_point</span><span class="p">(</span><span class="n">xyy</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">space</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"xyY"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Correlated color temperature of a white point.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    xyy : array_like</span>
-<span class="sd">        xyY of shape ``(..., 3)``, or just ``(x, y)`` of shape ``(..., 2)``.</span>
+<span class="sd">        The white point: xyY of shape ``(..., 3)`` or ``(x, y)`` of shape ``(..., 2)``, or XYZ of shape</span>
+<span class="sd">        ``(..., 3)`` with ``space="XYZ"``.</span>
+<span class="sd">    space : {"xyY", "XYZ"}, optional</span>
+<span class="sd">        How ``xyy`` is given. Defaults to "xyY".</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    numpy.ndarray</span>
 <span class="sd">        Temperature in kelvin (a scalar for a single white point).</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``space`` is not "xyY" or "XYZ".</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -351,7 +360,14 @@
 <span class="sd">    &gt;&gt;&gt; from lcms2.colorimetry import D65_xyY, temperature_from_white_point</span>
 <span class="sd">    &gt;&gt;&gt; round(float(temperature_from_white_point(D65_xyY)))</span>
 <span class="sd">    6504</span>
+<span class="sd">    &gt;&gt;&gt; from lcms2.colorimetry import D65</span>
+<span class="sd">    &gt;&gt;&gt; round(float(temperature_from_white_point(D65, space="XYZ")))</span>
+<span class="sd">    6502</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">space</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"XYZ"</span><span class="p">:</span>
+        <span class="n">xyy</span> <span class="o">=</span> <span class="n">xyz_to_xyy</span><span class="p">(</span><span class="n">xyy</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">space</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"xyy"</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'space must be "xyY" or "XYZ", got </span><span class="si">{</span><span class="n">space</span><span class="si">!r}</span><span class="s1">'</span><span class="p">)</span>
     <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">xyy</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&gt;=</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
         <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">arr</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span><span class="p">,))],</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
@@ -390,7 +406,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=75e55550"></script>
+</div><script src="../../../_static/documentation_options.js?v=5554cfbb"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

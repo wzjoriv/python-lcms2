@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="lcms2.spaces" href="lcms2.spaces.html"><link rel="prev" title="lcms2.set_adaptation_state" href="lcms2.set_adaptation_state.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>lcms2.colorimetry - python-lcms2 0.4.5</title>
+        <title>lcms2.colorimetry - python-lcms2 0.4.6</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -168,7 +168,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">python-lcms2 0.4.5</div></a>
+      <a href="../../index.html"><div class="brand">python-lcms2 0.4.6</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -189,10 +189,10 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">python-lcms2 0.4.5</span>
+  <span class="sidebar-brand-text">python-lcms2 0.4.6</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.4.5</span>
+  <span class="sidebar-versions-label">0.4.6</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
@@ -586,14 +586,21 @@ Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;a
 
 <dl class="py function">
 <dt class="sig sig-object py" id="lcms2.colorimetry.temperature_from_white_point">
-<span class="sig-name descname"><span class="pre">temperature_from_white_point</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xyy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../../_modules/lcms2/colorimetry/_whites.html#temperature_from_white_point"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.colorimetry.temperature_from_white_point" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">temperature_from_white_point</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xyy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">space</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'xyY'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../../_modules/lcms2/colorimetry/_whites.html#temperature_from_white_point"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.colorimetry.temperature_from_white_point" title="Link to this definition">¶</a></dt>
 <dd><p>Correlated color temperature of a white point.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>xyy</strong> (<em>array_like</em>) – xyY of shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">3)</span></code>, or just <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code> of shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">2)</span></code>.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>xyy</strong> (<em>array_like</em>) – The white point: xyY of shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">3)</span></code> or <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code> of shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">2)</span></code>, or XYZ of shape
+<code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">3)</span></code> with <code class="docutils literal notranslate"><span class="pre">space=&quot;XYZ&quot;</span></code>.</p></li>
+<li><p><strong>space</strong> (<em>{&quot;xyY&quot;</em><em>, </em><em>&quot;XYZ&quot;}</em><em>, </em><em>optional</em>) – How <code class="docutils literal notranslate"><span class="pre">xyy</span></code> is given. Defaults to “xyY”.</p></li>
+</ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><em>numpy.ndarray</em> – Temperature in kelvin (a scalar for a single white point).</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">space</span></code> is not “xyY” or “XYZ”.</p>
 </dd>
 </dl>
 <div class="admonition seealso">
@@ -607,6 +614,9 @@ Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;a
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2.colorimetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">D65_xyY</span><span class="p">,</span> <span class="n">temperature_from_white_point</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">temperature_from_white_point</span><span class="p">(</span><span class="n">D65_xyY</span><span class="p">)))</span>
 <span class="go">6504</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2.colorimetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">D65</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">temperature_from_white_point</span><span class="p">(</span><span class="n">D65</span><span class="p">,</span> <span class="n">space</span><span class="o">=</span><span class="s2">"XYZ"</span><span class="p">)))</span>
+<span class="go">6502</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -810,7 +820,7 @@ Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;a
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=75e55550"></script>
+</div><script src="../../_static/documentation_options.js?v=5554cfbb"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
