@@ -17,7 +17,7 @@ def get_version() -> int:
     """Encoded LittleCMS version of the linked library (2200 for 2.20)."""
 
 # formats.c
-def format_info(fmt: int) -> tuple[str, int, int, bool]:
+def format_info(fmt: int, /) -> tuple[str, int, int, bool]:
     """Decode a pixel format: (sample dtype, channels including extra, extra channels, planar)."""
 
 def format_for_profile(profile: Any, bytes: int, is_float: bool, extra: int = 0, pcs: bool = False) -> int:
@@ -26,10 +26,10 @@ def format_for_profile(profile: Any, bytes: int, is_float: bool, extra: int = 0,
     """
 
 # profile.c / profile_info.c
-def profile_open(data: bytes | bytearray | memoryview) -> Handle:
+def profile_open(data: bytes | bytearray | memoryview, /) -> Handle:
     """Open an ICC profile from bytes-like data."""
 
-def profile_to_bytes(profile: Any) -> bytes:
+def profile_to_bytes(profile: Any, /) -> bytes:
     """Serialise a profile."""
 
 def profile_create_srgb() -> Handle:
@@ -69,13 +69,13 @@ def profile_create_ink_limiting(color_space: str | int, limit: float) -> Handle:
 def profile_create_linearization(color_space: str | int, curves: Any) -> Handle:
     """Device link applying one curve per channel."""
 
-def profile_get_header(profile: Any) -> dict[str, Any]:
+def profile_get_header(profile: Any, /) -> dict[str, Any]:
     """Header fields of a profile."""
 
 def profile_set_header(profile: Any, **fields: Any) -> None:
     """Change header fields."""
 
-def profile_compute_id(profile: Any) -> bytes:
+def profile_compute_id(profile: Any, /) -> bytes:
     """Compute the MD5 profile ID, store it in the header, return it."""
 
 def profile_get_info(profile: Any, info: int, language: str | None = None, country: str | None = None) -> str:
@@ -84,7 +84,7 @@ def profile_get_info(profile: Any, info: int, language: str | None = None, count
 def profile_set_info(profile: Any, info: int, text: str, language: str = "en", country: str = "US") -> None:
     """Write an info text tag (0=description, 1=manufacturer, 2=model, 3=copyright)."""
 
-def profile_tags(profile: Any) -> list[str]:
+def profile_tags(profile: Any, /) -> list[str]:
     """Tag signatures."""
 
 def profile_is_tag(profile: Any, sig: str | int) -> bool:
@@ -99,13 +99,13 @@ def profile_write_raw_tag(profile: Any, sig: str | int, data: bytes) -> None:
 def profile_read_xyz(profile: Any, sig: str | int) -> tuple[float, float, float] | None:
     """Read an XYZ tag (wtpt, bkpt, rXYZ, gXYZ, bXYZ, lumi)."""
 
-def profile_read_chad(profile: Any) -> tuple[tuple[float, float, float], ...] | None:
+def profile_read_chad(profile: Any, /) -> tuple[tuple[float, float, float], ...] | None:
     """Chromatic adaptation matrix (3x3 nested tuples)."""
 
 def profile_read_trc(profile: Any, sig: str | int) -> Handle | None:
     """Copy of a TRC curve (rTRC, gTRC, bTRC, kTRC)."""
 
-def profile_is_matrix_shaper(profile: Any) -> bool:
+def profile_is_matrix_shaper(profile: Any, /) -> bool:
     """Whether the profile is a matrix-shaper."""
 
 def profile_is_clut(profile: Any, intent: int, direction: int) -> bool:
@@ -122,11 +122,12 @@ def profile_detect_black_point(
 ) -> tuple[float, float, float] | None:
     """Black point XYZ, or None when it cannot be detected."""
 
-def profile_detect_tac(profile: Any) -> float:
+def profile_detect_tac(profile: Any, /) -> float:
     """Total area coverage in percent (0 when unknown)."""
 
 def profile_named_colors(
     profile: Any,
+    /,
 ) -> list[tuple[str, str, str, tuple[int, int, int], tuple[int, ...]]] | None:
     """Named colours as (name, prefix, suffix, pcs, colorants), or None without a ncl2 tag."""
 
@@ -164,10 +165,10 @@ def transform_to_device_link(transform: Any, version: float, flags: int) -> Hand
 def get_alarm_codes() -> tuple[int, ...]:
     """Gamut-check alarm codes (16 values, global)."""
 
-def set_alarm_codes(codes: Any) -> None:
+def set_alarm_codes(codes: Any, /) -> None:
     """Set the gamut-check alarm codes (global)."""
 
-def set_adaptation_state(state: float) -> float:
+def set_adaptation_state(state: float, /) -> float:
     """Set the global adaptation state; returns the previous one (negative = query only)."""
 
 # Tone curves
@@ -177,10 +178,10 @@ def curve_gamma(gamma: float) -> Handle:
 def curve_parametric(type: int, params: Any) -> Handle:
     """Build a parametric tone curve (types 1-8, 108, 109; negative for the inverse). The parameter count is validated per type."""
 
-def curve_tabulated(values: Any) -> Handle:
+def curve_tabulated(values: Any, /) -> Handle:
     """Build a tone curve from a 1-D uint16 or float table (floats are on the 0..1 range)."""
 
-def curve_copy(curve: Any) -> Handle:
+def curve_copy(curve: Any, /) -> Handle:
     """Duplicate the curve."""
 
 def curve_reverse(curve: Any, n: int = 4096) -> Handle:
@@ -198,10 +199,10 @@ def curve_eval(curve: Any, x: Any) -> NDArray[Any]:
 def curve_eval16(curve: Any, x: Any) -> NDArray[Any]:
     """Evaluate the curve over a uint16 array; returns uint16."""
 
-def curve_table(curve: Any) -> NDArray[Any]:
+def curve_table(curve: Any, /) -> NDArray[Any]:
     """The 16-bit table of the curve as a uint16 array."""
 
-def curve_info(curve: Any) -> dict[str, Any]:
+def curve_info(curve: Any, /) -> dict[str, Any]:
     """Flags and sizes: linear, monotonic, descending, multisegment, parametric_type, entries."""
 
 def curve_estimate_gamma(curve: Any, precision: float = 0.01) -> float:
@@ -221,35 +222,35 @@ def cam02(
 ) -> NDArray[Any]:
     """CIECAM02 forward (XYZ to JCh) or reverse (JCh to XYZ) over (..., 3) arrays; XYZ on the 0..100 scale, d=-1 computes the degree of adaptation."""
 
-def white_from_temp(kelvin: Any) -> NDArray[Any]:
+def white_from_temp(kelvin: Any, /) -> NDArray[Any]:
     """xyY of the daylight white point (4000-25000 K); output has a trailing axis of 3."""
 
-def temp_from_white(xyy: Any) -> NDArray[Any]:
+def temp_from_white(xyy: Any, /) -> NDArray[Any]:
     """Correlated color temperature in kelvin of (..., 3) xyY values."""
 
 # CGATS / IT8
 def it8_new() -> Handle:
     """Create an empty CGATS.17 container."""
 
-def it8_load(data: bytes) -> Handle:
+def it8_load(data: bytes, /) -> Handle:
     """Parse CGATS/IT8 text from a bytes-like object."""
 
-def it8_save(it8: Any) -> bytes:
+def it8_save(it8: Any, /) -> bytes:
     """Serialise every table to CGATS text."""
 
-def it8_table_count(it8: Any) -> int:
+def it8_table_count(it8: Any, /) -> int:
     """Number of tables."""
 
 def it8_set_table(it8: Any, n: int) -> None:
     """Select table n (n equal to the count appends a new table)."""
 
-def it8_sheet_type(it8: Any) -> str | None:
+def it8_sheet_type(it8: Any, /) -> str | None:
     """The sheet type of the current table."""
 
 def it8_set_sheet_type(it8: Any, sheet_type: str) -> None:
     """Set the sheet type of the current table."""
 
-def it8_properties(it8: Any) -> list[str]:
+def it8_properties(it8: Any, /) -> list[str]:
     """Property names of the current table."""
 
 def it8_get_property(it8: Any, name: str) -> str | None:
@@ -258,10 +259,10 @@ def it8_get_property(it8: Any, name: str) -> str | None:
 def it8_set_property(it8: Any, name: str, value: Any, quoted: bool) -> None:
     """Set a property of the current table."""
 
-def it8_data_format(it8: Any) -> list[str]:
+def it8_data_format(it8: Any, /) -> list[str]:
     """Column names of the current table."""
 
-def it8_dims(it8: Any) -> tuple[int, int]:
+def it8_dims(it8: Any, /) -> tuple[int, int]:
     """(rows, columns) of the current table."""
 
 def it8_define_table(it8: Any, names: Any, rows: int) -> None:

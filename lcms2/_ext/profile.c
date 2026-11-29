@@ -402,8 +402,8 @@ py_create_linearization(PyObject *self, PyObject *args)
 
 PyMethodDef lcms2_profile_methods[] = {
     {"profile_open", py_open, METH_O,
-     "profile_open(data) -> object\n\nOpen an ICC profile from bytes-like data."},
-    {"profile_to_bytes", py_to_bytes, METH_O, "profile_to_bytes(profile) -> bytes\n\nSerialise a profile."},
+     "profile_open(data, /) -> object\n\nOpen an ICC profile from bytes-like data."},
+    {"profile_to_bytes", py_to_bytes, METH_O, "profile_to_bytes(profile, /) -> bytes\n\nSerialise a profile."},
     {"profile_create_srgb", py_create_srgb, METH_NOARGS, "profile_create_srgb() -> object\n\nBuilt-in sRGB."},
     {"profile_create_xyz", py_create_xyz, METH_NOARGS,
      "profile_create_xyz() -> object\n\nXYZ identity profile (D50 PCS)."},
@@ -428,20 +428,20 @@ PyMethodDef lcms2_profile_methods[] = {
      "profile_create_linearization(color_space, curves) -> object\n\nDevice link applying one curve per "
      "channel."},
     {"profile_get_header", lcms2_profile_get_header, METH_O,
-     "profile_get_header(profile) -> dict\n\nHeader fields of a profile."},
+     "profile_get_header(profile, /) -> dict\n\nHeader fields of a profile."},
     {"profile_set_header", CF(lcms2_profile_set_header), KW,
      "profile_set_header(profile, *, device_class=None, color_space=None, pcs=None, version=None, "
      "rendering_intent=None, flags=None, manufacturer=None, model=None, attributes=None, profile_id=None)"
      " -> None\n\nChange header fields."},
     {"profile_compute_id", lcms2_profile_compute_id, METH_O,
-     "profile_compute_id(profile) -> bytes\n\nCompute the MD5 profile ID, store it in the header, return it."},
+     "profile_compute_id(profile, /) -> bytes\n\nCompute the MD5 profile ID, store it in the header, return it."},
     {"profile_get_info", CF(lcms2_profile_get_info), KW,
      "profile_get_info(profile, info, language='en', country='US') -> str\n\n"
      "Text of info 0=description, 1=manufacturer, 2=model, 3=copyright."},
     {"profile_set_info", CF(lcms2_profile_set_info), KW,
      "profile_set_info(profile, info, text, language='en', country='US') -> None\n\n"
      "Write an info text tag (0=description, 1=manufacturer, 2=model, 3=copyright)."},
-    {"profile_tags", lcms2_profile_tags, METH_O, "profile_tags(profile) -> list[str]\n\nTag signatures."},
+    {"profile_tags", lcms2_profile_tags, METH_O, "profile_tags(profile, /) -> list[str]\n\nTag signatures."},
     {"profile_is_tag", lcms2_profile_is_tag, METH_VARARGS,
      "profile_is_tag(profile, sig) -> bool\n\nWhether the profile has a tag."},
     {"profile_read_raw_tag", lcms2_profile_read_raw_tag, METH_VARARGS,
@@ -452,11 +452,11 @@ PyMethodDef lcms2_profile_methods[] = {
      "profile_read_xyz(profile, sig) -> tuple[float, float, float] | None\n\n"
      "Read an XYZ tag (wtpt, bkpt, rXYZ, gXYZ, bXYZ, lumi)."},
     {"profile_read_chad", lcms2_profile_read_chad, METH_O,
-     "profile_read_chad(profile) -> tuple | None\n\nChromatic adaptation matrix (3x3 nested tuples)."},
+     "profile_read_chad(profile, /) -> tuple | None\n\nChromatic adaptation matrix (3x3 nested tuples)."},
     {"profile_read_trc", lcms2_profile_read_trc, METH_VARARGS,
      "profile_read_trc(profile, sig) -> object | None\n\nCopy of a TRC curve (rTRC, gTRC, bTRC, kTRC)."},
     {"profile_is_matrix_shaper", lcms2_profile_is_matrix_shaper, METH_O,
-     "profile_is_matrix_shaper(profile) -> bool\n\nWhether the profile is a matrix-shaper."},
+     "profile_is_matrix_shaper(profile, /) -> bool\n\nWhether the profile is a matrix-shaper."},
     {"profile_is_clut", lcms2_profile_is_clut, METH_VARARGS,
      "profile_is_clut(profile, intent, direction) -> bool\n\nWhether the intent is implemented by a CLUT."},
     {"profile_is_intent_supported", lcms2_profile_is_intent_supported, METH_VARARGS,
@@ -468,9 +468,9 @@ PyMethodDef lcms2_profile_methods[] = {
      "profile_detect_black_point(profile, intent, flags=0, destination=False) -> tuple | None\n\n"
      "Black point XYZ, or None when it cannot be detected."},
     {"profile_detect_tac", lcms2_profile_detect_tac, METH_O,
-     "profile_detect_tac(profile) -> float\n\nTotal area coverage in percent (0 when unknown)."},
+     "profile_detect_tac(profile, /) -> float\n\nTotal area coverage in percent (0 when unknown)."},
     {"profile_named_colors", lcms2_profile_named_colors, METH_O,
-     "profile_named_colors(profile) -> list | None\n\n"
+     "profile_named_colors(profile, /) -> list | None\n\n"
      "Named colours as (name, prefix, suffix, pcs, colorants), or None without a ncl2 tag."},
     {NULL, NULL, 0, NULL},
 };

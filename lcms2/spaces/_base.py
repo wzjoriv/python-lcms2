@@ -247,7 +247,7 @@ class ColorSpace:
         precision: str = "auto",
         flags: Any = None,
         out: np.ndarray | None = None,
-        out_dtype: DTypeLike = None,
+        out_dtype: DTypeLike | None = None,
     ) -> np.ndarray:
         """Convert ``data`` from this space to ``to``, exactly like :meth:`lcms2.Profile.transform`.
 

@@ -111,7 +111,7 @@ lcms2_formats_init(PyObject *module)
 
 PyMethodDef lcms2_formats_methods[] = {
     {"format_info", py_format_info, METH_O,
-     "format_info(fmt) -> tuple[str, int, int, bool]\n\n"
+     "format_info(fmt, /) -> tuple[str, int, int, bool]\n\n"
      "Decode a pixel format: (sample dtype, channels including extra, extra channels, planar)."},
     {"format_for_profile", (PyCFunction)(void (*)(void))py_format_for_profile, METH_VARARGS | METH_KEYWORDS,
      "format_for_profile(profile, bytes, is_float, extra=0, pcs=False) -> int\n\n"

@@ -409,9 +409,9 @@ PyMethodDef lcms2_transform_methods[] = {
     {"get_alarm_codes", py_get_alarm_codes, METH_NOARGS,
      "get_alarm_codes() -> tuple[int, ...]\n\nGamut-check alarm codes (16 values, global)."},
     {"set_alarm_codes", py_set_alarm_codes, METH_O,
-     "set_alarm_codes(codes) -> None\n\nSet the gamut-check alarm codes (global)."},
+     "set_alarm_codes(codes, /) -> None\n\nSet the gamut-check alarm codes (global)."},
     {"set_adaptation_state", py_set_adaptation_state, METH_O,
-     "set_adaptation_state(state) -> float\n\nSet the global adaptation state; returns the previous one "
+     "set_adaptation_state(state, /) -> float\n\nSet the global adaptation state; returns the previous one "
      "(negative = query only)."},
     {NULL, NULL, 0, NULL},
 };

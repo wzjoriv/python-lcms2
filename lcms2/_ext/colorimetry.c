@@ -373,10 +373,10 @@ PyMethodDef lcms2_colorimetry_methods[] = {
     {"_lab_to_xyz", py_lab_to_xyz, METH_VARARGS,
      "_lab_to_xyz(white, lab) -> ndarray\n\nReference cmsLab2XYZ over a (..., 3) array (used by the tests)."},
     {"white_from_temp", py_white_from_temp, METH_O,
-     "white_from_temp(kelvin) -> ndarray\n\nxyY of the daylight white point (4000-25000 K); output has a "
+     "white_from_temp(kelvin, /) -> ndarray\n\nxyY of the daylight white point (4000-25000 K); output has a "
      "trailing axis of 3."},
     {"temp_from_white", py_temp_from_white, METH_O,
-     "temp_from_white(xyy) -> ndarray\n\nCorrelated color temperature in kelvin of (..., 3) xyY values."},
+     "temp_from_white(xyy, /) -> ndarray\n\nCorrelated color temperature in kelvin of (..., 3) xyY values."},
     {"cam02", py_cam02, METH_VARARGS,
      "cam02(values, white, yb, la, surround, d, reverse) -> ndarray\n\nCIECAM02 forward (XYZ to JCh) or "
      "reverse (JCh to XYZ) over (..., 3) arrays; XYZ on the 0..100 scale, d=-1 computes the degree "
