@@ -24,7 +24,8 @@ write one.
    * - 1-channel (gray) profile
      - ``(H, W)`` works: each element is a pixel; an explicit trailing axis of 1 is kept
 
-Python lists: all integers → ``uint8`` (or ``uint16`` past 255); any float → ``float64``.
+Python lists: all integers → ``uint8`` (or ``uint16`` past 255); any float → ``float64``. Lists into a Lab or XYZ
+source are always ``float64`` values, so ``lcms2.convert([50, 20, -30], "Lab", "sRGB")`` works.
 
 **Value ranges** follow LittleCMS and Photoshop: integer RGB/CMYK use the full integer range; float RGB is 0–1;
 float CMYK (and other ink spaces) is 0–100 percent ink everywhere — profiles, :class:`~lcms2.icc.ICCSpace` and
