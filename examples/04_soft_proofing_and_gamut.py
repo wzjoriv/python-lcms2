@@ -69,10 +69,10 @@ print(lcms2.Profile("Display P3").transform(p3, "Display P3", proof="sRGB", gamu
 
 # %% [markdown]
 # On an image: a saturated sweep read as Display P3 values, its soft proof as an sRGB display would show it, and the
-# pixels sRGB cannot reproduce, found with `gamut_check`.
+# pixels sRGB cannot reproduce (red), found with `gamut_check`. Saturation rises from gray at the top.
 
 # %%
-hue, sat = np.meshgrid(np.linspace(0, 360, 96), np.linspace(0.3, 1, 48))
+hue, sat = np.meshgrid(np.linspace(0, 360, 96), np.linspace(0, 1, 48))
 photo = (
     (spaces.hsv.to("srgb", np.stack([hue, sat, np.ones_like(hue)], axis=-1)) * 255).round().astype(np.uint8)
 )
@@ -80,11 +80,13 @@ preview = lcms2.Transform("Display P3", "Display P3", proof="sRGB")(photo)
 checked = lcms2.Transform("Display P3", "Display P3", proof="sRGB", gamut_check=True)(photo)
 outside = (checked != photo).any(axis=-1)
 print("out of gamut:", outside.mean().round(3))
+marked = photo.copy()
+marked[outside] = (255, 0, 0)
 fig, axes = plt.subplots(1, 3, figsize=(9, 2.2))
 for ax, image, title in zip(
-    axes, (photo, preview, outside), ("Original", "Soft proof", "Out of gamut"), strict=True
+    axes, (photo, preview, marked), ("Original", "Soft proof", "Out of gamut"), strict=True
 ):
-    ax.imshow(image, cmap="gray")
+    ax.imshow(image)
     ax.set_title(title)
     ax.axis("off")
 plt.show()
