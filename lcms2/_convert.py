@@ -110,7 +110,7 @@ def convert(
     dst: Any,
     *,
     out: np.ndarray | None = None,
-    out_dtype: DTypeLike = None,
+    out_dtype: DTypeLike | None = None,
     **options: Any,
 ) -> np.ndarray:
     """Convert colours from ``src`` to ``dst``.

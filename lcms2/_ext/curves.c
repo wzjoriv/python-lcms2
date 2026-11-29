@@ -294,7 +294,7 @@ PyMethodDef lcms2_curves_methods[] = {
      "curve_parametric(type, params) -> capsule\n\nBuild a parametric tone curve (types 1-8, 108, 109; "
      "negative for the inverse). The parameter count is validated per type."},
     {"curve_tabulated", py_curve_tabulated, METH_O,
-     "curve_tabulated(values) -> capsule\n\nBuild a tone curve from a 1-D uint16 or float table "
+     "curve_tabulated(values, /) -> capsule\n\nBuild a tone curve from a 1-D uint16 or float table "
      "(floats are on the 0..1 range)."},
     {"curve_eval", py_curve_eval, METH_VARARGS,
      "curve_eval(curve, x) -> ndarray\n\nEvaluate the curve over a float array (0..1); returns float64."},
@@ -308,13 +308,13 @@ PyMethodDef lcms2_curves_methods[] = {
     {"curve_smooth", py_curve_smooth, METH_VARARGS,
      "curve_smooth(curve, lam) -> capsule\n\nReturn a smoothed copy of the curve (lam is the "
      "smoothing parameter)."},
-    {"curve_copy", py_curve_copy, METH_O, "curve_copy(curve) -> capsule\n\nDuplicate the curve."},
+    {"curve_copy", py_curve_copy, METH_O, "curve_copy(curve, /) -> capsule\n\nDuplicate the curve."},
     {"curve_estimate_gamma", py_curve_estimate_gamma, METH_VARARGS,
      "curve_estimate_gamma(curve, precision=0.01) -> float\n\nEstimate the gamma of the curve."},
     {"curve_table", py_curve_table, METH_O,
-     "curve_table(curve) -> ndarray\n\nThe 16-bit table of the curve as a uint16 array."},
+     "curve_table(curve, /) -> ndarray\n\nThe 16-bit table of the curve as a uint16 array."},
     {"curve_info", py_curve_info, METH_O,
-     "curve_info(curve) -> dict\n\nFlags and sizes: linear, monotonic, descending, multisegment, "
+     "curve_info(curve, /) -> dict\n\nFlags and sizes: linear, monotonic, descending, multisegment, "
      "parametric_type, entries."},
     {NULL, NULL, 0, NULL},
 };

@@ -748,7 +748,7 @@ class Profile(ProfileData):
         precision: str = "auto",
         flags: Any = None,
         out: np.ndarray | None = None,
-        out_dtype: DTypeLike = None,
+        out_dtype: DTypeLike | None = None,
     ) -> np.ndarray:
         """Convert ``data`` from this profile to ``to``; same keywords as :func:`lcms2.convert`.
 
