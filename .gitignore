@@ -25,6 +25,7 @@ LATER.md
 .claude/
 .notes/
 .idea/
+demo.ipynb
 
 # generated stubs (the extension stub is hand-written)
 *.pyi
