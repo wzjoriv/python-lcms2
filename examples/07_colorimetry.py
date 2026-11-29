@@ -4,6 +4,7 @@
 Color differences, XYZ/Lab/LCh/xyY conversions, white points, chromatic adaptation and CIECAM02.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import lcms2
@@ -70,3 +71,24 @@ model = lcms2.CIECAM02(white_point=d65_white * 100, adapting_luminance=64, backg
 jch = model.forward(np.array([19.01, 20.0, 21.78]))
 print(jch.round(3))
 print(model.reverse(jch).round(3))
+
+# %% [markdown]
+# A map of differences: an sRGB image against the same pixel values read as Display P3. The pixels are
+# identical but mean different colors, so the distance is largest where the two readings drift apart.
+
+# %%
+ramp = np.linspace(0, 255, 64)
+image = np.stack(np.broadcast_arrays(ramp[None, :], ramp[:, None], 128.0), axis=-1).astype(np.uint8)
+as_srgb = lcms2.convert(image, "sRGB", "Lab")
+as_p3 = lcms2.convert(image, "Display P3", "Lab")
+diff = lcms2.delta_e(as_srgb, as_p3)
+print("max", diff.max().round(2), "mean", diff.mean().round(2))
+fig, axes = plt.subplots(1, 2, figsize=(8, 3.2), constrained_layout=True)
+axes[0].imshow(image)
+axes[0].set_title("Image")
+axes[0].axis("off")
+heat = axes[1].imshow(diff, cmap="magma")
+axes[1].set_title("As sRGB vs as Display P3")
+axes[1].axis("off")
+fig.colorbar(heat, ax=axes[1], label="CIEDE2000")
+plt.show()

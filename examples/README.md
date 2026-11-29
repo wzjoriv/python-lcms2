@@ -1,6 +1,6 @@
 # python-lcms2 examples
 
-A numbered learning path from first conversions to advanced profiles. Run one with `python examples/<name>.py` (set `LCMS2_EXAMPLES_OUT` to choose where files are written), or open the notebook beside it to see every step with its output.
+A numbered learning path from first conversions to advanced profiles. Run one with `python examples/<name>.py` (set `LCMS2_EXAMPLES_OUT` to choose where files are written), or open the notebook beside it to see every step with its output. The examples draw figures with matplotlib, so install it with `pip install "python-lcms2[plot]"`.
 
 | # | Example | Notebook | What it shows | Key APIs |
 |--:|---|---|---|---|

@@ -4,6 +4,7 @@
 Reuse a Transform on uint8, uint16 and float images, carry alpha, and control intents and threads.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import lcms2
@@ -60,6 +61,20 @@ contrast = lcms2.Profile.abstract(contrast=1.3)
 chain = lcms2.Transform(["sRGB", contrast, "Display P3"])
 print(chain(np.array([[100, 120, 140]], np.uint8)))
 print(to_p3(np.array([[100, 120, 140]], np.uint8)))
+
+# %% [markdown]
+# Side by side: the original, the plain conversion to Display P3 and the chain with extra contrast. Each
+# result is shown as raw numbers, so the plain conversion only shifts the colors a little.
+
+# %%
+fig, axes = plt.subplots(1, 3, figsize=(9, 3))
+for ax, image, title in zip(
+    axes, (img, to_p3(img), chain(img)), ("sRGB", "To Display P3", "With contrast"), strict=True
+):
+    ax.imshow(image)
+    ax.set_title(title)
+    ax.axis("off")
+plt.show()
 
 # %% [markdown]
 # Explicit LittleCMS formats replace the automatic ones; `lcms2.FORMATS` has all 178.

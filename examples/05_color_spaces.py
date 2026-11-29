@@ -4,6 +4,7 @@
 Convert between OKLab, OKLCh, HSV, Display P3, Rec.2100 and more with lcms2.spaces, mixed with ICC profiles.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import lcms2
@@ -64,3 +65,19 @@ class Linear709(spaces.RGBSpace):
 
 print(Linear709().to("srgb", [0.5, 0.5, 0.5]).round(4))
 print("linear709" in spaces.ColorSpace.list(), [n for n in spaces.ColorSpace.list() if "709" in n])
+
+# %% [markdown]
+# The space you mix in changes the result. The same blue-to-yellow gradient is blended in sRGB, in linear
+# light and in OKLab, then shown as sRGB. Each passes through a different middle color.
+
+# %%
+ends = np.array([[0.1, 0.2, 0.9], [0.95, 0.85, 0.1]])
+t = np.linspace(0, 1, 256)[:, None]
+fig, axes = plt.subplots(3, 1, figsize=(9, 3.2), constrained_layout=True)
+for ax, name in zip(axes, ("srgb", "srgb-linear", "oklab"), strict=True):
+    a, b = spaces.srgb.to(name, ends)
+    strip = spaces.get(name).to("srgb", a + (b - a) * t)
+    ax.imshow(strip.clip(0, 1)[None], aspect="auto")
+    ax.set_title(f"Mixed in {name}", fontsize=9, loc="left")
+    ax.axis("off")
+plt.show()
