@@ -652,7 +652,7 @@
 <span class="sd">        ----------</span>
 <span class="sd">        data : array-like</span>
 <span class="sd">            ``(..., channels)`` pixels (``(H, W)`` works for gray). Lists of ints become uint8/uint16,</span>
-<span class="sd">            floats float64. Non-contiguous input is copied.</span>
+<span class="sd">            floats float64; lists into a Lab or XYZ source are always float64. Non-contiguous input is copied.</span>
 <span class="sd">        out : numpy.ndarray, optional</span>
 <span class="sd">            Preallocated C-contiguous output of the right shape and dtype.</span>
 <span class="sd">        out_dtype : dtype, optional</span>
@@ -686,7 +686,8 @@
                 <span class="p">)</span>
             <span class="n">odt</span> <span class="o">=</span> <span class="n">format_info</span><span class="p">(</span><span class="n">out_fmt</span><span class="p">)</span><span class="o">.</span><span class="n">dtype</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">arr</span> <span class="o">=</span> <span class="n">as_array</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="n">lab_or_xyz</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">profiles</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">color_space</span> <span class="ow">in</span> <span class="n">_FLOAT_SPACES</span>
+            <span class="n">arr</span> <span class="o">=</span> <span class="n">as_array</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span> <span class="k">if</span> <span class="n">lab_or_xyz</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
             <span class="n">in_fmt</span><span class="p">,</span> <span class="n">out_fmt</span><span class="p">,</span> <span class="n">odt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_infer</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">out_dtype</span><span class="p">)</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_proof_chain</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">to_proof</span><span class="p">,</span> <span class="n">from_proof</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_proof_chain</span>

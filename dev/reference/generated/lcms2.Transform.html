@@ -420,7 +420,7 @@ Defaults to False.</p></li>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>data</strong> (<em>array-like</em>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code> pixels (<code class="docutils literal notranslate"><span class="pre">(H,</span> <span class="pre">W)</span></code> works for gray). Lists of ints become uint8/uint16,
-floats float64. Non-contiguous input is copied.</p></li>
+floats float64; lists into a Lab or XYZ source are always float64. Non-contiguous input is copied.</p></li>
 <li><p><strong>out</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>numpy.ndarray</em></a><em>, </em><em>optional</em>) – Preallocated C-contiguous output of the right shape and dtype.</p></li>
 <li><p><strong>out_dtype</strong> (<em>dtype</em><em>, </em><em>optional</em>) – Output dtype (inferred transforms only). Default: the input dtype, except integer input into
 Lab/XYZ which gives float64.</p></li>
