@@ -162,12 +162,56 @@ def test_flags_and_repr():
         lcms2.Transform("sRGB")
 
 
-def test_alarm_codes_and_adaptation():
-    old = lcms2.get_alarm_codes()
+def test_alarm_codes_and_adaptation(monkeypatch):
+    from lcms2 import _transform
+
+    monkeypatch.setattr(_transform, "_global_alarm_set", False)
+    with pytest.deprecated_call():
+        old = lcms2.get_alarm_codes()
     try:
-        lcms2.set_alarm_codes([1, 2, 3])
-        assert lcms2.get_alarm_codes()[:4] == (1, 2, 3, 0)
+        with pytest.deprecated_call():
+            lcms2.set_alarm_codes([1, 2, 3])
+        with pytest.deprecated_call():
+            assert lcms2.get_alarm_codes()[:4] == (1, 2, 3, 0)
+        t = lcms2.Transform("Rec.2020", "Rec.2020", proof="sRGB", gamut_check=True)
+        assert t(np.array([[0, 65535, 0]], np.uint16)).tolist() == [[1, 2, 3]]
     finally:
-        lcms2.set_alarm_codes(old)
+        with pytest.deprecated_call():
+            lcms2.set_alarm_codes(old)
     prev = lcms2.set_adaptation_state(0.5)
     assert lcms2.set_adaptation_state(prev) == 0.5
+
+
+def test_alarm_per_transform():
+    src = np.array([[0, 255, 0], [128, 128, 128]], np.uint8)
+    magenta = lcms2.Transform("Rec.2020", "Rec.2020", proof="sRGB", gamut_check=True)
+    green = lcms2.Transform("Rec.2020", "Rec.2020", proof="sRGB", gamut_check=True, alarm=(0, 1, 0))
+    assert magenta(src).tolist() == [[255, 0, 255], [128, 128, 128]]
+    assert green(src).tolist() == [[0, 255, 0], [128, 128, 128]]
+    assert magenta(src).tolist()[0] == [255, 0, 255]
+    per = lcms2.Transform(
+        "Rec.2020", "Rec.2020", proof="sRGB", gamut_check=True, bpc=[False, False], alarm=(0, 0, 1)
+    )
+    assert per(src).tolist()[0] == [0, 0, 255]
+    out = lcms2.convert(src / 255.0, "Rec.2020", "Rec.2020", proof="sRGB", gamut_check=True, alarm=(1, 1, 0))
+    assert out[0].tolist() == [1.0, 1.0, 0.0]
+    with pytest.raises(ValueError, match="gamut_check"):
+        lcms2.Transform("sRGB", "sRGB", alarm=(1, 0, 1))
+    with pytest.raises(ValueError, match="0..1"):
+        lcms2.Transform("Rec.2020", "Rec.2020", proof="sRGB", gamut_check=True, alarm=(2, 0, 0))
+
+
+def test_normalized_cmyk():
+    from lcms2.spaces import cmyk
+
+    p = lcms2.Profile.from_space(cmyk)
+    red = lcms2.convert([1.0, 0.0, 0.0], "sRGB", p, normalized=True)
+    np.testing.assert_allclose(red, [0, 1, 1, 0], atol=1e-3)
+    np.testing.assert_allclose(lcms2.convert(red, p, "sRGB", normalized=True), [1, 0, 0], atol=1e-3)
+    np.testing.assert_allclose(
+        lcms2.convert([1.0, 0, 0], "sRGB", cmyk, normalized=True), [0, 1, 1, 0], atol=1e-3
+    )
+    np.testing.assert_allclose(lcms2.convert([1.0, 0, 0], "sRGB", p), [0, 100, 100, 0], atol=0.1)
+    t = lcms2.Transform(p, "sRGB", normalized=True)
+    np.testing.assert_allclose(t(np.array([[0, 1, 1, 0.0]], np.float32)), [[1, 0, 0]], atol=1e-3)
+    assert lcms2.convert([0, 255, 255, 0], p, "sRGB", normalized=True).dtype == np.uint8

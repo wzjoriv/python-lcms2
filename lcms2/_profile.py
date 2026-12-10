@@ -744,11 +744,13 @@ class Profile(ProfileData):
         bpc: bool = False,
         proof: Any = None,
         gamut_check: bool = False,
+        alarm: Any = None,
         optimize: bool = True,
         precision: str = "auto",
         flags: Any = None,
         out: np.ndarray | None = None,
         out_dtype: DTypeLike | None = None,
+        normalized: bool = False,
     ) -> np.ndarray:
         """Convert ``data`` from this profile to ``to``; same keywords as :func:`lcms2.convert`.
 
@@ -766,6 +768,8 @@ class Profile(ProfileData):
             Soft-proofing profile. Defaults to None.
         gamut_check : bool, optional
             Mark out-of-gamut colours when proofing. Defaults to False.
+        alarm : sequence of float, optional
+            Gamut-check colour in output device values 0..1; see :class:`lcms2.Transform`. Defaults to None.
         optimize : bool, optional
             Allow transform optimization. Defaults to True.
         precision : str, optional
@@ -776,6 +780,8 @@ class Profile(ProfileData):
             Array to write the result to. Defaults to None.
         out_dtype : dtype, optional
             Data type of the result. Defaults to None.
+        normalized : bool, optional
+            Take and return float CMYK and CMY ink in 0..1 instead of 0..100. Defaults to False.
 
         Returns
         -------
@@ -806,11 +812,13 @@ class Profile(ProfileData):
             bpc=bpc,
             proof=proof,
             gamut_check=gamut_check,
+            alarm=alarm,
             optimize=optimize,
             precision=precision,
             flags=flags,
             out=out,
             out_dtype=out_dtype,
+            normalized=normalized,
         )
 
     def __repr__(self) -> str:

@@ -30,7 +30,7 @@ to_press = lcms2.Transform("sRGB", press, intent="relative", bpc=True)
 print(to_press(colors))
 
 # %% [markdown]
-# `gamut_check=True` replaces out-of-gamut pixels with the alarm color, gray by default. Display P3 colors
+# `gamut_check=True` replaces out-of-gamut pixels with the alarm color, magenta by default. Display P3 colors
 # checked against sRGB: the saturated red and green do not fit.
 
 # %%
@@ -48,15 +48,12 @@ p3 = np.array([[1.0, 0.0, 0.0], [0.2, 0.6, 0.3]])
 print(lcms2.Transform("Display P3", "Display P3", proof="sRGB").apply(p3).round(4))
 
 # %% [markdown]
-# `set_alarm_codes` changes the marker; the codes are 16-bit values per channel, global, and used by
-# transforms created after the call.
+# `alarm=` picks the marker for one transform, as output device values in 0..1.
 
 # %%
-print(lcms2.get_alarm_codes()[:3])
-lcms2.set_alarm_codes([65535, 0, 65535])
-magenta = lcms2.Transform("Display P3", "Display P3", proof="sRGB", gamut_check=True)
-print(magenta(p3))
-lcms2.set_alarm_codes([32512, 32512, 32512])
+p3 = np.array([[255, 0, 0], [0, 255, 0], [128, 128, 128], [230, 120, 60]], np.uint8)
+green = lcms2.Transform("Display P3", "Display P3", proof="sRGB", gamut_check=True, alarm=(0, 1, 0))
+print(green(p3))
 
 # %% [markdown]
 # `lcms2.convert` and `Profile.transform` accept the same `proof=` and `gamut_check=` options, and float

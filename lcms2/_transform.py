@@ -5,6 +5,7 @@ Colour transforms between profiles.
 from __future__ import annotations
 
 import threading
+import warnings
 from collections.abc import Sequence
 from typing import Any
 
@@ -19,8 +20,31 @@ from ._profile import Profile
 
 __all__ = ["Transform", "get_alarm_codes", "set_adaptation_state", "set_alarm_codes"]
 
+_DEFAULT_ALARM = {
+    ColorSpaceSignature.RGB: (1.0, 0.0, 1.0),
+    ColorSpaceSignature.CMY: (0.0, 1.0, 0.0),
+    ColorSpaceSignature.CMYK: (0.0, 1.0, 0.0, 0.0),
+}
+_global_alarm_set = False
+
+
+def _alarm_codes(alarm: Sequence[float] | None, space: Any) -> list[int] | None:
+    """16-bit alarm codes for one transform; None keeps the codes from `set_alarm_codes`."""
+    if alarm is None:
+        if _global_alarm_set:
+            return None
+        alarm = _DEFAULT_ALARM.get(space)
+        if alarm is None:
+            return None
+    values = np.asarray(alarm, dtype=np.float64).ravel()
+    if not 1 <= values.size <= 16 or not np.all((values >= 0.0) & (values <= 1.0)):
+        raise ValueError(f"alarm must be 1 to 16 values in 0..1, got {alarm!r}")
+    return [int(round(v * 65535)) for v in values]
+
+
 _PRECISION = {"auto": Flag.NONE, "high": Flag.HIGHRESPRECALC, "low": Flag.LOWRESPRECALC}
 _FLOAT_SPACES = (ColorSpaceSignature.LAB, ColorSpaceSignature.XYZ)
+_INK_SPACES = (ColorSpaceSignature.CMYK, ColorSpaceSignature.CMY)
 _COLORSPACE_BITS = 0x1F << 16
 
 
@@ -71,6 +95,13 @@ def as_profile(obj: Any) -> Profile:
     return obj if isinstance(obj, Profile) else Profile(obj)
 
 
+def is_ink(obj: Any) -> bool:
+    """True for CMYK and CMY profiles or colour spaces, whose float values are ink percentages (0..100)."""
+    if isinstance(obj, Profile):
+        return obj.color_space in _INK_SPACES
+    return (getattr(obj, "icc_colour_space_signature", None) or b"").rstrip() in (b"CMYK", b"CMY")
+
+
 def _output_side_is_pcs(p: Profile) -> bool:
     return p.device_class in (DeviceClass.LINK, DeviceClass.ABSTRACT)
 
@@ -99,8 +130,10 @@ class Transform:
     proof_intent : Intent, str or int, optional
         Intent from the source to the proofing device (0-3). Defaults to relative colorimetric.
     gamut_check : bool, optional
-        Mark colours outside the ``proof`` gamut with the alarm colour (see :func:`set_alarm_codes`).
-        Defaults to False.
+        Mark colours outside the ``proof`` gamut with the ``alarm`` colour. Defaults to False.
+    alarm : sequence of float, optional
+        The gamut-check colour, one output device value in 0..1 per channel (e.g. ``(0, 1, 0)`` for
+        green RGB). Defaults to magenta for RGB, CMY and CMYK output, and LittleCMS's mid-grey otherwise.
     bpc : bool or one per profile, optional
         Black point compensation. Defaults to False.
     optimize : bool, optional
@@ -109,6 +142,9 @@ class Transform:
         Precalculation table size. Defaults to ``"auto"``.
     adaptation : sequence of float, optional
         Per-profile adaptation states (makes an extended transform). Defaults to None.
+    normalized : bool, optional
+        Take and return float CMYK and CMY ink in 0..1 instead of the ICC convention of 0..100.
+        Defaults to False.
 
     Raises
     ------
@@ -148,7 +184,10 @@ class Transform:
         optimize: bool = True,
         precision: str = "auto",
         adaptation: Sequence[float] | None = None,
+        normalized: bool = False,
+        alarm: Sequence[float] | None = None,
     ) -> None:
+        self.normalized = normalized
         self._formats: tuple[int, int] | None = None
         if len(args) >= 3 and is_format_name(args[0]):
             if len(args) > 5:
@@ -210,11 +249,14 @@ class Transform:
             if self.proof is None:
                 raise ValueError("gamut_check=True needs a proof= profile to check against")
             f |= Flag.GAMUTCHECK
+        elif alarm is not None:
+            raise ValueError("alarm= needs gamut_check=True")
         if self.proof is not None:
             if n != 2:
                 raise ValueError("proof= works with exactly two profiles (src, dst)")
             f |= Flag.SOFTPROOFING
         self._per_profile = per_profile
+        self._alarm = _alarm_codes(alarm, self._out_space()) if gamut_check else None
         self.flags = f
         self._cache: dict[tuple[int, int], Any] = {}
         self._formats_for: dict[tuple[str, int | None, str | None], tuple[int, int, np.dtype]] = {}
@@ -270,10 +312,19 @@ class Transform:
                 in_fmt,
                 out_fmt,
                 flags,
+                self._alarm,
             )
         if self.proof is not None:
             return _lcms2.transform_create_proofing(
-                p[0], p[1], proof, in_fmt, out_fmt, int(self.intent), int(self.proof_intent), flags
+                p[0],
+                p[1],
+                proof,
+                in_fmt,
+                out_fmt,
+                int(self.intent),
+                int(self.proof_intent),
+                flags,
+                self._alarm,
             )
         if len(p) == 2:
             return _lcms2.transform_create(p[0], p[1], in_fmt, out_fmt, int(self.intent), flags)
@@ -382,6 +433,20 @@ class Transform:
         >>> t.apply([[0, 128, 255]])
         array([[  0, 128, 255]], dtype=uint8)
         """
+        if not self.normalized:
+            return self._apply(data, out, out_dtype)
+        if self.profiles[0].color_space in _INK_SPACES and not isinstance(data, str):
+            arr = np.asarray(data)
+            if arr.dtype.kind == "f":
+                data = arr * np.asarray(100.0, arr.dtype)
+        result = self._apply(data, out, out_dtype)
+        if self._out_space() in _INK_SPACES and result.dtype.kind == "f":
+            result /= 100.0
+        return result
+
+    __call__ = apply
+
+    def _apply(self, data: Any, out: np.ndarray | None, out_dtype: DTypeLike | None) -> np.ndarray:
         if self._formats is not None:
             if out_dtype is not None:
                 raise ValueError(
@@ -437,8 +502,6 @@ class Transform:
             if self._formats is None and self._out_domain is not None and out.dtype.kind == "f":
                 _scale_device(out, *self._out_domain, inverse=False)
         return out
-
-    __call__ = apply
 
     def to_device_link(self, version: float = 4.3, flags: Any = None) -> Profile:
         """A device link profile equivalent to this transform.
@@ -557,6 +620,9 @@ def supported_intents() -> dict[Intent | int, str]:
 def get_alarm_codes() -> tuple[int, ...]:
     """The 16 gamut-check alarm values (process-wide), in 16-bit output encoding.
 
+    .. deprecated:: 0.5
+        Pass ``alarm=`` to :class:`Transform` or :func:`convert` instead.
+
     Returns
     -------
     tuple of int
@@ -569,14 +635,25 @@ def get_alarm_codes() -> tuple[int, ...]:
     Examples
     --------
     >>> import lcms2
-    >>> len(lcms2.get_alarm_codes())
+    >>> import warnings
+    >>> with warnings.catch_warnings():
+    ...     warnings.simplefilter("ignore", DeprecationWarning)
+    ...     len(lcms2.get_alarm_codes())
     16
     """
+    warnings.warn(
+        "get_alarm_codes() is deprecated; pass alarm= to Transform or convert",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     return _lcms2.get_alarm_codes()
 
 
 def set_alarm_codes(codes: Sequence[int]) -> None:
-    """Set the gamut-check alarm values (process-wide; affects transforms created afterwards).
+    """Set the gamut-check alarm values (process-wide) for transforms without their own ``alarm``.
+
+    .. deprecated:: 0.5
+        Pass ``alarm=`` to :class:`Transform` or :func:`convert` instead.
 
     Parameters
     ----------
@@ -586,16 +663,21 @@ def set_alarm_codes(codes: Sequence[int]) -> None:
     See Also
     --------
     get_alarm_codes : Read the current alarm values.
+    Transform : Its ``alarm`` keyword sets the colour per transform.
 
     Examples
     --------
     >>> import lcms2
-    >>> old = lcms2.get_alarm_codes()
-    >>> lcms2.set_alarm_codes(old)
-    >>> lcms2.get_alarm_codes() == old
-    True
+    >>> proof = lcms2.Transform("Rec.2020", "Rec.2020", proof="sRGB", gamut_check=True, alarm=(1, 0, 1))
     """
+    global _global_alarm_set
+    warnings.warn(
+        "set_alarm_codes() is deprecated; pass alarm= to Transform or convert",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     _lcms2.set_alarm_codes(list(codes))
+    _global_alarm_set = True
 
 
 def set_adaptation_state(state: float) -> float:

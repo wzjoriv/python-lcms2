@@ -32,62 +32,74 @@ def d65_white_matrix(rgb_to_xyz_d65: np.ndarray) -> np.ndarray:
 def srgb_decode(v: np.ndarray) -> np.ndarray:
     """Apply the sRGB transfer function from device values to linear light.
 
+    Negative values mirror the curve (``-decode(-v)``), as in CSS Color 4, so
+    out-of-gamut colours keep their hue and round-trip through `srgb_encode`.
+
     Parameters
     ----------
     v : ndarray
-        Device values, 0..1; the curve extends linearly below 0.
+        Device values, 0..1 in gamut; values outside that range are extended.
 
     Returns
     -------
     ndarray
         The transformed values, same shape as `v`.
+
+    See Also
+    --------
+    srgb_encode : The inverse.
 
     Examples
     --------
     >>> import numpy as np
     >>> from lcms2.spaces._srgb import srgb_decode
-    >>> srgb_decode(np.array([0.5, 1.0])).round(4).tolist()
-    [0.214, 1.0]
+    >>> srgb_decode(np.array([-0.5, 0.5, 1.0])).round(4).tolist()
+    [-0.214, 0.214, 1.0]
     """
+    a = np.abs(v)
     if not isinstance(v, np.ndarray) or v.ndim == 0:
-        with np.errstate(invalid="ignore"):
-            return np.where(v <= 0.04045, v / 12.92, np.power((v + 0.055) / 1.055, 2.4))
-    out = v + 0.055
+        return np.copysign(np.where(a <= 0.04045, a / 12.92, np.power((a + 0.055) / 1.055, 2.4)), v)
+    out = a + 0.055
     out /= 1.055
-    with np.errstate(invalid="ignore"):
-        np.power(out, 2.4, out=out)
-    np.divide(v, 12.92, out=out, where=v <= 0.04045)
-    return out
+    np.power(out, 2.4, out=out)
+    np.divide(a, 12.92, out=out, where=a <= 0.04045)
+    return np.copysign(out, v, out=out)
 
 
 def srgb_encode(v: np.ndarray) -> np.ndarray:
     """Apply the inverse sRGB transfer function from linear light to device values.
 
+    Negative values mirror the curve (``-encode(-v)``), as in CSS Color 4.
+
     Parameters
     ----------
     v : ndarray
-        Linear-light values, 0..1; the curve extends linearly below 0.
+        Linear-light values, 0..1 in gamut; values outside that range are extended.
 
     Returns
     -------
     ndarray
         The transformed values, same shape as `v`.
 
+    See Also
+    --------
+    srgb_decode : The inverse.
+
     Examples
     --------
     >>> import numpy as np
     >>> from lcms2.spaces._srgb import srgb_encode
-    >>> srgb_encode(np.array([0.5, 1.0])).round(4).tolist()
-    [0.7354, 1.0]
+    >>> srgb_encode(np.array([-0.5, 0.5, 1.0])).round(4).tolist()
+    [-0.7354, 0.7354, 1.0]
     """
-    with np.errstate(invalid="ignore"):
-        if not isinstance(v, np.ndarray) or v.ndim == 0:
-            return np.where(v <= 0.0031308, v * 12.92, 1.055 * np.power(v, 1.0 / 2.4) - 0.055)
-        out = np.power(v, 1.0 / 2.4)
+    a = np.abs(v)
+    if not isinstance(v, np.ndarray) or v.ndim == 0:
+        return np.copysign(np.where(a <= 0.0031308, a * 12.92, 1.055 * np.power(a, 1.0 / 2.4) - 0.055), v)
+    out = np.power(a, 1.0 / 2.4)
     out *= 1.055
     out -= 0.055
-    np.multiply(v, 12.92, out=out, where=v <= 0.0031308)
-    return out
+    np.multiply(a, 12.92, out=out, where=a <= 0.0031308)
+    return np.copysign(out, v, out=out)
 
 
 class SRGBSpace(RGBSpace):

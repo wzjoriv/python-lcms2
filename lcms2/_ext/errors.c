@@ -86,7 +86,17 @@ cmsToneCurve *lcms2_get_curve(PyObject *o)     { return get_handle(o, LCMS2_CAPS
 cmsHANDLE     lcms2_get_it8(PyObject *o)       { return get_handle(o, LCMS2_CAPSULE_IT8, "CGATS"); }
 
 static void free_profile(PyObject *c)   { cmsCloseProfile(PyCapsule_GetPointer(c, LCMS2_CAPSULE_PROFILE)); }
-static void free_transform(PyObject *c) { cmsDeleteTransform(PyCapsule_GetPointer(c, LCMS2_CAPSULE_TRANSFORM)); }
+/* Transforms made with their own alarm codes own a private context. */
+static void
+delete_transform(cmsHTRANSFORM t)
+{
+    cmsContext ctx = cmsGetTransformContextID(t);
+    cmsDeleteTransform(t);
+    if (ctx != NULL)
+        cmsDeleteContext(ctx);
+}
+
+static void free_transform(PyObject *c) { delete_transform(PyCapsule_GetPointer(c, LCMS2_CAPSULE_TRANSFORM)); }
 static void free_curve(PyObject *c)     { cmsFreeToneCurve(PyCapsule_GetPointer(c, LCMS2_CAPSULE_CURVE)); }
 static void free_it8(PyObject *c)       { cmsIT8Free(PyCapsule_GetPointer(c, LCMS2_CAPSULE_IT8)); }
 
@@ -102,7 +112,7 @@ static void free_it8(PyObject *c)       { cmsIT8Free(PyCapsule_GetPointer(c, LCM
     }
 
 WRAP(lcms2_wrap_profile, cmsHPROFILE, LCMS2_CAPSULE_PROFILE, free_profile, cmsCloseProfile)
-WRAP(lcms2_wrap_transform, cmsHTRANSFORM, LCMS2_CAPSULE_TRANSFORM, free_transform, cmsDeleteTransform)
+WRAP(lcms2_wrap_transform, cmsHTRANSFORM, LCMS2_CAPSULE_TRANSFORM, free_transform, delete_transform)
 WRAP(lcms2_wrap_curve, cmsToneCurve *, LCMS2_CAPSULE_CURVE, free_curve, cmsFreeToneCurve)
 WRAP(lcms2_wrap_it8, cmsHANDLE, LCMS2_CAPSULE_IT8, free_it8, cmsIT8Free)
 
