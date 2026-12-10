@@ -41,7 +41,7 @@ class OKLabSpace(ColorSpace):
     Examples
     --------
     >>> from lcms2.spaces import srgb, oklab
-    >>> srgb.to(oklab, [1.0, 1.0, 1.0]).round(2).tolist()
+    >>> srgb.transform([1.0, 1.0, 1.0], oklab).round(2).tolist()
     [1.0, 0.0, 0.0]
     """
 

@@ -88,7 +88,7 @@ class Rec2020Space(RGBSpace):
     Examples
     --------
     >>> from lcms2.spaces import srgb, rec2020
-    >>> srgb.to(rec2020, [1.0, 0.0, 0.0]).round(2).tolist()
+    >>> srgb.transform([1.0, 0.0, 0.0], rec2020).round(2).tolist()
     [0.79, 0.23, 0.07]
     """
 

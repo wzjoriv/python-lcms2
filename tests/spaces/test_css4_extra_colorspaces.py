@@ -257,16 +257,16 @@ def test_xyz_d50_write_tier():
 def test_srgb_linear_through_to():
     lin, srgb = SRGBLinearSpace(), SRGBSpace()
     pixel = [0.8, 0.2, 0.4]
-    v = srgb.to("srgb-linear", pixel)
-    back = lin.to(srgb, v)
+    v = srgb.transform(pixel, "srgb-linear")
+    back = lin.transform(v, srgb)
     assert np.allclose(pixel, back, atol=1e-9)
 
 
 def test_xyz_d50_through_to():
     xyzd50, srgb = XYZD50Space(), SRGBSpace()
     pixel = [0.8, 0.2, 0.4]
-    v = srgb.to("xyz-d50", pixel)
-    back = xyzd50.to(srgb, v)
+    v = srgb.transform(pixel, "xyz-d50")
+    back = xyzd50.transform(v, srgb)
     assert np.allclose(pixel, back, atol=1e-9)
 
 

@@ -107,7 +107,9 @@ def interpolate(
     """Sample ``n`` colours along control ``colors`` (sRGB) interpolated in ``space``."""
     same = type(space) is type(srgb)
     vals = (
-        np.array(colors, dtype=np.float64) if same else np.asarray(srgb.to(space, colors), dtype=np.float64)
+        np.array(colors, dtype=np.float64)
+        if same
+        else np.asarray(srgb.transform(colors, space), dtype=np.float64)
     )
     t = np.linspace(0.0, 1.0, n)
     circular = sorted(space.circular_device_channels)
@@ -122,11 +124,11 @@ def interpolate(
         out[:, ch] = np.interp(t, positions, col)
         if ch in circular:
             out[:, ch] = np.mod(out[:, ch], period)
-    rgb = out.copy() if same else space.to(srgb, out)
+    rgb = out.copy() if same else space.transform(out, srgb)
     if gamut == "chroma":
         bad = ~_inside(rgb)
         if bad.any():
-            rgb[bad] = gamut_map_oklab(space.to(oklab, out[bad]), "chroma")
+            rgb[bad] = gamut_map_oklab(space.transform(out[bad], oklab), "chroma")
         rgb = np.clip(rgb, 0.0, 1.0)
     elif gamut == "clip":
         rgb = np.clip(rgb, 0.0, 1.0)

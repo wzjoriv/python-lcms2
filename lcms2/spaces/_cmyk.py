@@ -23,7 +23,7 @@ class CMYKSpace(ColorSpace):
     Examples
     --------
     >>> from lcms2.spaces import srgb, cmyk
-    >>> srgb.to(cmyk, [1.0, 0.0, 0.0]).round(2).tolist()
+    >>> srgb.transform([1.0, 0.0, 0.0], cmyk).round(2).tolist()
     [0.0, 100.0, 100.0, 0.0]
     """
 

@@ -143,7 +143,7 @@ class Transform:
     adaptation : sequence of float, optional
         Per-profile adaptation states (makes an extended transform). Defaults to None.
     normalized : bool, optional
-        Take and return float CMYK and CMY ink in 0..1 instead of the ICC convention of 0..100.
+        Take and return float ink (CMYK, CMY, nCLR) in 0..1 instead of the ICC convention of 0..100.
         Defaults to False.
     preserve_black : bool or {"black", "gray"}, optional
         RGB or gray to CMYK only: print black input (all channels 0) in black ink alone,

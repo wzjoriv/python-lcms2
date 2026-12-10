@@ -49,8 +49,11 @@ def test_subclass_can_set_explicit_lowercase_name():
 def test_to_by_name_roundtrips_srgb_to_hsv_to_srgb():
     rgb = np.array([[0.8, 0.3, 0.1], [0.1, 0.9, 0.4]])
     srgb = SRGBSpace()
-    hsv = srgb.to("hsv", rgb)
-    back = ColorSpace(n_channels=3, to_xyz=HSVSpace().to_xyz, from_xyz=HSVSpace().from_xyz).to("srgb", hsv)
+    with pytest.deprecated_call():
+        hsv = srgb.to("hsv", rgb)
+        back = ColorSpace(n_channels=3, to_xyz=HSVSpace().to_xyz, from_xyz=HSVSpace().from_xyz).to(
+            "srgb", hsv
+        )
     assert np.allclose(rgb, back, atol=1e-6)
 
 
@@ -58,7 +61,8 @@ def test_to_with_instance_argument():
     rgb = np.array([0.5, 0.5, 0.5])
     srgb = SRGBSpace()
     gray_target = GraySpace(gamma=2.2)
-    result = srgb.to(gray_target, rgb)
+    with pytest.deprecated_call():
+        result = srgb.to(gray_target, rgb)
     assert result.shape == (1,)
     expected = gray_target.from_xyz(srgb.to_xyz(rgb))
     assert np.allclose(result, expected)
@@ -66,7 +70,7 @@ def test_to_with_instance_argument():
 
 def test_to_unknown_name_raises_helpful_error():
     srgb = SRGBSpace()
-    with pytest.raises(KeyError, match="not-a-real-space"):
+    with pytest.raises(KeyError, match="not-a-real-space"), pytest.deprecated_call():
         srgb.to("not-a-real-space", np.array([0.1, 0.2, 0.3]))
 
 
@@ -85,15 +89,16 @@ def test_to_class_needing_constructor_args_raises_helpful_type_error():
             return xyz[..., :1]
 
     srgb = SRGBSpace()
-    with pytest.raises(TypeError, match="NeedsArgSpace"):
+    with pytest.raises(TypeError, match="NeedsArgSpace"), pytest.deprecated_call():
         srgb.to("needsargspace", np.array([0.5, 0.5, 0.5]))
 
 
 def test_to_supports_batched_and_single_pixel_shapes():
     srgb = SRGBSpace()
-    single = srgb.to("hsv", np.array([0.2, 0.4, 0.6]))
+    with pytest.deprecated_call():
+        single = srgb.to("hsv", np.array([0.2, 0.4, 0.6]))
+        batch = srgb.to("hsv", np.array([[0.2, 0.4, 0.6], [0.1, 0.1, 0.1]]))
     assert single.shape == (3,)
-    batch = srgb.to("hsv", np.array([[0.2, 0.4, 0.6], [0.1, 0.1, 0.1]]))
     assert batch.shape == (2, 3)
 
 

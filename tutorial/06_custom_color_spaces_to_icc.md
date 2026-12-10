@@ -38,7 +38,7 @@ class Gamma18(ColorSpace):
 
 gamma18 = Gamma18()
 rgb = np.array([[0.2, 0.5, 0.8], [0.9, 0.1, 0.3]])
-print(gamma18.to("srgb", rgb).round(5))
+print(gamma18.transform(rgb, lcms2.spaces.srgb).round(5))
 ```
 
 ```text
@@ -88,9 +88,9 @@ also reads version 5 profiles, which LittleCMS does not.
 ```python
 space = ICCSpace(path.read_bytes())
 print(space)
-print(space.to("srgb", rgb).round(5))
+print(space.transform(rgb, lcms2.spaces.srgb).round(5))
 v5 = ICCSpace(gamma18.to_icc_profile(version=5)["bytes"])
-print(v5.to("srgb", rgb).round(5))
+print(v5.transform(rgb, lcms2.spaces.srgb).round(5))
 ```
 
 ```text
@@ -124,8 +124,8 @@ info = log_lum.to_icc_profile(version=5)
 print(info["method"])
 print(info["notes"][1])
 values = np.array([[-8.0], [-2.0], [-0.5]])
-print(log_lum.to("xyz-d50", values).round(5))
-print(ICCSpace(info["bytes"]).to("xyz-d50", values).round(5))
+print(log_lum.transform(values, "xyz-d50").round(5))
+print(ICCSpace(info["bytes"]).transform(values, "xyz-d50").round(5))
 print(lcms2.convert(values, lcms2.Profile(log_lum), "xyz-d50", intent="relative").round(5))
 ```
 
@@ -138,9 +138,6 @@ device_domain [(-23.025850929940457, 0.0)] mapped onto [0, 1] and stored in a 'c
 [[0.0000e+00 3.4000e-04 0.0000e+00]
  [0.0000e+00 1.3534e-01 0.0000e+00]
  [0.0000e+00 6.0653e-01 0.0000e+00]]
-```
-
-```text
 [[0.0000e+00 3.4000e-04 0.0000e+00]
  [0.0000e+00 1.3535e-01 0.0000e+00]
  [0.0000e+00 6.0654e-01 0.0000e+00]]
@@ -156,8 +153,8 @@ for version in (4, 5):
     info = oklab.to_icc_profile(version=version)
     print(version, info["method"], len(info["bytes"]))
 color = [0.7, 0.1, 0.05]
-print(oklab.to("srgb", color).round(6))
-print(ICCSpace(info["bytes"]).to("srgb", color).round(6))
+print(oklab.transform(color, lcms2.spaces.srgb).round(6))
+print(ICCSpace(info["bytes"]).transform(color, lcms2.spaces.srgb).round(6))
 ```
 
 ```text

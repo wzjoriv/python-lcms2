@@ -76,7 +76,7 @@ class ProPhotoRGBSpace(RGBSpace):
     Examples
     --------
     >>> from lcms2.spaces import srgb, prophoto_rgb
-    >>> srgb.to(prophoto_rgb, [1.0, 0.0, 0.0]).round(2).tolist()
+    >>> srgb.transform([1.0, 0.0, 0.0], prophoto_rgb).round(2).tolist()
     [0.7, 0.28, 0.1]
     """
 

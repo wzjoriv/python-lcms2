@@ -78,7 +78,7 @@ def test_using_a_profile_does_not_change_its_bytes():
 def test_float_cmyk_is_percent_everywhere(data_dir):
     from lcms2.icc import ICCSpace
 
-    assert np.allclose(spaces.srgb.to("cmyk", [1.0, 0.0, 0.0]), [0, 100, 100, 0], atol=1e-6)
+    assert np.allclose(spaces.srgb.transform([1.0, 0.0, 0.0], "cmyk"), [0, 100, 100, 0], atol=1e-6)
     path = data_dir / "profiles" / "test1.icc"
     ink = np.array([[0.0, 100.0, 100.0, 0.0], [20.0, 10.0, 0.0, 5.0]])
     via_lcms = Profile(path).transform(ink, "Lab")

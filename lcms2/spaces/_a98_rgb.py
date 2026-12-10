@@ -79,7 +79,7 @@ class A98RGBSpace(RGBSpace):
     Examples
     --------
     >>> from lcms2.spaces import srgb, a98_rgb
-    >>> srgb.to(a98_rgb, [1.0, 0.0, 0.0]).round(2).tolist()
+    >>> srgb.transform([1.0, 0.0, 0.0], a98_rgb).round(2).tolist()
     [0.86, 0.0, 0.0]
     """
 

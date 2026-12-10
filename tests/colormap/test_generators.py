@@ -24,7 +24,7 @@ def test_sequential_options():
     assert np.allclose(cm.lightness()[[0, -1]], [0.9, 0.2], atol=2e-3)
     assert Colormap.sequential("#2060c0").is_lightness_monotonic()
     sweep = Colormap.sequential(260, 170)
-    h = oklab_to_lch(srgb.to(oklab, sweep.colors[100:150]))[:, 2] * 360
+    h = oklab_to_lch(srgb.transform(sweep.colors[100:150], oklab))[:, 2] * 360
     assert h.min() > 150 and h.max() < 280
     with pytest.raises(ValueError):
         Colormap.sequential(10, n=1)
@@ -50,7 +50,7 @@ def test_diverging_center_options():
 def test_cyclic():
     cm = Colormap.cyclic(30, n=120)
     assert cm.lightness().std() < 0.005
-    lab = srgb.to(oklab, cm.colors)
+    lab = srgb.transform(cm.colors, oklab)
     steps = np.linalg.norm(np.diff(lab, axis=0), axis=1)
     assert np.linalg.norm(lab[0] - lab[-1]) < 2.5 * steps.max()  # wraps seamlessly
     h = oklab_to_lch(lab)[:, 2]
@@ -62,7 +62,7 @@ def test_qualitative_distinct(k):
     cm = Colormap.qualitative(k)
     assert len(cm) == k
     if k > 1:
-        lab = srgb.to(oklab, cm.colors)
+        lab = srgb.transform(cm.colors, oklab)
         dist = np.linalg.norm(lab[:, None] - lab[None], axis=-1) + np.eye(k) * 9
         assert dist.min() > 0.07
     with pytest.raises(ValueError):

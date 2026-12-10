@@ -165,7 +165,7 @@ class Colormap(GeneratorsMixin, DiagnosticsMixin, ExportMixin):
                 raise ValueError(f'positions must be a sequence or "uniform", got {positions!r}')
             from ..spaces import oklab, srgb
 
-            steps = np.linalg.norm(np.diff(srgb.to(oklab, ctrl), axis=0), axis=1)
+            steps = np.linalg.norm(np.diff(srgb.transform(ctrl, oklab), axis=0), axis=1)
             if np.any(steps <= 0):
                 raise ValueError('positions="uniform" needs consecutive colours to differ')
             pos = np.concatenate([[0.0], np.cumsum(steps)]) / steps.sum()

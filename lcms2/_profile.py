@@ -848,7 +848,7 @@ class Profile(ProfileData):
         out_dtype : dtype, optional
             Data type of the result. Defaults to None.
         normalized : bool, optional
-            Take and return float CMYK and CMY ink in 0..1 instead of 0..100. Defaults to False.
+            Take and return float ink (CMYK, CMY, nCLR) in 0..1 instead of 0..100. Defaults to False.
 
         Returns
         -------

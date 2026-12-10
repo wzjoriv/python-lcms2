@@ -151,10 +151,13 @@ def convert(
     out_dtype : dtype, optional
         Data type of the result; see :meth:`Transform.apply`. Defaults to None.
     normalized : bool, optional
-        Take and return float CMYK and CMY ink in 0..1 instead of 0..100. Defaults to False.
+        Take and return float ink (CMYK, CMY, nCLR) in 0..1 instead of 0..100. Defaults to False.
     **options
-        :class:`Transform` keywords: ``intent``, ``bpc``, ``proof``, ``gamut_check``, ``optimize``,
-        ``precision``, ``flags``.
+        :class:`Transform` keywords: ``intent``, ``bpc``, ``proof``, ``gamut_check``, ``alarm``,
+        ``preserve_black``, ``optimize``, ``precision``, ``flags``. With a colour space at one
+        end the profile side honours them (``preserve_black`` needs profiles at both ends);
+        between two colour spaces the conversion is analytic, run in parallel chunks for large
+        arrays.
 
     Returns
     -------
@@ -167,6 +170,9 @@ def convert(
     ------
     KeyError
         For a name that is neither a built-in profile, a registered colour space nor a file.
+    ValueError
+        For a non-default ``intent``, ``bpc``, ``proof``, ``gamut_check`` or ``preserve_black``
+        between two colour spaces, and ``preserve_black`` with any colour space endpoint.
     CMSError
         If LittleCMS cannot build the transform.
 
@@ -205,21 +211,19 @@ def _convert(
     s_profile, d_profile = isinstance(s, Profile), isinstance(d, Profile)
     if s_profile and d_profile:
         return _transform(s, d, options).apply(data, out, out_dtype=out_dtype)
-    if options.get("preserve_black"):
+    if not (s_profile or d_profile):
+        _check_options(options)
+        result = _between_spaces(s, d, np.asarray(data, dtype=np.float64))
+    elif options.get("preserve_black"):
         raise ValueError(
             "preserve_black needs profiles at both ends; a colour space endpoint goes through XYZ"
         )
-    if s_profile:
+    elif s_profile:
         xyz = _transform(s, shared_builtin("XYZ"), options).apply(data, out_dtype=np.float64)
-    elif d_profile:
-        xyz = np.asarray(s.to_xyz(np.asarray(data, dtype=np.float64)), dtype=np.float64)
-    else:
-        pass  # CHECK
-        result = _between_spaces(s, d, np.asarray(data, dtype=np.float64))
-    if d_profile:
-        return _transform(shared_builtin("XYZ"), d, options).apply(xyz, out, out_dtype=out_dtype)
-    if s_profile:
         result = np.asarray(d.from_xyz(xyz))
+    else:
+        xyz = np.asarray(s.to_xyz(np.asarray(data, dtype=np.float64)), dtype=np.float64)
+        return _transform(shared_builtin("XYZ"), d, options).apply(xyz, out, out_dtype=out_dtype)
     if out_dtype is not None:
         result = result.astype(out_dtype)
     if out is not None:

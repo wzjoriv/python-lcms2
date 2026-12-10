@@ -18,9 +18,9 @@ def test_matrix_trc_space_in_threads_matches_single_thread(threads):
     assert space.kind == "matrix_trc"
     rgb = np.random.default_rng(3).random((_MIN_ITEMS + 1000, 3))
     lcms2.set_threads(1)
-    ref_xyz = space.to(xyz_d50, rgb)
-    ref_rgb = xyz_d50.to(space, ref_xyz)
+    ref_xyz = space.transform(rgb, xyz_d50)
+    ref_rgb = xyz_d50.transform(ref_xyz, space)
     lcms2.set_threads(4)
-    xyz = space.to(xyz_d50, rgb)
+    xyz = space.transform(rgb, xyz_d50)
     np.testing.assert_array_equal(xyz, ref_xyz)
-    np.testing.assert_array_equal(xyz_d50.to(space, xyz), ref_rgb)
+    np.testing.assert_array_equal(xyz_d50.transform(xyz, space), ref_rgb)

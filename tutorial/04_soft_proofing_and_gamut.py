@@ -87,9 +87,8 @@ print(lcms2.Profile("Display P3").transform(p3, "Display P3", proof="sRGB", gamu
 
 # %%
 hue, sat = np.meshgrid(np.linspace(0, 360, 96), np.linspace(0, 1, 48))
-photo = (
-    (spaces.hsv.to("srgb", np.stack([hue, sat, np.ones_like(hue)], axis=-1)) * 255).round().astype(np.uint8)
-)
+rgb = spaces.hsv.transform(np.stack([hue, sat, np.ones_like(hue)], axis=-1), spaces.srgb)
+photo = (rgb * 255).round().astype(np.uint8)
 preview = lcms2.Transform("Display P3", "Display P3", proof="sRGB")(photo)
 checked = lcms2.Transform("Display P3", "Display P3", proof="sRGB", gamut_check=True)(photo)
 outside = (checked != photo).any(axis=-1)

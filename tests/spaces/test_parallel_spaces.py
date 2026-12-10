@@ -21,9 +21,16 @@ def threads():
 def test_parallel_matches_single_thread(threads, target):
     x = np.random.default_rng(1).random((600, 600, 3))
     lcms2.set_threads(1)
-    want = srgb.to(target, x)
+    space = lcms2.spaces.get(target)
+    want = srgb.transform(x, space)
     lcms2.set_threads(8)
-    np.testing.assert_array_equal(srgb.to(target, x), want)
+    np.testing.assert_array_equal(srgb.transform(x, space), want)
+
+
+def test_to_is_deprecated():
+    with pytest.deprecated_call(match="transform"):
+        out = srgb.to("oklab", [1.0, 1.0, 1.0])
+    np.testing.assert_allclose(out, srgb.transform([1.0, 1.0, 1.0], lcms2.spaces.oklab))
 
 
 def test_mat3_matches_matmul():
