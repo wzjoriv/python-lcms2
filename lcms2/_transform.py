@@ -287,7 +287,7 @@ class Transform:
                 from .icc import ICCSpace
 
                 space = ICCSpace(out_profile.to_bytes())
-            if space is not None:
+            if space is not None and not getattr(space, "has_rendering_intents", False):
                 to_xyz = Transform([*profiles[:-1], Profile.xyz()], intent=self.intent, flags=flags, bpc=bpc)
                 self._exact_out = (to_xyz, space)
         if self._formats is not None:

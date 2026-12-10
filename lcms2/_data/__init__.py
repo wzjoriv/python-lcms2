@@ -1,5 +1,5 @@
 """
-Reference tables: CIE illuminants and RGB colour spaces (CSV files next to this module).
+Reference tables: CIE illuminants, RGB colour spaces and print conditions (CSV files next to this module).
 """
 
 from __future__ import annotations
@@ -44,6 +44,24 @@ def _rgb_spaces() -> dict[str, dict]:
     return out
 
 
+_INKS = ("paper", "c", "m", "y", "k", "my", "cy", "cm", "cmy")
+
+
+def _cmyk_spaces() -> dict[str, dict]:
+    out = {}
+    for r in _rows("cmyk_spaces.csv"):
+        out[r["name"]] = {
+            "primaries": {ink: tuple(float(v) for v in r[ink].split()) for ink in _INKS},
+            "tvi": tuple(float(v) for v in r["tvi"].split()),
+            "tac": float(r["tac"]),
+            "gcr": float(r["gcr"]),
+            "black_start": float(r["black_start"]),
+            "black_max": float(r["black_max"]),
+            "description": r["description"],
+        }
+    return out
+
+
 #: ``WHITE_POINTS[degrees][name]`` -> ``{"xyY", "CCT", "description"}`` for 2° and 10° observers.
 WHITE_POINTS = _illuminants()
 
@@ -51,4 +69,8 @@ WHITE_POINTS = _illuminants()
 #: parametric ``(type, params)`` pair.
 RGB_SPACES = _rgb_spaces()
 
-__all__ = ["RGB_SPACES", "WHITE_POINTS"]
+#: ``CMYK_SPACES[name]`` -> ``{"primaries", "tvi", "tac", "gcr", "black_start", "black_max",
+#: "description"}``; primaries map paper, solids and overprints to absolute D50 Lab.
+CMYK_SPACES = _cmyk_spaces()
+
+__all__ = ["CMYK_SPACES", "RGB_SPACES", "WHITE_POINTS"]
