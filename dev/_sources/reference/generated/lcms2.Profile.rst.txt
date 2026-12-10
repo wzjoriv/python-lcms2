@@ -4,6 +4,7 @@
 .. currentmodule:: lcms2
 
 .. autoclass:: Profile
+   :inherited-members: object
 
    
    .. automethod:: __init__

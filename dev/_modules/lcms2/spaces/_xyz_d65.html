@@ -305,7 +305,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from lcms2.spaces import xyz_d50, xyz_d65</span>
-<span class="sd">    &gt;&gt;&gt; xyz_d65.to(xyz_d50, [0.95, 1.0, 1.09]).round(2).tolist()</span>
+<span class="sd">    &gt;&gt;&gt; xyz_d65.transform([0.95, 1.0, 1.09], xyz_d50).round(2).tolist()</span>
 <span class="sd">    [0.96, 1.0, 0.83]</span>
 <span class="sd">    """</span>
 

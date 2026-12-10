@@ -309,7 +309,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from lcms2.spaces import srgb, cmyk</span>
-<span class="sd">    &gt;&gt;&gt; srgb.to(cmyk, [1.0, 0.0, 0.0]).round(2).tolist()</span>
+<span class="sd">    &gt;&gt;&gt; srgb.transform([1.0, 0.0, 0.0], cmyk).round(2).tolist()</span>
 <span class="sd">    [0.0, 100.0, 100.0, 0.0]</span>
 <span class="sd">    """</span>
 

@@ -7,8 +7,8 @@ profile and mix freely with profiles.
 .. code-block:: python
 
    >>> from lcms2.spaces import srgb, oklab, oklch
-   >>> srgb.to("oklch", [1.0, 0.0, 0.0]).round(4)       # names or instances
-   >>> oklab.to("Display P3", lab)                      # profile names work too
+   >>> srgb.transform([1.0, 0.0, 0.0], oklch).round(4)  # spaces, names or profiles
+   >>> oklab.transform(lab, "Display P3")               # profile names work too
 
 Available: ``srgb``, ``srgb_linear``, ``display_p3``, ``display_p3_linear``, ``a98_rgb``, ``prophoto_rgb``, ``rec2020``,
 ``rec2100_linear``, ``rec2100_pq``, ``rec2100_hlg``, ``xyz_d50``, ``xyz_d65``, ``oklab``, ``oklch``, ``lch``, ``hsv``, ``hwb``,
@@ -33,10 +33,14 @@ Spaces and profiles
      - ``profile.space``
    * - anything
      - anything
-     - ``lcms2.convert(x, a, b)`` / ``space.to(b, x)``
+     - ``lcms2.convert(x, a, b)`` / ``space.transform(x, b)``
 
 When either side of a conversion is a color space, the conversion goes through XYZ D50 in ``float64``;
-rendering intents then do not apply (they are an ICC concept). Profile-to-profile conversions stay in LittleCMS.
+only the profile side follows ``intent``, ``bpc``, ``proof`` and ``gamut_check``. Between two color spaces
+the conversion is analytic NumPy (parallel for large arrays) and those options raise ``ValueError``.
+Profile-to-profile conversions stay in LittleCMS. String targets resolve built-in profile names first
+(``"display-p3"`` is the Display P3 profile), then registered space names; pass a space object to stay
+analytic. ``space.to(target, x)`` is deprecated since 0.5 and will be removed in 0.6.
 
 Your own space
 --------------
@@ -64,7 +68,7 @@ Hue is in degrees (0 to 360) in ``hsv``, ``hwb``, ``lch`` and ``oklch``, not a 0
 
 .. code-block:: python
 
-   >>> lcms2.spaces.hsv.to("srgb", [120.0, 1.0, 1.0]).round(3)    # pure green
+   >>> lcms2.spaces.hsv.transform([120.0, 1.0, 1.0], lcms2.spaces.srgb).round(3)    # pure green
    array([0., 1., 0.])
 
 A profile made from a color space takes the same real device values: ``lcms2.Profile(hsv).transform(...)``

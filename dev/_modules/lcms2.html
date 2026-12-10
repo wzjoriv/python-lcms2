@@ -296,6 +296,7 @@
 <span class="n">__author__</span> <span class="o">=</span> <span class="s2">"Josue N Rivera"</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_lcms2</span><span class="p">,</span> <span class="n">cgats</span><span class="p">,</span> <span class="n">colorimetry</span><span class="p">,</span> <span class="n">colormap</span><span class="p">,</span> <span class="n">icc</span><span class="p">,</span> <span class="n">spaces</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._cms_settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_alarm_codes</span><span class="p">,</span> <span class="n">set_adaptation_state</span><span class="p">,</span> <span class="n">set_alarm_codes</span><span class="p">,</span> <span class="n">supported_intents</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorSpaceSignature</span><span class="p">,</span> <span class="n">DeviceClass</span><span class="p">,</span> <span class="n">Flag</span><span class="p">,</span> <span class="n">Intent</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._convert</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._curves</span><span class="w"> </span><span class="kn">import</span> <span class="n">ToneCurve</span>
@@ -305,13 +306,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">._parallel</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_threads</span><span class="p">,</span> <span class="n">set_threads</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_color</span><span class="p">,</span> <span class="n">parse_colors</span><span class="p">,</span> <span class="n">to_hex</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">Profile</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._transform</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">Transform</span><span class="p">,</span>
-    <span class="n">get_alarm_codes</span><span class="p">,</span>
-    <span class="n">set_adaptation_state</span><span class="p">,</span>
-    <span class="n">set_alarm_codes</span><span class="p">,</span>
-    <span class="n">supported_intents</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">Transform</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.cgats</span><span class="w"> </span><span class="kn">import</span> <span class="n">CGATS</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.colorimetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">CIECAM02</span><span class="p">,</span> <span class="n">delta_e</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.colormap</span><span class="w"> </span><span class="kn">import</span> <span class="n">Colormap</span>

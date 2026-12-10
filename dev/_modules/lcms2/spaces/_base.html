@@ -295,7 +295,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">DTypeLike</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.._parallel</span><span class="w"> </span><span class="kn">import</span> <span class="n">parallel_worthwhile</span><span class="p">,</span> <span class="n">run_chunks</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_color_text</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_circular_channels</span><span class="p">,</span> <span class="n">resolve_channels_and_domain</span>
 
@@ -571,17 +570,23 @@
 <span class="sd">        out_dtype : dtype, optional</span>
 <span class="sd">            Output dtype. Defaults to following the input.</span>
 <span class="sd">        normalized : bool, optional</span>
-<span class="sd">            Take and return float CMYK and CMY ink in 0..1 instead of 0..100. Defaults to False.</span>
+<span class="sd">            Take and return float ink (CMYK, CMY, nCLR) in 0..1 instead of 0..100. Defaults to False.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        ndarray, shape (..., n_out)</span>
-<span class="sd">            The converted values.</span>
+<span class="sd">            The converted values. Between two colour spaces the conversion is analytic NumPy</span>
+<span class="sd">            (``to.from_xyz(self.to_xyz(data))``), run in parallel chunks for large arrays.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If `to` is a colour space and a non-default `intent`, `bpc`, `proof` or `gamut_check`</span>
+<span class="sd">            is given: those need an ICC profile at one end.</span>
 
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
 <span class="sd">        lcms2.convert : The underlying function.</span>
-<span class="sd">        ColorSpace.to : Convert between color spaces in pure NumPy.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -614,6 +619,11 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">to</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">ColorSpace</span><span class="p">,</span> <span class="n">array</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Convert values from this space into `target`.</span>
 
+<span class="sd">        .. deprecated:: 0.5</span>
+<span class="sd">            Use ``transform(array, target)`` (note the argument order); ``to`` will be removed in</span>
+<span class="sd">            0.6. Pass a colour space object to `transform` to stay analytic: names that are also</span>
+<span class="sd">            built-in profiles (``"srgb"``, ``"display-p3"``) resolve to the ICC profile there.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        target : str or ColorSpace</span>
@@ -633,15 +643,15 @@
 
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
-<span class="sd">        ColorSpace.transform : Convert through ICC profiles.</span>
-
-<span class="sd">        Examples</span>
-<span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; import numpy as np</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2.spaces import srgb, xyz_d50</span>
-<span class="sd">        &gt;&gt;&gt; srgb.to(xyz_d50, np.array([1.0, 1.0, 1.0])).round(4)</span>
-<span class="sd">        array([0.9642, 1.    , 0.8249])</span>
+<span class="sd">        ColorSpace.transform : The replacement.</span>
 <span class="sd">        """</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="s2">"ColorSpace.to(target, array) is deprecated and will be removed in 0.6; "</span>
+            <span class="s2">"use ColorSpace.transform(array, target), passing a space object for the analytic path "</span>
+            <span class="s2">"(names such as </span><span class="se">\"</span><span class="s2">srgb</span><span class="se">\"</span><span class="s2"> there mean the built-in ICC profile)"</span><span class="p">,</span>
+            <span class="ne">DeprecationWarning</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="p">)</span>
         <span class="n">array</span> <span class="o">=</span> <span class="n">parse_color_text</span><span class="p">(</span><span class="n">array</span><span class="p">)</span>
         <span class="k">if</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_key</span><span class="p">(</span><span class="n">target</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_REGISTRY</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span>
             <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">ColorSpace</span><span class="p">))</span>
@@ -658,17 +668,9 @@
         <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">array</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">target</span> <span class="ow">is</span> <span class="bp">self</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-        <span class="n">n</span> <span class="o">=</span> <span class="n">arr</span><span class="o">.</span><span class="n">size</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_channels</span>
-        <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_channels</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">parallel_worthwhile</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
-            <span class="k">return</span> <span class="n">target</span><span class="o">.</span><span class="n">from_xyz</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">(</span><span class="n">arr</span><span class="p">))</span>
-        <span class="n">src</span> <span class="o">=</span> <span class="n">arr</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_channels</span><span class="p">)</span>
-        <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="n">target</span><span class="o">.</span><span class="n">n_channels</span><span class="p">))</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.._convert</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert</span>
 
-        <span class="k">def</span><span class="w"> </span><span class="nf">work</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">out</span><span class="p">[</span><span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">]</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">from_xyz</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">(</span><span class="n">src</span><span class="p">[</span><span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">]))</span>
-
-        <span class="n">run_chunks</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">work</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">*</span><span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">target</span><span class="o">.</span><span class="n">n_channels</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">convert</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="ColorSpace.to_xyz">

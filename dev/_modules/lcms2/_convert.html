@@ -297,15 +297,16 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">DTypeLike</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._builtins</span><span class="w"> </span><span class="kn">import</span> <span class="n">lookup_builtin</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">Intent</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._parallel</span><span class="w"> </span><span class="kn">import</span> <span class="n">parallel_worthwhile</span><span class="p">,</span> <span class="n">run_chunks</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_color_text</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">Profile</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">Transform</span><span class="p">,</span> <span class="n">is_ink</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">Profile</span><span class="p">,</span> <span class="n">shared_builtin</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">Transform</span><span class="p">,</span> <span class="n">is_ink</span><span class="p">,</span> <span class="n">scale_ink_in</span><span class="p">,</span> <span class="n">scale_ink_out</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"convert"</span><span class="p">]</span>
 
 <span class="n">_CACHE_SIZE</span> <span class="o">=</span> <span class="mi">64</span>
 <span class="n">_cache</span><span class="p">:</span> <span class="n">OrderedDict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">,</span> <span class="n">Transform</span><span class="p">]]</span> <span class="o">=</span> <span class="n">OrderedDict</span><span class="p">()</span>
-<span class="n">_builtin_profiles</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Profile</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 <span class="n">_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
 
 
@@ -323,14 +324,6 @@
         <span class="k">return</span> <span class="kc">None</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_builtin</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Profile</span><span class="p">:</span>
-    <span class="k">with</span> <span class="n">_lock</span><span class="p">:</span>
-        <span class="n">p</span> <span class="o">=</span> <span class="n">_builtin_profiles</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">p</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">p</span> <span class="o">=</span> <span class="n">_builtin_profiles</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">Profile</span><span class="o">.</span><span class="n">builtin</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">p</span>
-
-
 <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_space</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Profile</span> <span class="o">|</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""A Profile, or a colour space object (``to_xyz``/``from_xyz``) for analytic conversions.</span>
 
@@ -342,7 +335,7 @@
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="n">name</span> <span class="o">=</span> <span class="n">lookup_builtin</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">_builtin</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">shared_builtin</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
         <span class="n">space</span> <span class="o">=</span> <span class="n">_lookup_space_name</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">space</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">space</span>
@@ -384,8 +377,34 @@
     <span class="k">return</span> <span class="n">t</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_xyz_profile</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Profile</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">_builtin</span><span class="p">(</span><span class="s2">"XYZ"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_between_spaces</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">d</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``d.from_xyz(s.to_xyz(values))``, in parallel pixel chunks for large ``(..., n)`` arrays."""</span>
+    <span class="n">n_in</span><span class="p">,</span> <span class="n">n_out</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"n_channels"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="s2">"n_channels"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span> <span class="o">//</span> <span class="n">n_in</span> <span class="k">if</span> <span class="n">n_in</span> <span class="k">else</span> <span class="mi">0</span>
+    <span class="k">if</span> <span class="n">n_out</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">values</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">n_in</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">parallel_worthwhile</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">from_xyz</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)))</span>
+    <span class="n">flat</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n_in</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="n">n_out</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">work</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">out</span><span class="p">[</span><span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">]</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">from_xyz</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">(</span><span class="n">flat</span><span class="p">[</span><span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">]))</span>
+
+    <span class="n">run_chunks</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">work</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">*</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">n_out</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_options</span><span class="p">(</span><span class="n">options</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Refuse profile-only options that two colour spaces would silently ignore."""</span>
+    <span class="n">used</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"bpc"</span><span class="p">,</span> <span class="s2">"proof"</span><span class="p">,</span> <span class="s2">"gamut_check"</span><span class="p">,</span> <span class="s2">"preserve_black"</span><span class="p">)</span> <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+    <span class="p">]</span>
+    <span class="k">if</span> <span class="n">Intent</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"intent"</span><span class="p">,</span> <span class="n">Intent</span><span class="o">.</span><span class="n">RELATIVE_COLORIMETRIC</span><span class="p">))</span> <span class="o">!=</span> <span class="n">Intent</span><span class="o">.</span><span class="n">RELATIVE_COLORIMETRIC</span><span class="p">:</span>
+        <span class="n">used</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"intent"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">used</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">used</span><span class="p">)</span><span class="si">}</span><span class="s2"> need an ICC profile endpoint; between two colour spaces the "</span>
+            <span class="s2">"conversion is analytic. Convert to or from a Profile (for example Profile.from_space(space))"</span>
+        <span class="p">)</span>
 
 
 <div class="viewcode-block" id="convert">
@@ -418,10 +437,13 @@
 <span class="sd">    out_dtype : dtype, optional</span>
 <span class="sd">        Data type of the result; see :meth:`Transform.apply`. Defaults to None.</span>
 <span class="sd">    normalized : bool, optional</span>
-<span class="sd">        Take and return float CMYK and CMY ink in 0..1 instead of 0..100. Defaults to False.</span>
+<span class="sd">        Take and return float ink (CMYK, CMY, nCLR) in 0..1 instead of 0..100. Defaults to False.</span>
 <span class="sd">    **options</span>
-<span class="sd">        :class:`Transform` keywords: ``intent``, ``bpc``, ``proof``, ``gamut_check``, ``optimize``,</span>
-<span class="sd">        ``precision``, ``flags``.</span>
+<span class="sd">        :class:`Transform` keywords: ``intent``, ``bpc``, ``proof``, ``gamut_check``, ``alarm``,</span>
+<span class="sd">        ``preserve_black``, ``optimize``, ``precision``, ``flags``. With a colour space at one</span>
+<span class="sd">        end the profile side honours them (``preserve_black`` needs profiles at both ends);</span>
+<span class="sd">        between two colour spaces the conversion is analytic, run in parallel chunks for large</span>
+<span class="sd">        arrays.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -434,6 +456,9 @@
 <span class="sd">    ------</span>
 <span class="sd">    KeyError</span>
 <span class="sd">        For a name that is neither a built-in profile, a registered colour space nor a file.</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        For a non-default ``intent``, ``bpc``, ``proof``, ``gamut_check`` or ``preserve_black``</span>
+<span class="sd">        between two colour spaces, and ``preserve_black`` with any colour space endpoint.</span>
 <span class="sd">    CMSError</span>
 <span class="sd">        If LittleCMS cannot build the transform.</span>
 
@@ -457,33 +482,41 @@
     <span class="n">data</span> <span class="o">=</span> <span class="n">parse_color_text</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
     <span class="n">s</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">_resolve_space</span><span class="p">(</span><span class="n">src</span><span class="p">),</span> <span class="n">_resolve_space</span><span class="p">(</span><span class="n">dst</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">normalized</span><span class="p">:</span>
-        <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">is_ink</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="ow">and</span> <span class="n">arr</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"f"</span><span class="p">:</span>
-            <span class="n">data</span> <span class="o">=</span> <span class="n">arr</span> <span class="o">*</span> <span class="mf">100.0</span>
-        <span class="n">result</span> <span class="o">=</span> <span class="n">convert</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">out_dtype</span><span class="o">=</span><span class="n">out_dtype</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">is_ink</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="ow">and</span> <span class="n">result</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"f"</span><span class="p">:</span>
-            <span class="n">result</span> <span class="o">=</span> <span class="n">result</span> <span class="o">/</span> <span class="mf">100.0</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">scale_ink_in</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">is_ink</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">scale_ink_out</span><span class="p">(</span><span class="n">_convert</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">out_dtype</span><span class="p">,</span> <span class="n">options</span><span class="p">),</span> <span class="n">is_ink</span><span class="p">(</span><span class="n">d</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">out</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">result</span>
         <span class="n">out</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span>
         <span class="k">return</span> <span class="n">out</span>
+    <span class="k">return</span> <span class="n">_convert</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">out_dtype</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_convert</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">s</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">d</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">out</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">out_dtype</span><span class="p">:</span> <span class="n">DTypeLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">options</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
     <span class="n">s_profile</span><span class="p">,</span> <span class="n">d_profile</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">Profile</span><span class="p">),</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">Profile</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">s_profile</span> <span class="ow">and</span> <span class="n">d_profile</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">_transform</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">out_dtype</span><span class="o">=</span><span class="n">out_dtype</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">s_profile</span><span class="p">:</span>
-        <span class="n">xyz</span> <span class="o">=</span> <span class="n">_transform</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">_xyz_profile</span><span class="p">(),</span> <span class="n">options</span><span class="p">)</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">out_dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">s_profile</span> <span class="ow">or</span> <span class="n">d_profile</span><span class="p">):</span>
+        <span class="n">_check_options</span><span class="p">(</span><span class="n">options</span><span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">_between_spaces</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"preserve_black"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"preserve_black needs profiles at both ends; a colour space endpoint goes through XYZ"</span>
+        <span class="p">)</span>
+    <span class="k">elif</span> <span class="n">s_profile</span><span class="p">:</span>
+        <span class="n">xyz</span> <span class="o">=</span> <span class="n">_transform</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">shared_builtin</span><span class="p">(</span><span class="s2">"XYZ"</span><span class="p">),</span> <span class="n">options</span><span class="p">)</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">out_dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">from_xyz</span><span class="p">(</span><span class="n">xyz</span><span class="p">))</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">xyz</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">d_profile</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">_transform</span><span class="p">(</span><span class="n">_xyz_profile</span><span class="p">(),</span> <span class="n">d</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">xyz</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">out_dtype</span><span class="o">=</span><span class="n">out_dtype</span><span class="p">)</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">from_xyz</span><span class="p">(</span><span class="n">xyz</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">_transform</span><span class="p">(</span><span class="n">shared_builtin</span><span class="p">(</span><span class="s2">"XYZ"</span><span class="p">),</span> <span class="n">d</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">xyz</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">out_dtype</span><span class="o">=</span><span class="n">out_dtype</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">out_dtype</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">out_dtype</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">out</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">out</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span>
         <span class="k">return</span> <span class="n">out</span>
-    <span class="k">return</span> <span class="n">result</span></div>
-
+    <span class="k">return</span> <span class="n">result</span>
 </pre></div>
         </article>
       </div>

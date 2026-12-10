@@ -335,12 +335,14 @@
   <h2>B</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.BLACKPOINTCOMPENSATION">BLACKPOINTCOMPENSATION (Flag attribute)</a>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.black_point">black_point() (Profile method)</a>
 </li>
-        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCProfile.build_bytes">build_bytes() (ICCProfile static method)</a>
+        <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.BLACKPOINTCOMPENSATION">BLACKPOINTCOMPENSATION (Flag attribute)</a>
 </li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCProfile.build_bytes">build_bytes() (ICCProfile static method)</a>
+</li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.builtin">builtin() (Profile class method)</a>
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.builtins">builtins() (Profile static method)</a>
@@ -356,6 +358,8 @@
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS">CGATS (class in lcms2)</a>
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.channels">channels (Profile property)</a>
+</li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.chromatic_adaptation">chromatic_adaptation (Profile property)</a>
 </li>
         <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.CIECAM02">CIECAM02 (class in lcms2.colorimetry)</a>
 </li>
@@ -384,6 +388,8 @@
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.CMYKSpace">CMYKSpace (class in lcms2.spaces)</a>
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.color_space">color_space (Profile property)</a>
+</li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.colorants">colorants (Profile property)</a>
 </li>
         <li><a href="reference/generated/lcms2.colormap.html#lcms2.colormap.Colormap">Colormap (class in lcms2.colormap)</a>
 </li>
@@ -600,7 +606,11 @@
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.PrintCMYKSpace.has_rendering_intents">has_rendering_intents (PrintCMYKSpace attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCProfile.has_tag">has_tag() (ICCProfile method)</a>
+
+        <ul>
+          <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.has_tag">(Profile method)</a>
 </li>
+        </ul></li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.header">header (Profile property)</a>
 </li>
     </ul></td>
@@ -645,12 +655,12 @@
         </ul></li>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCParseError">ICCParseError</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCProfile">ICCProfile (class in lcms2.icc)</a>
 </li>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCSpace">ICCSpace (class in lcms2.icc)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteError">ICCWriteError</a>
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.ink_limiting">ink_limiting() (Profile class method)</a>
@@ -663,9 +673,15 @@
 </li>
         <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.inverse">inverse() (ToneCurve method)</a>
 </li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.is_clut">is_clut() (Profile method)</a>
+</li>
         <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.is_descending">is_descending (ToneCurve property)</a>
 </li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.is_intent_supported">is_intent_supported() (Profile method)</a>
+</li>
         <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.is_linear">is_linear (ToneCurve property)</a>
+</li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.is_matrix_shaper">is_matrix_shaper (Profile property)</a>
 </li>
         <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.is_monotonic">is_monotonic (ToneCurve property)</a>
 </li>
@@ -759,6 +775,8 @@
 </li>
         <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.LOWRESPRECALC">LOWRESPRECALC (Flag attribute)</a>
 </li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.luminance">luminance (Profile property)</a>
+</li>
     </ul></td>
   </tr></table>
 </section>
@@ -799,6 +817,8 @@
         </ul></li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.media_white_point">media_white_point (Profile property)</a>
+</li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.model">model (Profile property)</a>
 </li>
         <li>
@@ -890,6 +910,8 @@
         </ul></li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.named_colors">named_colors (Profile property)</a>
+</li>
         <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.NOCACHE">NOCACHE (Flag attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.NODEFAULTRESOURCEDEF">NODEFAULTRESOURCEDEF (Flag attribute)</a>
@@ -986,6 +1008,8 @@
   <h2>R</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.read_tag_raw">read_tag_raw() (Profile method)</a>
+</li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.Rec2020Space">Rec2020Space (class in lcms2.spaces)</a>
 </li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.Rec2100HLGSpace">Rec2100HLGSpace (class in lcms2.spaces)</a>
@@ -996,10 +1020,10 @@
 </li>
         <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.rec709">rec709() (ToneCurve class method)</a>
 </li>
-        <li><a href="reference/generated/lcms2.Intent.html#lcms2.Intent.RELATIVE_COLORIMETRIC">RELATIVE_COLORIMETRIC (Intent attribute)</a>
-</li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.Intent.html#lcms2.Intent.RELATIVE_COLORIMETRIC">RELATIVE_COLORIMETRIC (Intent attribute)</a>
+</li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.rendering_intent">rendering_intent (Profile property)</a>
 </li>
         <li><a href="reference/generated/lcms2.colormap.html#lcms2.colormap.Colormap.resampled">resampled() (Colormap method)</a>
@@ -1062,6 +1086,8 @@
 </li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.SRGBSpace">SRGBSpace (class in lcms2.spaces)</a>
 </li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.supported_intents">supported_intents (Profile property)</a>
+</li>
         <li><a href="reference/generated/lcms2.supported_intents.html#lcms2.supported_intents">supported_intents() (in module lcms2)</a>
 </li>
     </ul></td>
@@ -1079,6 +1105,10 @@
 </li>
         </ul></li>
         <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.tabulated">tabulated() (ToneCurve class method)</a>
+</li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.tac">tac (Profile property)</a>
+</li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.tags">tags (Profile property)</a>
 </li>
         <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.temperature_from_white_point">temperature_from_white_point() (in module lcms2.colorimetry)</a>
 </li>
@@ -1142,6 +1172,8 @@
           <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.transform">(Profile method)</a>
 </li>
         </ul></li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.trc">trc (Profile property)</a>
+</li>
     </ul></td>
   </tr></table>
 </section>
@@ -1162,11 +1194,13 @@
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.white_point_from_temperature">white_point_from_temperature() (in module lcms2.colorimetry)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.write_icc_bytes">write_icc_bytes() (in module lcms2.icc)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.write_output_profile">write_output_profile() (in module lcms2.icc)</a>
+</li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.write_tag_raw">write_tag_raw() (Profile method)</a>
 </li>
     </ul></td>
   </tr></table>

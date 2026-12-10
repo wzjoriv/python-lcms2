@@ -327,7 +327,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from lcms2.spaces import srgb, oklab</span>
-<span class="sd">    &gt;&gt;&gt; srgb.to(oklab, [1.0, 1.0, 1.0]).round(2).tolist()</span>
+<span class="sd">    &gt;&gt;&gt; srgb.transform([1.0, 1.0, 1.0], oklab).round(2).tolist()</span>
 <span class="sd">    [1.0, 0.0, 0.0]</span>
 <span class="sd">    """</span>
 

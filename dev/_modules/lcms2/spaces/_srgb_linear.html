@@ -305,7 +305,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from lcms2.spaces import srgb, srgb_linear</span>
-<span class="sd">    &gt;&gt;&gt; srgb.to(srgb_linear, [0.5, 0.5, 0.5]).round(2).tolist()</span>
+<span class="sd">    &gt;&gt;&gt; srgb.transform([0.5, 0.5, 0.5], srgb_linear).round(2).tolist()</span>
 <span class="sd">    [0.21, 0.21, 0.21]</span>
 <span class="sd">    """</span>
 
