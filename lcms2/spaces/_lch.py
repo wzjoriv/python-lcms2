@@ -21,7 +21,7 @@ class LChSpace(ColorSpace):
     Examples
     --------
     >>> from lcms2.spaces import srgb, lch
-    >>> srgb.to(lch, [1.0, 0.0, 0.0]).round(1).tolist()
+    >>> srgb.transform([1.0, 0.0, 0.0], lch).round(1).tolist()
     [54.3, 106.8, 40.9]
     """
 

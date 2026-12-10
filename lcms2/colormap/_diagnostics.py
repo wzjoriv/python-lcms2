@@ -65,7 +65,7 @@ class DiagnosticsMixin:
         >>> L.round(2).tolist()
         [0.0, 0.5, 1.0]
         """
-        return srgb.to(oklab, self.colors)[:, 0]
+        return srgb.transform(self.colors, oklab)[:, 0]
 
     def perceptual_deltas(self) -> np.ndarray:
         """Euclidean OKLab distance between consecutive entries.
@@ -85,7 +85,7 @@ class DiagnosticsMixin:
         >>> Colormap.from_colors(["black", "white"], n=3).perceptual_deltas().round(2).tolist()
         [0.5, 0.5]
         """
-        lab = srgb.to(oklab, np.clip(self.colors, 0.0, 1.0))
+        lab = srgb.transform(np.clip(self.colors, 0.0, 1.0), oklab)
         return np.linalg.norm(np.diff(lab, axis=0), axis=1)
 
     def uniformity(self) -> float:
@@ -178,6 +178,6 @@ class DiagnosticsMixin:
         m = cvd_matrix(deficiency, float(severity))
         if severity == 0:
             return type(self)(self.colors, name=self.name, space=self.space)
-        lin = srgb.to(srgb_linear, np.clip(self.colors, 0.0, 1.0))
-        out = np.clip(srgb_linear.to(srgb, np.clip(lin @ m.T, 0.0, 1.0)), 0.0, 1.0)
+        lin = srgb.transform(np.clip(self.colors, 0.0, 1.0), srgb_linear)
+        out = np.clip(srgb_linear.transform(np.clip(lin @ m.T, 0.0, 1.0), srgb), 0.0, 1.0)
         return type(self)(out, name=f"{self.name} ({deficiency} {severity:g})", space=self.space)

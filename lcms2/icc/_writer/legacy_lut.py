@@ -9,13 +9,12 @@ from collections.abc import Iterable, Sequence
 from typing import Any
 
 import numpy as np
-from numpy.typing import ArrayLike
 
 from .._io import tagtypes as tt
 from .._io.constants import TYPE_MAB, TYPE_MBA
 from . import curves as cv
 from .sampling import grid_points
-from .structure import Chain, Stage
+from .structure import Chain, Stage, identity
 
 XYZ_SCALE = 65535.0 / 32768.0
 
@@ -23,10 +22,6 @@ _A2B_SLOTS = ("A", "CLUT", "M", "MATRIX", "B")
 _B2A_SLOTS = ("B", "MATRIX", "M", "CLUT", "A")
 _LUT16_SLOTS = ("IN", "CLUT", "OUT")
 _KIND = {"A": "c", "B": "c", "M": "c", "IN": "c", "OUT": "c", "CLUT": "a", "MATRIX": "a"}
-
-
-def _identity(t: ArrayLike) -> np.ndarray:
-    return np.asarray(t, dtype=np.float64)
 
 
 def _stage_width(stage: Stage) -> tuple[int, ...]:
@@ -72,7 +67,7 @@ def _full_pipeline(
         if slot in assigned:
             stages.append((slot, assigned[slot], False))
         elif _KIND[slot] == "c":
-            stages.append((slot, ("curveset", [_identity] * width_in), True))
+            stages.append((slot, ("curveset", [identity] * width_in), True))
         elif width_in == width_out:
             stages.append((slot, ("matrix", np.eye(width_in), np.zeros(width_in)), True))
         else:

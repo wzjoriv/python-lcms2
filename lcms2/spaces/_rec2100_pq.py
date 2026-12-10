@@ -79,7 +79,7 @@ class Rec2100PQSpace(RGBSpace):
     Examples
     --------
     >>> from lcms2.spaces import srgb, rec2100_pq
-    >>> srgb.to(rec2100_pq, [1.0, 0.0, 0.0]).round(2).tolist()
+    >>> srgb.transform([1.0, 0.0, 0.0], rec2100_pq).round(2).tolist()
     [0.95, 0.71, 0.56]
     """
 

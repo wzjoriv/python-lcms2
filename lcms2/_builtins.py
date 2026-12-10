@@ -11,6 +11,7 @@ from typing import Any
 
 from . import _lcms2
 from ._data import CMYK_SPACES, RGB_SPACES, WHITE_POINTS
+from .colorimetry import white_point_from_temperature as daylight_white
 
 __all__ = ["builtin_names", "create_builtin", "lookup_builtin", "resolve_white_point"]
 
@@ -55,6 +56,8 @@ _FACTORIES: dict[str, Callable[[], Any]] = {
     **{name: _rgb(name) for name in RGB_SPACES},
     **{name: _cmyk(name) for name in CMYK_SPACES},
 }
+#: built-ins whose profile carries its own description; the others are described by their name
+_OWN_DESCRIPTION = frozenset({"sRGB", "Lab", "Lab v2", "XYZ", "NULL"})
 
 _ALIASES = {
     "adobergb": "Adobe RGB (1998)",
@@ -115,23 +118,15 @@ def lookup_builtin(name: str) -> str | None:
     return _INDEX.get(_norm(name))
 
 
-def create_builtin(name: str) -> Any:
-    """Profile capsule of a canonical built-in name."""
-    return _FACTORIES[name]()
+def create_builtin(name: str) -> tuple[Any, str | None]:
+    """Profile capsule of a canonical built-in name and the description to give it (None keeps its own)."""
+    return _FACTORIES[name](), None if name in _OWN_DESCRIPTION else name
 
 
 def white_point_from_temperature(kelvin: float) -> tuple[float, float, float]:
     """xyY of the CIE daylight locus at a correlated colour temperature (4000-25000 K)."""
-    t = float(kelvin)
-    if not 4000 <= t <= 25000:
-        raise ValueError(f"temperature must be between 4000 and 25000 K for the daylight locus, got {t:g}")
-    t2, t3 = t * t, t * t * t
-    if t <= 7000:
-        x = -4.6070e9 / t3 + 2.9678e6 / t2 + 0.09911e3 / t + 0.244063
-    else:
-        x = -2.0064e9 / t3 + 1.9018e6 / t2 + 0.24748e3 / t + 0.237040
-    y = -3.000 * x * x + 2.870 * x - 0.275
-    return (x, y, 1.0)
+    x, y, big_y = daylight_white(float(kelvin)).tolist()
+    return (x, y, big_y)
 
 
 def resolve_white_point(

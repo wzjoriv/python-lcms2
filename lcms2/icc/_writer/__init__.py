@@ -4,12 +4,12 @@ Serialize a ColorSpace into ICC profile bytes.
 
 from __future__ import annotations
 
-import struct
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from ..._device_range import INK_SIGNATURES, is_unit_domain, pack_circular_channels, pack_device_domain
 from ..._errors import ICCWriteError
 from ...colorimetry import D50
 from .._io import tagtypes as tt
@@ -25,9 +25,7 @@ if TYPE_CHECKING:
     from ...spaces import ColorSpace
 
 # LittleCMS scales floats of these data colour spaces; crsD makes readers pass plain [0, 1] values.
-_SCALED_FLOAT_SPACES = frozenset(
-    {b"XYZ ", b"Lab ", b"CMY ", b"CMYK"} | {f"{c}CLR".encode() for c in "56789ABCDEF"}
-)
+_SCALED_FLOAT_SPACES = INK_SIGNATURES | {b"XYZ ", b"Lab "}
 
 
 # Black of the ICC v4 perceptual reference medium; LittleCMS assumes it for v4 perceptual tables.
@@ -39,11 +37,12 @@ class _PerceptualMedium:
 
     def __init__(self, space: ColorSpace):
         self.space = space
-        self.n_channels = space.n_channels
-        self.device_domain = space.device_domain
-        self.circular_device_channels = space.circular_device_channels
-        self.icc_colour_space_signature = space.icc_colour_space_signature
         self.scale = 1.0 - _PRM_BLACK / np.asarray(D50, dtype=np.float64)
+
+    def __getattr__(self, name: str) -> Any:
+        if "space" not in self.__dict__:
+            raise AttributeError(name)
+        return getattr(self.space, name)
 
     def to_xyz(self, device: np.ndarray) -> np.ndarray:
         return self.space.to_xyz(device) * self.scale + _PRM_BLACK
@@ -209,16 +208,12 @@ def write_icc_bytes(
             "ICC v4 perceptual reference medium black"
         )
 
-    lo = [d[0] for d in ctx.domain]
-    hi = [d[1] for d in ctx.domain]
-    if _colour_space_signature(colorspace) in _SCALED_FLOAT_SPACES or not (
-        np.allclose(lo, 0.0) and np.allclose(hi, 1.0)
-    ):
-        tags[b"crsD"] = struct.pack(">I", ctx.n) + b"".join(struct.pack(">ff", a, b) for a, b in ctx.domain)
+    if _colour_space_signature(colorspace) in _SCALED_FLOAT_SPACES or not is_unit_domain(ctx.domain):
+        tags[b"crsD"] = pack_device_domain(ctx.domain)
         notes.append(f"device_domain {ctx.domain} mapped onto [0, 1] and stored in a 'crsD' tag")
     circular = sorted(colorspace.circular_device_channels)
     if circular:
-        tags[b"crsC"] = struct.pack(">I", len(circular)) + b"".join(struct.pack(">I", i) for i in circular)
+        tags[b"crsC"] = pack_circular_channels(circular)
         notes.append(f"circular device channel(s) {circular} stored in a 'crsC' tag")
 
     raw = ICCProfile.build_bytes(

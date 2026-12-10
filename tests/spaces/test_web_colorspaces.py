@@ -86,8 +86,8 @@ def test_hwb_write_tier():
 def test_hwb_through_to():
     hwb, srgb = HWBSpace(), SRGBSpace()
     pixel = [0.8, 0.2, 0.4]
-    h = srgb.to("hwb", pixel)
-    back = hwb.to(srgb, h)
+    h = srgb.transform(pixel, "hwb")
+    back = hwb.transform(h, srgb)
     assert np.allclose(pixel, back, atol=1e-6)
 
 
@@ -124,8 +124,8 @@ def test_cmyk_write_tier():
 def test_cmyk_through_to():
     cmyk, srgb = CMYKSpace(), SRGBSpace()
     pixel = [0.8, 0.2, 0.4]
-    c = srgb.to("cmyk", pixel)
-    back = cmyk.to(srgb, c)
+    c = srgb.transform(pixel, "cmyk")
+    back = cmyk.transform(c, srgb)
     assert np.allclose(pixel, back, atol=1e-6)
 
 
@@ -188,8 +188,8 @@ def test_lch_exact_calc_roundtrip():
 def test_lch_through_to():
     lch, srgb = LChSpace(), SRGBSpace()
     pixel = [0.8, 0.2, 0.4]
-    v = srgb.to("lch", pixel)
-    back = lch.to(srgb, v)
+    v = srgb.transform(pixel, "lch")
+    back = lch.transform(v, srgb)
     assert np.allclose(pixel, back, atol=1e-4)
 
 
@@ -247,8 +247,8 @@ def test_oklch_exact_calc_roundtrip():
 def test_oklch_through_to():
     oklch, srgb = OKLChSpace(), SRGBSpace()
     pixel = [0.8, 0.2, 0.4]
-    v = srgb.to("oklch", pixel)
-    back = oklch.to(srgb, v)
+    v = srgb.transform(pixel, "oklch")
+    back = oklch.transform(v, srgb)
     assert np.allclose(pixel, back, atol=1e-4)
 
 
@@ -289,11 +289,11 @@ def test_display_p3_write_tier():
     assert r5["method"] == "exact_mpet"
 
 
-def test_display_p3_through_to():
+def test_display_p3_through_transform():
     p3, srgb = DisplayP3Space(), SRGBSpace()
     pixel = [0.8, 0.2, 0.4]
-    v = srgb.to("display-p3", pixel)
-    back = p3.to(srgb, v)
+    v = srgb.transform(pixel, p3)
+    back = p3.transform(v, srgb)
     assert np.allclose(pixel, back, atol=1e-9)
 
 

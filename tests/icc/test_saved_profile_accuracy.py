@@ -30,7 +30,7 @@ def _reloaded(space, how, tmp_path):
 def _errors(space, profile, intent=Intent.RELATIVE_COLORIMETRIC):
     rgb = _rgb()
     got = Transform([Profile.srgb(), profile], intent=intent).apply(rgb)
-    expected = srgb.to(space, rgb)
+    expected = srgb.transform(rgb, space)
     lo, hi = np.array(space.device_domain, dtype=np.float64).T
     err = np.abs(got - expected) / (hi - lo)
     for ch in space.circular_device_channels:

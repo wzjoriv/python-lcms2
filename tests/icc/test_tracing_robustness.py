@@ -151,8 +151,8 @@ def test_log_luminance_reload_accuracy(direction, version, method, mean_tol, tmp
     path = tmp_path / "logy.icc"
     assert cs.to_icc_profile(str(path), version=version)["method"] == method
     rgb = np.random.default_rng(3).random((5000, 3))
-    expected = srgb.to(cs, rgb)
-    got = srgb.to(ICCSpace(str(path)), rgb)
+    expected = srgb.transform(rgb, cs)
+    got = srgb.transform(rgb, ICCSpace(str(path)))
     assert np.all(np.isfinite(got))
     assert np.mean(np.abs(expected - got)) < mean_tol
 

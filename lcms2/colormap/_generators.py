@@ -20,7 +20,7 @@ def _hue_chroma(value: Any) -> tuple[float, float | None, float | None]:
     """Hue (degrees) of a number or colour, plus its OKLab chroma and lightness if a colour."""
     if isinstance(value, (int, float, np.floating, np.integer)):
         return float(value), None, None
-    lch = oklab_to_lch(srgb.to(oklab, parse_color(value)[:3]))
+    lch = oklab_to_lch(srgb.transform(parse_color(value)[:3], oklab))
     return float(lch[2] * 360.0), float(lch[1]), float(lch[0])
 
 

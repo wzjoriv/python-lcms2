@@ -11,11 +11,11 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from .. import colorimetry as col
+from .._device_range import unpack_circular_channels, unpack_device_domain
 from .._errors import ICCParseError
 from .._lcms2 import mat3
 from . import _pcs
 from ._interp import sample_clut
-from ._io import binary as bn
 from ._io import mpe
 from ._io import tagtypes as tt
 from ._io.constants import (
@@ -322,12 +322,7 @@ def read_circular_channels(profile: ICCProfile) -> frozenset[int]:
         If the tag is malformed.
     """
     tag = profile.get_tag(b"crsC")
-    if tag is None:
-        return frozenset()
-    count = bn.read_u32(tag, 0) if len(tag) >= 4 else -1
-    if count < 0 or len(tag) < 4 + 4 * count:
-        raise ICCParseError("malformed 'crsC' circular channel tag")
-    return frozenset(bn.read_u32(tag, 4 + 4 * i) for i in range(count))
+    return frozenset() if tag is None else unpack_circular_channels(tag)
 
 
 def read_device_domain(profile: ICCProfile, n_channels: int) -> list[tuple[float, float]] | None:
@@ -351,12 +346,7 @@ def read_device_domain(profile: ICCProfile, n_channels: int) -> list[tuple[float
         If the tag is malformed or lists another channel count.
     """
     tag = profile.get_tag(b"crsD")
-    if tag is None:
-        return None
-    count = bn.read_u32(tag, 0) if len(tag) >= 4 else -1
-    if count != n_channels or len(tag) < 4 + 8 * count:
-        raise ICCParseError("malformed 'crsD' device domain tag")
-    return [struct.unpack_from(">ff", tag, 4 + 8 * i) for i in range(count)]
+    return None if tag is None else unpack_device_domain(tag, n_channels)
 
 
 def _build_lut(profile: ICCProfile) -> BuiltTransform:

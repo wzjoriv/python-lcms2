@@ -19,7 +19,7 @@ class DisplayP3LinearSpace(RGBSpace):
     Examples
     --------
     >>> from lcms2.spaces import srgb, display_p3_linear
-    >>> srgb.to(display_p3_linear, [1.0, 0.0, 0.0]).round(2).tolist()
+    >>> srgb.transform([1.0, 0.0, 0.0], display_p3_linear).round(2).tolist()
     [0.82, 0.03, 0.02]
     """
 

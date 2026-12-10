@@ -118,3 +118,34 @@ def test_integer_lists_into_lab_or_xyz_are_float_values():
         lcms2.convert([0, 1, 0], "XYZ", "Lab"), lcms2.convert([0.0, 1.0, 0.0], "XYZ", "Lab")
     )
     assert lcms2.convert([255, 0, 0], "sRGB", "Lab").dtype == np.float64
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"intent": "perceptual"},
+        {"bpc": True},
+        {"proof": "Coated CMYK"},
+        {"gamut_check": True},
+        {"preserve_black": True},
+    ],
+)
+def test_profile_options_between_colour_spaces_raise(options):
+    with pytest.raises(ValueError, match="ICC profile endpoint"):
+        lcms2.convert([0.5, 0.2, 0.1], "oklab", "hsv", **options)
+
+
+def test_default_options_between_colour_spaces_are_accepted():
+    got = lcms2.spaces.oklab.transform([0.5, 0.1, 0.1], lcms2.spaces.hsv, intent="relative")
+    want = lcms2.spaces.hsv.from_xyz(lcms2.spaces.oklab.to_xyz(np.array([0.5, 0.1, 0.1])))
+    np.testing.assert_allclose(got, want)
+
+
+def test_profile_side_honours_intent_with_a_colour_space_endpoint():
+    out = lcms2.convert([0.5, 0.2, 0.1], "oklab", "Coated CMYK", intent="perceptual")
+    assert out.shape == (4,)
+
+
+def test_preserve_black_needs_two_profiles():
+    with pytest.raises(ValueError, match="preserve_black"):
+        lcms2.convert([0.0, 0.0, 0.0], lcms2.spaces.srgb, "Coated CMYK", preserve_black=True)

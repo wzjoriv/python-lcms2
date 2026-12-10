@@ -22,7 +22,7 @@ class OKLChSpace(ColorSpace):
     Examples
     --------
     >>> from lcms2.spaces import srgb, oklch
-    >>> srgb.to(oklch, [1.0, 0.0, 0.0]).round(2).tolist()
+    >>> srgb.transform([1.0, 0.0, 0.0], oklch).round(2).tolist()
     [0.63, 0.26, 29.23]
     """
 

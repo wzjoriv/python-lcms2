@@ -19,7 +19,7 @@ class XYZD65Space(RGBSpace):
     Examples
     --------
     >>> from lcms2.spaces import xyz_d50, xyz_d65
-    >>> xyz_d65.to(xyz_d50, [0.95, 1.0, 1.09]).round(2).tolist()
+    >>> xyz_d65.transform([0.95, 1.0, 1.09], xyz_d50).round(2).tolist()
     [0.96, 1.0, 0.83]
     """
 

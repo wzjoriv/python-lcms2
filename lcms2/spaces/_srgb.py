@@ -113,7 +113,7 @@ class SRGBSpace(RGBSpace):
     Examples
     --------
     >>> from lcms2.spaces import srgb, xyz_d50
-    >>> srgb.to(xyz_d50, [1.0, 0.0, 0.0]).round(2).tolist()
+    >>> srgb.transform([1.0, 0.0, 0.0], xyz_d50).round(2).tolist()
     [0.44, 0.22, 0.01]
     """
 

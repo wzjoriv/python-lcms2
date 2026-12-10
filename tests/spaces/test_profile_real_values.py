@@ -87,5 +87,5 @@ def test_loaded_cmyk_profile_prints_grays_with_black_only():
     grays = np.array([[v, v, v] for v in (255, 200, 128, 60, 0)], np.uint8)
     cmyk = Profile("sRGB").transform(grays, loaded)
     assert np.all(cmyk[:, :3] == 0)
-    want = np.rint(spaces.srgb.to("cmyk", grays / 255.0)[:, 3] * 2.55)
+    want = np.rint(spaces.srgb.transform(grays / 255.0, "cmyk")[:, 3] * 2.55)
     assert np.abs(cmyk[:, 3].astype(int) - want).max() <= 1

@@ -7,7 +7,7 @@ from lcms2.spaces import oklab, srgb
 
 def test_uniform_positions_give_even_perceptual_steps():
     cm = Colormap.from_colors(["#000000", "#202020", "#ffffff"], positions="uniform", gamut="none", n=64)
-    steps = np.linalg.norm(np.diff(srgb.to(oklab, cm.colors), axis=0), axis=1)
+    steps = np.linalg.norm(np.diff(srgb.transform(cm.colors, oklab), axis=0), axis=1)
     assert steps.max() / steps.min() < 1.05
 
 

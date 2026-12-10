@@ -37,11 +37,11 @@ OKLAB_REFERENCE = {
 @pytest.mark.parametrize("name", OKLAB_REFERENCE)
 def test_oklab_matches_the_canonical_definition(name):
     rgb, expected = OKLAB_REFERENCE[name]
-    np.testing.assert_allclose(srgb.to(oklab, rgb), expected, atol=1e-6)
+    np.testing.assert_allclose(srgb.transform(rgb, oklab), expected, atol=1e-6)
 
 
 def test_oklab_white_is_lightness_one_and_achromatic():
-    out = srgb.to(oklab, [1.0, 1.0, 1.0])
+    out = srgb.transform([1.0, 1.0, 1.0], oklab)
     assert abs(out[0] - 1.0) < 1e-6
     assert np.all(np.abs(out[1:]) < 1e-6)
 
@@ -49,12 +49,12 @@ def test_oklab_white_is_lightness_one_and_achromatic():
 @pytest.mark.parametrize("name", ["red", "blue", "green"])
 def test_oklab_roundtrips_to_srgb(name):
     rgb = np.array(OKLAB_REFERENCE[name][0])
-    np.testing.assert_allclose(oklab.to(srgb, srgb.to(oklab, rgb)), rgb, atol=1e-9)
+    np.testing.assert_allclose(oklab.transform(srgb.transform(rgb, oklab), srgb), rgb, atol=1e-9)
 
 
 def test_oklch_is_the_polar_form_of_oklab():
     for rgb, (L, a, b) in ((v[0], v[1]) for v in OKLAB_REFERENCE.values()):
-        out = srgb.to(oklch, rgb)
+        out = srgb.transform(rgb, oklch)
         assert abs(out[0] - L) < 1e-6
         assert abs(out[1] - np.hypot(a, b)) < 1e-6
         if np.hypot(a, b) > 1e-3:
@@ -62,7 +62,7 @@ def test_oklch_is_the_polar_form_of_oklab():
 
 
 def test_oklch_red_reference():
-    out = srgb.to(oklch, [1.0, 0.0, 0.0])
+    out = srgb.transform([1.0, 0.0, 0.0], oklch)
     np.testing.assert_allclose(out, [0.627955, 0.257683, 29.2339], atol=2e-5)
 
 
@@ -100,7 +100,9 @@ def test_subclass_space_accepts_lists_and_integer_arrays():
 
 def test_builtin_spaces_accept_lists():
     np.testing.assert_allclose(srgb.to_xyz([1, 1, 1]), D50, atol=1e-6)
-    np.testing.assert_allclose(srgb.to(oklab, [[1, 0, 0]]), [[0.627955, 0.224863, 0.125846]], atol=1e-6)
+    np.testing.assert_allclose(
+        srgb.transform([[1, 0, 0]], oklab), [[0.627955, 0.224863, 0.125846]], atol=1e-6
+    )
 
 
 # 3. gray spaces -----------------------------------------------------------------------------------

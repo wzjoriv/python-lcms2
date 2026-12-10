@@ -11,7 +11,6 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 from numpy.typing import DTypeLike
 
-from .._parallel import parallel_worthwhile, run_chunks
 from .._parse import parse_color_text
 from ._domain import check_circular_channels, resolve_channels_and_domain
 
@@ -280,17 +279,23 @@ class ColorSpace:
         out_dtype : dtype, optional
             Output dtype. Defaults to following the input.
         normalized : bool, optional
-            Take and return float CMYK and CMY ink in 0..1 instead of 0..100. Defaults to False.
+            Take and return float ink (CMYK, CMY, nCLR) in 0..1 instead of 0..100. Defaults to False.
 
         Returns
         -------
         ndarray, shape (..., n_out)
-            The converted values.
+            The converted values. Between two colour spaces the conversion is analytic NumPy
+            (``to.from_xyz(self.to_xyz(data))``), run in parallel chunks for large arrays.
+
+        Raises
+        ------
+        ValueError
+            If `to` is a colour space and a non-default `intent`, `bpc`, `proof` or `gamut_check`
+            is given: those need an ICC profile at one end.
 
         See Also
         --------
         lcms2.convert : The underlying function.
-        ColorSpace.to : Convert between color spaces in pure NumPy.
 
         Examples
         --------
@@ -320,6 +325,11 @@ class ColorSpace:
     def to(self, target: str | ColorSpace, array: Any) -> np.ndarray:
         """Convert values from this space into `target`.
 
+        .. deprecated:: 0.5
+            Use ``transform(array, target)`` (note the argument order); ``to`` will be removed in
+            0.6. Pass a colour space object to `transform` to stay analytic: names that are also
+            built-in profiles (``"srgb"``, ``"display-p3"``) resolve to the ICC profile there.
+
         Parameters
         ----------
         target : str or ColorSpace
@@ -339,15 +349,15 @@ class ColorSpace:
 
         See Also
         --------
-        ColorSpace.transform : Convert through ICC profiles.
-
-        Examples
-        --------
-        >>> import numpy as np
-        >>> from lcms2.spaces import srgb, xyz_d50
-        >>> srgb.to(xyz_d50, np.array([1.0, 1.0, 1.0])).round(4)
-        array([0.9642, 1.    , 0.8249])
+        ColorSpace.transform : The replacement.
         """
+        warnings.warn(
+            "ColorSpace.to(target, array) is deprecated and will be removed in 0.6; "
+            "use ColorSpace.transform(array, target), passing a space object for the analytic path "
+            "(names such as \"srgb\" there mean the built-in ICC profile)",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         array = parse_color_text(array)
         if (isinstance(target, str) and _key(target) not in _REGISTRY) or (
             not isinstance(target, (str, ColorSpace))
@@ -364,17 +374,9 @@ class ColorSpace:
         arr = np.asarray(array)
         if target is self:
             return np.array(arr, dtype=np.float64)
-        n = arr.size // self.n_channels
-        if arr.ndim < 2 or arr.shape[-1] != self.n_channels or not parallel_worthwhile(n):
-            return target.from_xyz(self.to_xyz(arr))
-        src = arr.reshape(n, self.n_channels)
-        out = np.empty((n, target.n_channels))
+        from .._convert import convert
 
-        def work(a: int, b: int) -> None:
-            out[a:b] = target.from_xyz(self.to_xyz(src[a:b]))
-
-        run_chunks(n, work)
-        return out.reshape(*arr.shape[:-1], target.n_channels)
+        return convert(arr, self, target)
 
     def to_xyz(self, values: Any) -> np.ndarray:
         """Convert device values to CIE XYZ (D50).

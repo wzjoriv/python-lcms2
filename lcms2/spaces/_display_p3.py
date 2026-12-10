@@ -29,7 +29,7 @@ class DisplayP3Space(RGBSpace):
     Examples
     --------
     >>> from lcms2.spaces import srgb, display_p3
-    >>> srgb.to(display_p3, [1.0, 0.0, 0.0]).round(2).tolist()
+    >>> srgb.transform([1.0, 0.0, 0.0], display_p3).round(2).tolist()
     [0.92, 0.2, 0.14]
     """
 

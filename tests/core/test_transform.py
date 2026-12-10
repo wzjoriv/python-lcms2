@@ -163,9 +163,9 @@ def test_flags_and_repr():
 
 
 def test_alarm_codes_and_adaptation(monkeypatch):
-    from lcms2 import _transform
+    from lcms2 import _cms_settings
 
-    monkeypatch.setattr(_transform, "_global_alarm_set", False)
+    monkeypatch.setattr(_cms_settings, "_global_alarm_set", False)
     with pytest.deprecated_call():
         old = lcms2.get_alarm_codes()
     try:

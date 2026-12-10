@@ -79,7 +79,7 @@ class Rec2100HLGSpace(RGBSpace):
     Examples
     --------
     >>> from lcms2.spaces import srgb, rec2100_hlg
-    >>> srgb.to(rec2100_hlg, [1.0, 0.0, 0.0]).round(2).tolist()
+    >>> srgb.transform([1.0, 0.0, 0.0], rec2100_hlg).round(2).tolist()
     [0.91, 0.46, 0.22]
     """
 

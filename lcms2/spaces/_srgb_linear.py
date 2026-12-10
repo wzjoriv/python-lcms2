@@ -19,7 +19,7 @@ class SRGBLinearSpace(RGBSpace):
     Examples
     --------
     >>> from lcms2.spaces import srgb, srgb_linear
-    >>> srgb.to(srgb_linear, [0.5, 0.5, 0.5]).round(2).tolist()
+    >>> srgb.transform([0.5, 0.5, 0.5], srgb_linear).round(2).tolist()
     [0.21, 0.21, 0.21]
     """
 

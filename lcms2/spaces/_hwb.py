@@ -24,7 +24,7 @@ class HWBSpace(ColorSpace):
     Examples
     --------
     >>> from lcms2.spaces import srgb, hwb
-    >>> srgb.to(hwb, [0.0, 1.0, 0.0]).round(2).tolist()
+    >>> srgb.transform([0.0, 1.0, 0.0], hwb).round(2).tolist()
     [120.0, 0.0, 0.0]
     """
 

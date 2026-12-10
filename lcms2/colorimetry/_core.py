@@ -16,6 +16,7 @@ def _const(values: ArrayLike) -> np.ndarray:
     return arr
 
 
+# ICC PCS and sRGB specification values, not the CIE tables of WHITE_POINTS (those differ by ~1e-4).
 #: ICC D50 illuminant as XYZ with ``Y = 1``.
 D50 = _const([0.9642, 1.0, 0.8249])
 #: D65 illuminant as XYZ with ``Y = 1``.
