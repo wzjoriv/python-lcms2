@@ -303,3 +303,12 @@ def test_hue_stays_below_360_for_values_just_under_zero():
 
     assert rgb_to_hsv(np.array([1.0, 0.0, -1e-17]))[0] == 0.0
     assert lab_to_lch(np.array([50.0, 10.0, -1e-17]))[2] == 0.0
+
+
+def test_srgb_mirrors_below_zero():
+    from lcms2.spaces._srgb import srgb_decode, srgb_encode
+
+    v = np.array([-1.2, -0.5, -0.02, 0.0, 0.02, 0.5, 1.2])
+    np.testing.assert_allclose(srgb_decode(v), -srgb_decode(-v))
+    np.testing.assert_allclose(srgb_encode(srgb_decode(v)), v)
+    assert float(srgb_decode(np.float64(-0.5))) == -float(srgb_decode(np.float64(0.5)))

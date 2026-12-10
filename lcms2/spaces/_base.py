@@ -243,11 +243,13 @@ class ColorSpace:
         bpc: bool = False,
         proof: Any = None,
         gamut_check: bool = False,
+        alarm: Any = None,
         optimize: bool = True,
         precision: str = "auto",
         flags: Any = None,
         out: np.ndarray | None = None,
         out_dtype: DTypeLike | None = None,
+        normalized: bool = False,
     ) -> np.ndarray:
         """Convert ``data`` from this space to ``to``, exactly like :meth:`lcms2.Profile.transform`.
 
@@ -265,6 +267,8 @@ class ColorSpace:
             Soft-proofing profile. Defaults to None.
         gamut_check : bool, optional
             Mark out-of-gamut colors with the alarm codes when proofing. Defaults to False.
+        alarm : sequence of float, optional
+            Gamut-check colour in output device values 0..1; see :class:`lcms2.Transform`. Defaults to None.
         optimize : bool, optional
             Let Little CMS optimize the transform. Defaults to True.
         precision : str, optional
@@ -275,6 +279,8 @@ class ColorSpace:
             Array to write the result into. Defaults to a new array.
         out_dtype : dtype, optional
             Output dtype. Defaults to following the input.
+        normalized : bool, optional
+            Take and return float CMYK and CMY ink in 0..1 instead of 0..100. Defaults to False.
 
         Returns
         -------
@@ -302,11 +308,13 @@ class ColorSpace:
             bpc=bpc,
             proof=proof,
             gamut_check=gamut_check,
+            alarm=alarm,
             optimize=optimize,
             precision=precision,
             flags=flags,
             out=out,
             out_dtype=out_dtype,
+            normalized=normalized,
         )
 
     def to(self, target: str | ColorSpace, array: Any) -> np.ndarray:

@@ -2,6 +2,7 @@
 #include "common.h"
 
 #include <stdarg.h>
+#include <string.h>
 
 /* ValueError with a printf-style message (PyErr_Format has no %g). */
 static void
@@ -62,15 +63,65 @@ py_create(PyObject *self, PyObject *args)
     return lcms2_wrap_transform(t);
 }
 
+/* Up to 16 alarm codes 0-65535 from a sequence into c (zero-filled). */
+static int
+parse_alarm_codes(PyObject *arg, cmsUInt16Number c[cmsMAXCHANNELS])
+{
+    PyObject *seq = PySequence_Fast(arg, "alarm codes must be a sequence of up to 16 integers 0-65535");
+    if (seq == NULL)
+        return -1;
+    Py_ssize_t n = PySequence_Fast_GET_SIZE(seq);
+    if (n < 1 || n > cmsMAXCHANNELS) {
+        Py_DECREF(seq);
+        PyErr_Format(PyExc_ValueError, "expected 1 to 16 alarm codes, got %zd", n);
+        return -1;
+    }
+    memset(c, 0, sizeof(cmsUInt16Number) * cmsMAXCHANNELS);
+    for (Py_ssize_t i = 0; i < n; i++) {
+        long v = PyLong_AsLong(PySequence_Fast_GET_ITEM(seq, i));
+        if ((v == -1 && PyErr_Occurred()) || v < 0 || v > 65535) {
+            Py_DECREF(seq);
+            if (!PyErr_Occurred())
+                PyErr_SetString(PyExc_ValueError, "alarm codes must be integers 0-65535");
+            return -1;
+        }
+        c[i] = (cmsUInt16Number)v;
+    }
+    Py_DECREF(seq);
+    return 0;
+}
+
+/* A private copy of the global context holding `alarm` codes; NULL (no error) for None. */
+static cmsContext
+alarm_context(PyObject *alarm, int *failed)
+{
+    *failed = 0;
+    if (alarm == NULL || alarm == Py_None)
+        return NULL;
+    cmsUInt16Number c[cmsMAXCHANNELS];
+    if (parse_alarm_codes(alarm, c) < 0) {
+        *failed = 1;
+        return NULL;
+    }
+    cmsContext ctx = cmsDupContext(NULL, NULL);
+    if (ctx == NULL) {
+        PyErr_NoMemory();
+        *failed = 1;
+        return NULL;
+    }
+    cmsSetAlarmCodesTHR(ctx, c);
+    return ctx;
+}
+
 static PyObject *
 py_create_proofing(PyObject *self, PyObject *args)
 {
     (void)self;
-    PyObject *src, *dst, *proof;
+    PyObject *src, *dst, *proof, *alarm = Py_None;
     unsigned long in_fmt, out_fmt, flags;
     unsigned int intent, pintent;
-    if (!PyArg_ParseTuple(args, "OOOkkIIk:transform_create_proofing", &src, &dst, &proof, &in_fmt, &out_fmt,
-                          &intent, &pintent, &flags))
+    if (!PyArg_ParseTuple(args, "OOOkkIIk|O:transform_create_proofing", &src, &dst, &proof, &in_fmt, &out_fmt,
+                          &intent, &pintent, &flags, &alarm))
         return NULL;
     cmsHPROFILE hs = lcms2_get_profile(src), hd = NULL, hp = NULL;
     if (hs == NULL || (hd = lcms2_get_profile(dst)) == NULL || (hp = lcms2_get_profile(proof)) == NULL)
@@ -79,11 +130,18 @@ py_create_proofing(PyObject *self, PyObject *args)
         PyErr_Format(PyExc_ValueError, "proofing intent must be 0-3, got %u", pintent);
         return NULL;
     }
+    int failed;
+    cmsContext ctx = alarm_context(alarm, &failed);
+    if (failed)
+        return NULL;
     lcms2_clear_error();
-    cmsHTRANSFORM t = cmsCreateProofingTransform(hs, (cmsUInt32Number)in_fmt, hd, (cmsUInt32Number)out_fmt, hp,
-                                                 intent, pintent, (cmsUInt32Number)flags | cmsFLAGS_NOCACHE);
-    if (t == NULL)
+    cmsHTRANSFORM t = cmsCreateProofingTransformTHR(ctx, hs, (cmsUInt32Number)in_fmt, hd, (cmsUInt32Number)out_fmt,
+                                                    hp, intent, pintent, (cmsUInt32Number)flags | cmsFLAGS_NOCACHE);
+    if (t == NULL) {
+        if (ctx != NULL)
+            cmsDeleteContext(ctx);
         return lcms2_raise("cannot create the proofing transform");
+    }
     return lcms2_wrap_transform(t);
 }
 
@@ -168,15 +226,15 @@ static PyObject *
 py_create_extended(PyObject *self, PyObject *args)
 {
     (void)self;
-    PyObject *profiles, *bpc_obj, *intents_obj, *adapt_obj, *gamut;
+    PyObject *profiles, *bpc_obj, *intents_obj, *adapt_obj, *gamut, *alarm = Py_None;
     unsigned int gamut_pos;
     unsigned long in_fmt, out_fmt, flags;
     cmsHPROFILE hs[MAX_PROFILES];
     cmsBool bpc[MAX_PROFILES];
     cmsUInt32Number intents[MAX_PROFILES];
     cmsFloat64Number adapt[MAX_PROFILES];
-    if (!PyArg_ParseTuple(args, "OOOOOIkkk:transform_create_extended", &profiles, &bpc_obj, &intents_obj,
-                          &adapt_obj, &gamut, &gamut_pos, &in_fmt, &out_fmt, &flags))
+    if (!PyArg_ParseTuple(args, "OOOOOIkkk|O:transform_create_extended", &profiles, &bpc_obj, &intents_obj,
+                          &adapt_obj, &gamut, &gamut_pos, &in_fmt, &out_fmt, &flags, &alarm))
         return NULL;
     Py_ssize_t n = get_profiles(profiles, hs);
     if (n < 0 || per_profile(bpc_obj, n, "bpc", conv_bool, bpc) < 0 ||
@@ -192,12 +250,19 @@ py_create_extended(PyObject *self, PyObject *args)
             return NULL;
         }
     }
+    int failed;
+    cmsContext ctx = alarm_context(alarm, &failed);
+    if (failed)
+        return NULL;
     lcms2_clear_error();
-    cmsHTRANSFORM t = cmsCreateExtendedTransform(NULL, (cmsUInt32Number)n, hs, bpc, intents, adapt, hg, gamut_pos,
+    cmsHTRANSFORM t = cmsCreateExtendedTransform(ctx, (cmsUInt32Number)n, hs, bpc, intents, adapt, hg, gamut_pos,
                                                  (cmsUInt32Number)in_fmt, (cmsUInt32Number)out_fmt,
                                                  (cmsUInt32Number)flags | cmsFLAGS_NOCACHE);
-    if (t == NULL)
+    if (t == NULL) {
+        if (ctx != NULL)
+            cmsDeleteContext(ctx);
         return lcms2_raise("cannot create the extended transform");
+    }
     return lcms2_wrap_transform(t);
 }
 
@@ -350,27 +415,9 @@ static PyObject *
 py_set_alarm_codes(PyObject *self, PyObject *arg)
 {
     (void)self;
-    PyObject *seq = PySequence_Fast(arg, "alarm codes must be a sequence of up to 16 integers 0-65535");
-    if (seq == NULL)
+    cmsUInt16Number c[cmsMAXCHANNELS];
+    if (parse_alarm_codes(arg, c) < 0)
         return NULL;
-    Py_ssize_t n = PySequence_Fast_GET_SIZE(seq);
-    if (n < 1 || n > cmsMAXCHANNELS) {
-        Py_DECREF(seq);
-        PyErr_Format(PyExc_ValueError, "expected 1 to 16 alarm codes, got %zd", n);
-        return NULL;
-    }
-    cmsUInt16Number c[cmsMAXCHANNELS] = {0};
-    for (Py_ssize_t i = 0; i < n; i++) {
-        long v = PyLong_AsLong(PySequence_Fast_GET_ITEM(seq, i));
-        if ((v == -1 && PyErr_Occurred()) || v < 0 || v > 65535) {
-            Py_DECREF(seq);
-            if (!PyErr_Occurred())
-                PyErr_SetString(PyExc_ValueError, "alarm codes must be integers 0-65535");
-            return NULL;
-        }
-        c[i] = (cmsUInt16Number)v;
-    }
-    Py_DECREF(seq);
     cmsSetAlarmCodes(c);
     Py_RETURN_NONE;
 }
@@ -393,14 +440,15 @@ PyMethodDef lcms2_transform_methods[] = {
     {"transform_create", py_create, METH_VARARGS,
      "transform_create(src, dst, in_fmt, out_fmt, intent, flags) -> object\n\nCreate a transform."},
     {"transform_create_proofing", py_create_proofing, METH_VARARGS,
-     "transform_create_proofing(src, dst, proof, in_fmt, out_fmt, intent, proof_intent, flags) -> object\n\n"
-     "Create a soft-proofing transform."},
+     "transform_create_proofing(src, dst, proof, in_fmt, out_fmt, intent, proof_intent, flags, alarm=None) "
+     "-> object\n\nCreate a soft-proofing transform; `alarm` gives its own gamut-check alarm codes."},
     {"transform_create_multi", py_create_multi, METH_VARARGS,
      "transform_create_multi(profiles, in_fmt, out_fmt, intent, flags) -> object\n\n"
      "Create a transform through a chain of profiles."},
     {"transform_create_extended", py_create_extended, METH_VARARGS,
      "transform_create_extended(profiles, bpc, intents, adaptation, gamut, gamut_position, in_fmt, out_fmt, "
-     "flags) -> object\n\nCreate a transform with per-profile intents, BPC and adaptation states."},
+     "flags, alarm=None) -> object\n\nCreate a transform with per-profile intents, BPC and adaptation states; "
+     "`alarm` gives its own gamut-check alarm codes."},
     {"transform_apply", py_apply, METH_VARARGS,
      "transform_apply(transform, src, dst) -> None\n\n"
      "Transform contiguous `src` into `dst` (dtypes and sizes checked against the formats)."},

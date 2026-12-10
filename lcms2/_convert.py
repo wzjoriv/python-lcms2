@@ -15,7 +15,7 @@ from numpy.typing import DTypeLike
 from ._builtins import lookup_builtin
 from ._parse import parse_color_text
 from ._profile import Profile
-from ._transform import Transform
+from ._transform import Transform, is_ink
 
 __all__ = ["convert"]
 
@@ -111,6 +111,7 @@ def convert(
     *,
     out: np.ndarray | None = None,
     out_dtype: DTypeLike | None = None,
+    normalized: bool = False,
     **options: Any,
 ) -> np.ndarray:
     """Convert colours from ``src`` to ``dst``.
@@ -130,6 +131,8 @@ def convert(
         Array to write the result to; see :meth:`Transform.apply`. Defaults to None.
     out_dtype : dtype, optional
         Data type of the result; see :meth:`Transform.apply`. Defaults to None.
+    normalized : bool, optional
+        Take and return float CMYK and CMY ink in 0..1 instead of 0..100. Defaults to False.
     **options
         :class:`Transform` keywords: ``intent``, ``bpc``, ``proof``, ``gamut_check``, ``optimize``,
         ``precision``, ``flags``.
@@ -162,9 +165,22 @@ def convert(
     array([[0.917, 0.2  , 0.139]])
     >>> lcms2.convert("#ffffff", "sRGB", "Lab").round(2) + 0.0
     array([100.,   0.,   0.])
+    >>> lcms2.convert([1.0, 0.0, 0.0], "sRGB", "cmyk", normalized=True).round(2)
+    array([0., 1., 1., 0.])
     """
     data = parse_color_text(data)
     s, d = _resolve_space(src), _resolve_space(dst)
+    if normalized:
+        arr = np.asarray(data)
+        if is_ink(s) and arr.dtype.kind == "f":
+            data = arr * 100.0
+        result = convert(data, s, d, out_dtype=out_dtype, **options)
+        if is_ink(d) and result.dtype.kind == "f":
+            result = result / 100.0
+        if out is None:
+            return result
+        out[...] = result
+        return out
     s_profile, d_profile = isinstance(s, Profile), isinstance(d, Profile)
     if s_profile and d_profile:
         return _transform(s, d, options).apply(data, out, out_dtype=out_dtype)
