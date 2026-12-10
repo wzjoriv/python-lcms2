@@ -1,5 +1,5 @@
 """
-Every script in ``examples/`` runs cleanly, prints something and draws its figures headless.
+Every script in ``tutorial/`` runs cleanly, prints something and draws its figures headless.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = sorted((ROOT / "examples").glob("[0-9][0-9]_*.py"))
+SCRIPTS = sorted((ROOT / "tutorial").glob("[0-9][0-9]_*.py"))
 
 
 def _run(script: Path, cwd: Path) -> str:
@@ -34,7 +34,7 @@ def _run(script: Path, cwd: Path) -> str:
     return out.getvalue()
 
 
-def test_examples_exist():
+def test_tutorial_scripts_exist():
     assert len(SCRIPTS) >= 10
 
 
