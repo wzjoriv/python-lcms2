@@ -16,6 +16,7 @@ from . import _lcms2
 from ._constants import ColorSpaceSignature, DeviceClass, Flag, Intent
 from ._formats import as_array, dtype_spec, format_info, format_name, is_format_name, parse_format
 from ._parallel import parallel_worthwhile, run_chunks
+from ._preserve_black import black_ink, put_black
 from ._profile import Profile
 
 __all__ = ["Transform", "get_alarm_codes", "set_adaptation_state", "set_alarm_codes"]
@@ -145,6 +146,12 @@ class Transform:
     normalized : bool, optional
         Take and return float CMYK and CMY ink in 0..1 instead of the ICC convention of 0..100.
         Defaults to False.
+    preserve_black : bool or {"black", "gray"}, optional
+        RGB or gray to CMYK only: print black input (all channels 0) in black ink alone,
+        ``0/0/0/100``, instead of a four-colour rich black (True or ``"black"``); ``"gray"``
+        also prints every neutral input (equal channels) in black ink alone, with the black
+        that matches its lightness between paper white and solid black. LittleCMS's
+        black-preserving intents work only from CMYK. Defaults to False.
 
     Raises
     ------
@@ -186,6 +193,7 @@ class Transform:
         adaptation: Sequence[float] | None = None,
         normalized: bool = False,
         alarm: Sequence[float] | None = None,
+        preserve_black: bool | str = False,
     ) -> None:
         self.normalized = normalized
         self._formats: tuple[int, int] | None = None
@@ -287,9 +295,12 @@ class Transform:
                 from .icc import ICCSpace
 
                 space = ICCSpace(out_profile.to_bytes())
-            if space is not None:
+            if space is not None and not getattr(space, "has_rendering_intents", False):
                 to_xyz = Transform([*profiles[:-1], Profile.xyz()], intent=self.intent, flags=flags, bpc=bpc)
                 self._exact_out = (to_xyz, space)
+        self._black = None
+        if preserve_black:
+            self._black = black_ink(self.profiles, self.intent, preserve_black)
         if self._formats is not None:
             self._get(*self._formats)
 
@@ -433,13 +444,20 @@ class Transform:
         >>> t.apply([[0, 128, 255]])
         array([[  0, 128, 255]], dtype=uint8)
         """
+        if self._black is not None:
+            data = as_array(data, None)
         if not self.normalized:
-            return self._apply(data, out, out_dtype)
-        if self.profiles[0].color_space in _INK_SPACES and not isinstance(data, str):
-            arr = np.asarray(data)
-            if arr.dtype.kind == "f":
-                data = arr * np.asarray(100.0, arr.dtype)
-        result = self._apply(data, out, out_dtype)
+            result = self._apply(data, out, out_dtype)
+        else:
+            if self.profiles[0].color_space in _INK_SPACES and not isinstance(data, str):
+                arr = np.asarray(data)
+                if arr.dtype.kind == "f":
+                    data = arr * np.asarray(100.0, arr.dtype)
+            result = self._apply(data, out, out_dtype)
+        if self._black is not None:
+            put_black(data, result, *self._black)
+        if not self.normalized:
+            return result
         if self._out_space() in _INK_SPACES and result.dtype.kind == "f":
             result /= 100.0
         return result

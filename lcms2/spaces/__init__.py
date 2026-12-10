@@ -28,6 +28,7 @@ from ._lch import LChSpace, lch
 from ._loggray import LogGraySpace, loggray
 from ._oklab import OKLabSpace, oklab
 from ._oklch import OKLChSpace, oklch
+from ._print_cmyk import PrintCMYKSpace, print_cmyk
 from ._prophoto_rgb import ProPhotoRGBSpace, prophoto_rgb
 from ._rec2020 import Rec2020Space, rec2020
 from ._rec2100_hlg import Rec2100HLGSpace, rec2100_hlg
@@ -84,6 +85,8 @@ __all__ = [
     "hwb",
     "CMYKSpace",
     "cmyk",
+    "PrintCMYKSpace",
+    "print_cmyk",
 ]
 
 
