@@ -1,13 +1,13 @@
 # python-lcms2 tutorial
 
-A numbered learning path from first conversions to advanced profiles. Run one with `python tutorial/<name>.py` (set `LCMS2_EXAMPLES_OUT` to choose where files are written), or open its page (`.md`) or notebook beside it to see every step with its output. The examples draw figures with matplotlib, so install it with `pip install "python-lcms2[plot]"`.
+A numbered learning path from first conversions to advanced profiles. Run one with `python tutorial/<name>.py` (set `LCMS2_EXAMPLES_OUT` to choose where files are written), or open its page (`.md`) or notebook beside it to see every step with its output. The lessons draw figures with matplotlib, so install it with `pip install "python-lcms2[plot]"`.
 
 | # | Lesson | Notebook | What it shows | Key APIs |
 |--:|---|---|---|---|
 | 01 | [01_quick_conversions.py](01_quick_conversions.py) | [ipynb](01_quick_conversions.ipynb), [page](01_quick_conversions.md) | One-call conversion of single colors, CSS strings and arrays; dtypes and `out_dtype`. | `lcms2.convert`, `parse_color`, `to_hex`, `out_dtype` |
 | 02 | [02_profiles.py](02_profiles.py) | [ipynb](02_profiles.ipynb), [page](02_profiles.md) | Built-in and file profiles, header and tags, editing text, saving, bytes, creating RGB and gray profiles. | `Profile`, `Profile.open`, `from_bytes`, `Profile.rgb`, `Profile.transform` |
 | 03 | [03_transforms_and_images.py](03_transforms_and_images.py) | [ipynb](03_transforms_and_images.ipynb), [page](03_transforms_and_images.md) | A reusable `Transform` on uint8, uint16 and float images, alpha, `out=`, intents, black-point compensation, chains, formats and threads. | `Transform`, `Intent`, `bpc`, `FORMATS`, `set_threads` |
-| 04 | [04_soft_proofing_and_gamut.py](04_soft_proofing_and_gamut.py) | [ipynb](04_soft_proofing_and_gamut.ipynb), [page](04_soft_proofing_and_gamut.md) | Soft proofing through a CMYK profile and gamut checks with a custom alarm color. | `proof=`, `gamut_check`, `set_alarm_codes` |
+| 04 | [04_soft_proofing_and_gamut.py](04_soft_proofing_and_gamut.py) | [ipynb](04_soft_proofing_and_gamut.ipynb), [page](04_soft_proofing_and_gamut.md) | Soft proofing through a CMYK profile and gamut checks with a custom alarm color. | `proof=`, `gamut_check`, `alarm=` |
 | 05 | [05_color_spaces.py](05_color_spaces.py) | [ipynb](05_color_spaces.ipynb), [page](05_color_spaces.md) | OKLab, OKLCh, HSV, Display P3, Rec.2100 and friends as NumPy functions, mixed with ICC profiles. | `lcms2.spaces`, `ColorSpace.to`, `ColorSpace.list`, `RGBSpace` |
 | 06 | [06_custom_color_spaces_to_icc.py](06_custom_color_spaces_to_icc.py) | [ipynb](06_custom_color_spaces_to_icc.ipynb), [page](06_custom_color_spaces_to_icc.md) | Your own color space as an ICC v2, v4 or v5 profile, read back and round-tripped with real device values. | `ColorSpace`, `to_icc_profile`, `Profile.from_space`, `ICCSpace` |
 | 07 | [07_colorimetry.py](07_colorimetry.py) | [ipynb](07_colorimetry.ipynb), [page](07_colorimetry.md) | Color differences, XYZ/Lab/LCh/xyY, white points and temperature, chromatic adaptation, CIECAM02. | `delta_e`, `colorimetry.adapt`, `WHITE_POINTS`, `CIECAM02` |

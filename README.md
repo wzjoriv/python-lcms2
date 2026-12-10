@@ -134,7 +134,7 @@ plt.imshow(np.random.rand(64, 64), cmap=cm.to_matplotlib())
 
 ## Examples
 
-[`tutorial/`](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial) is an 11-step learning path, from one-call conversions to profiles, transforms, soft proofing, color spaces, ICC authoring, colorimetry, tone curves, colormaps, CGATS files and device links. Each step is a runnable script with a Jupyter notebook beside it that shows the results (see its [README](https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/README.md)). All figures below are drawn by the examples.
+[`tutorial/`](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial) is an 11-step learning path, from one-call conversions to profiles, transforms, soft proofing, color spaces, ICC authoring, colorimetry, tone curves, colormaps, CGATS files and device links. Each step is a runnable script with a Jupyter notebook beside it that shows the results (see its [README](https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/README.md)). All figures below are drawn by the tutorial.
 
 | | | |
 |:---:|:---:|:---:|
