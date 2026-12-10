@@ -10,15 +10,13 @@ from typing import Any
 
 import numpy as np
 
+from .._device_range import from_unit, is_ink_signature, split_domain, to_unit
 from .._errors import ICCParseError
 from ..spaces import ColorSpace
 from ._io import tagtypes as tt
 from ._io.profile import ICCProfile
 from ._reader import build_transform, read_circular_channels, read_device_domain
 from ._versions import normalize_icc_version
-
-# Ink spaces whose device values are percent of ink, as in Little CMS and Photoshop.
-_INK_SPACES = frozenset({b"CMY ", b"CMYK"} | {f"{c}CLR".encode() for c in "56789ABCDEF"})
 
 __all__ = ["ICCSpace"]
 
@@ -85,18 +83,17 @@ class ICCSpace(ColorSpace):
         to_xyz, from_xyz = built.to_xyz, built.from_xyz
 
         domain = read_device_domain(self.icc, built.n_channels)
-        if domain is None and self.icc.header.data_colour_space in _INK_SPACES:
+        if domain is None and is_ink_signature(self.icc.header.data_colour_space):
             domain = [(0.0, 100.0)] * built.n_channels
         if domain is not None:
-            lo = np.array([p[0] for p in domain])
-            span = np.array([p[1] - p[0] for p in domain])
+            lo, span = split_domain(domain)
             raw_to, raw_from = to_xyz, from_xyz
 
             def to_xyz(values: Any, _f: Callable = raw_to) -> np.ndarray:
-                return _f((np.asarray(values, dtype=np.float64) - lo) / span)
+                return _f(to_unit(np.asarray(values, dtype=np.float64), lo, span))
 
             def from_xyz(xyz: Any, _f: Callable = raw_from) -> np.ndarray:
-                return _f(xyz) * span + lo
+                return from_unit(_f(xyz), lo, span)
 
         self.circular_device_channels = read_circular_channels(self.icc)
 

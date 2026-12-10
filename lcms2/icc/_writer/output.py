@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from ..._device_range import from_unit, split_domain, to_unit
 from ...colorimetry import D50, lab_to_lch, lab_to_xyz, lch_to_lab, xyz_to_lab
 from .._interp import sample_clut
 from .._io import tagtypes as tt
@@ -168,14 +169,14 @@ def write_output_profile(
         raise ValueError(f"output profiles are written as ICC v2 or v4, got version {tuple(version)}")
     legacy = major == 2
     n = colorspace.n_channels
-    lo, hi = np.asarray(colorspace.device_domain, dtype=np.float64).T
+    lo, span = split_domain(colorspace.device_domain)
 
     def fwd(dev01: np.ndarray) -> np.ndarray:
-        return xyz_to_lab(colorspace.to_xyz(lo + np.asarray(dev01) * (hi - lo)))
+        return xyz_to_lab(colorspace.to_xyz(from_unit(np.asarray(dev01), lo, span)))
 
     axis = _NeutralAxis(legacy)
     nodes = axis.decode(grid_points([(0.0, 1.0)] * 3, b2a_grid))
-    dev = (colorspace.from_xyz(lab_to_xyz(nodes.reshape(-1, 3))) - lo) / (hi - lo)
+    dev = to_unit(colorspace.from_xyz(lab_to_xyz(nodes.reshape(-1, 3))), lo, span)
     b2a1 = np.clip(np.nan_to_num(dev), 0.0, 1.0).reshape(nodes.shape[:-1] + (n,))
 
     def sep(lab: np.ndarray) -> np.ndarray:

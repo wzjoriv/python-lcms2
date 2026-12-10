@@ -55,6 +55,8 @@ _FACTORIES: dict[str, Callable[[], Any]] = {
     **{name: _rgb(name) for name in RGB_SPACES},
     **{name: _cmyk(name) for name in CMYK_SPACES},
 }
+#: built-ins whose profile carries its own description; the others are described by their name
+_OWN_DESCRIPTION = frozenset({"sRGB", "Lab", "Lab v2", "XYZ", "NULL"})
 
 _ALIASES = {
     "adobergb": "Adobe RGB (1998)",
@@ -115,9 +117,9 @@ def lookup_builtin(name: str) -> str | None:
     return _INDEX.get(_norm(name))
 
 
-def create_builtin(name: str) -> Any:
-    """Profile capsule of a canonical built-in name."""
-    return _FACTORIES[name]()
+def create_builtin(name: str) -> tuple[Any, str | None]:
+    """Profile capsule of a canonical built-in name and the description to give it (None keeps its own)."""
+    return _FACTORIES[name](), None if name in _OWN_DESCRIPTION else name
 
 
 def white_point_from_temperature(kelvin: float) -> tuple[float, float, float]:

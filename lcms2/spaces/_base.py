@@ -11,7 +11,6 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 from numpy.typing import DTypeLike
 
-from .._parallel import parallel_worthwhile, run_chunks
 from .._parse import parse_color_text
 from ._domain import check_circular_channels, resolve_channels_and_domain
 
@@ -364,17 +363,9 @@ class ColorSpace:
         arr = np.asarray(array)
         if target is self:
             return np.array(arr, dtype=np.float64)
-        n = arr.size // self.n_channels
-        if arr.ndim < 2 or arr.shape[-1] != self.n_channels or not parallel_worthwhile(n):
-            return target.from_xyz(self.to_xyz(arr))
-        src = arr.reshape(n, self.n_channels)
-        out = np.empty((n, target.n_channels))
+        from .._convert import convert
 
-        def work(a: int, b: int) -> None:
-            out[a:b] = target.from_xyz(self.to_xyz(src[a:b]))
-
-        run_chunks(n, work)
-        return out.reshape(*arr.shape[:-1], target.n_channels)
+        return convert(arr, self, target)
 
     def to_xyz(self, values: Any) -> np.ndarray:
         """Convert device values to CIE XYZ (D50).

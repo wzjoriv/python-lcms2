@@ -4,12 +4,12 @@ Serialize a ColorSpace into ICC profile bytes.
 
 from __future__ import annotations
 
-import struct
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 import numpy as np
 
+from ..._device_range import INK_SIGNATURES, is_unit_domain, pack_circular_channels, pack_device_domain
 from ..._errors import ICCWriteError
 from ...colorimetry import D50
 from .._io import tagtypes as tt
@@ -25,9 +25,7 @@ if TYPE_CHECKING:
     from ...spaces import ColorSpace
 
 # LittleCMS scales floats of these data colour spaces; crsD makes readers pass plain [0, 1] values.
-_SCALED_FLOAT_SPACES = frozenset(
-    {b"XYZ ", b"Lab ", b"CMY ", b"CMYK"} | {f"{c}CLR".encode() for c in "56789ABCDEF"}
-)
+_SCALED_FLOAT_SPACES = INK_SIGNATURES | {b"XYZ ", b"Lab "}
 
 
 # Black of the ICC v4 perceptual reference medium; LittleCMS assumes it for v4 perceptual tables.
@@ -209,16 +207,12 @@ def write_icc_bytes(
             "ICC v4 perceptual reference medium black"
         )
 
-    lo = [d[0] for d in ctx.domain]
-    hi = [d[1] for d in ctx.domain]
-    if _colour_space_signature(colorspace) in _SCALED_FLOAT_SPACES or not (
-        np.allclose(lo, 0.0) and np.allclose(hi, 1.0)
-    ):
-        tags[b"crsD"] = struct.pack(">I", ctx.n) + b"".join(struct.pack(">ff", a, b) for a, b in ctx.domain)
+    if _colour_space_signature(colorspace) in _SCALED_FLOAT_SPACES or not is_unit_domain(ctx.domain):
+        tags[b"crsD"] = pack_device_domain(ctx.domain)
         notes.append(f"device_domain {ctx.domain} mapped onto [0, 1] and stored in a 'crsD' tag")
     circular = sorted(colorspace.circular_device_channels)
     if circular:
-        tags[b"crsC"] = struct.pack(">I", len(circular)) + b"".join(struct.pack(">I", i) for i in circular)
+        tags[b"crsC"] = pack_circular_channels(circular)
         notes.append(f"circular device channel(s) {circular} stored in a 'crsC' tag")
 
     raw = ICCProfile.build_bytes(

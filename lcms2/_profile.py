@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import datetime
 import os
+import threading
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
@@ -247,8 +248,7 @@ class Profile(ProfileData):
         canonical = lookup_builtin(name)
         if canonical is None:
             raise ValueError(f"unknown built-in profile {name!r}; available: {', '.join(builtin_names())}")
-        desc = None if canonical in ("sRGB", "Lab", "Lab v2", "XYZ", "NULL") else canonical
-        return cls._from_handle(create_builtin(canonical), desc)
+        return cls._from_handle(*create_builtin(canonical))
 
     @staticmethod
     def builtins() -> list[str]:
@@ -892,6 +892,19 @@ class Profile(ProfileData):
         if self._handle is None:
             return "<Profile closed>"
         return f"<Profile {self.description!r} {self.color_space} {self.device_class} v{self.version:g}>"
+
+
+_shared: dict[str, Profile] = {}
+_shared_lock = threading.Lock()
+
+
+def shared_builtin(name: str) -> Profile:
+    """One cached Profile per built-in name, shared by conversions that never modify it."""
+    with _shared_lock:
+        profile = _shared.get(name)
+        if profile is None:
+            profile = _shared[name] = Profile.builtin(name)
+        return profile
 
 
 def _open_source(source: Any, white_point: Any, degrees: int, temperature: float | None) -> Any:

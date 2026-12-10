@@ -14,6 +14,7 @@ from numpy.typing import DTypeLike
 
 from . import _lcms2
 from ._constants import ColorSpaceSignature, DeviceClass, Flag, Intent
+from ._device_range import from_unit, is_ink_signature, split_domain, to_unit, unpack_device_domain
 from ._formats import as_array, dtype_spec, format_info, format_name, is_format_name, parse_format
 from ._parallel import parallel_worthwhile, run_chunks
 from ._preserve_black import black_ink, put_black
@@ -45,7 +46,6 @@ def _alarm_codes(alarm: Sequence[float] | None, space: Any) -> list[int] | None:
 
 _PRECISION = {"auto": Flag.NONE, "high": Flag.HIGHRESPRECALC, "low": Flag.LOWRESPRECALC}
 _FLOAT_SPACES = (ColorSpaceSignature.LAB, ColorSpaceSignature.XYZ)
-_INK_SPACES = (ColorSpaceSignature.CMYK, ColorSpaceSignature.CMY)
 _COLORSPACE_BITS = 0x1F << 16
 
 
@@ -64,24 +64,7 @@ def _device_domain(profile: Profile) -> tuple[np.ndarray, np.ndarray] | None:
     """``(lo, span)`` from a generated profile's ``crsD`` tag; such profiles take plain [0, 1] device values."""
     if not profile.has_tag("crsD"):
         return None
-    import struct
-
-    raw = profile.read_tag_raw("crsD")
-    n = struct.unpack_from(">I", raw, 0)[0]
-    lo, hi = np.array([struct.unpack_from(">ff", raw, 4 + 8 * i) for i in range(n)], dtype=np.float64).T
-    return lo, hi - lo
-
-
-def _scale_device(v: np.ndarray, lo: np.ndarray, span: np.ndarray, inverse: bool) -> np.ndarray:
-    """In place: [0, 1] -> device range, or back with ``inverse``; gray arrays may lack a channel axis."""
-    view = v[..., : lo.size] if lo.size > 1 else v
-    if inverse:
-        view -= lo
-        view /= span
-    else:
-        view *= span
-        view += lo
-    return v
+    return split_domain(unpack_device_domain(profile.read_tag_raw("crsD")))
 
 
 def _private(profile: Profile) -> Profile:
@@ -97,10 +80,26 @@ def as_profile(obj: Any) -> Profile:
 
 
 def is_ink(obj: Any) -> bool:
-    """True for CMYK and CMY profiles or colour spaces, whose float values are ink percentages (0..100)."""
+    """True for ink profiles or colour spaces (CMY, CMYK, nCLR), whose float values are percentages."""
     if isinstance(obj, Profile):
-        return obj.color_space in _INK_SPACES
-    return (getattr(obj, "icc_colour_space_signature", None) or b"").rstrip() in (b"CMYK", b"CMY")
+        return is_ink_signature(str(obj.color_space))
+    return is_ink_signature(getattr(obj, "icc_colour_space_signature", None) or b"")
+
+
+def scale_ink_in(data: Any, ink: bool) -> Any:
+    """Float ink values in 0..1 as the 0..100 percentages Little CMS expects; other data unchanged."""
+    if ink and not isinstance(data, str):
+        arr = np.asarray(data)
+        if arr.dtype.kind == "f":
+            return arr * np.asarray(100.0, arr.dtype)
+    return data
+
+
+def scale_ink_out(result: np.ndarray, ink: bool) -> np.ndarray:
+    """In place: float ink percentages back to 0..1."""
+    if ink and result.dtype.kind == "f":
+        result /= 100.0
+    return result
 
 
 def _output_side_is_pcs(p: Profile) -> bool:
@@ -446,20 +445,13 @@ class Transform:
         """
         if self._black is not None:
             data = as_array(data, None)
-        if not self.normalized:
-            result = self._apply(data, out, out_dtype)
-        else:
-            if self.profiles[0].color_space in _INK_SPACES and not isinstance(data, str):
-                arr = np.asarray(data)
-                if arr.dtype.kind == "f":
-                    data = arr * np.asarray(100.0, arr.dtype)
-            result = self._apply(data, out, out_dtype)
+        if self.normalized:
+            data = scale_ink_in(data, is_ink(self.profiles[0]))
+        result = self._apply(data, out, out_dtype)
         if self._black is not None:
             put_black(data, result, *self._black)
-        if not self.normalized:
-            return result
-        if self._out_space() in _INK_SPACES and result.dtype.kind == "f":
-            result /= 100.0
+        if self.normalized:
+            scale_ink_out(result, is_ink_signature(str(self._out_space())))
         return result
 
     __call__ = apply
@@ -495,8 +487,10 @@ class Transform:
                 if odt.kind == "f":
                     result = result.astype(odt, copy=False)
                 else:
-                    lo, hi = np.array(space.device_domain, dtype=np.float64).T
-                    scaled = np.clip((result - lo) / (hi - lo), 0.0, 1.0) * np.iinfo(odt).max
+                    scaled = (
+                        np.clip(to_unit(result, *split_domain(space.device_domain)), 0.0, 1.0)
+                        * np.iinfo(odt).max
+                    )
                     result = np.rint(scaled).astype(odt)
                 result = result.reshape(_out_shape(arr, in_info, format_info(out_fmt)))
                 if out is None:
@@ -504,7 +498,7 @@ class Transform:
                 out[...] = result
                 return out
             if self._in_domain is not None and arr.dtype.kind == "f":
-                arr = _scale_device(arr.astype(np.float64, copy=True), *self._in_domain, inverse=True)
+                arr = to_unit(arr.astype(np.float64, copy=True), *self._in_domain, inplace=True)
                 arr = arr.astype(in_info.dtype, copy=False)
         shape = _out_shape(arr, in_info, format_info(out_fmt))
         if out is None:
@@ -518,7 +512,7 @@ class Transform:
         if arr.size:
             _run(self._get(in_fmt, out_fmt), arr, out, in_info, format_info(out_fmt))
             if self._formats is None and self._out_domain is not None and out.dtype.kind == "f":
-                _scale_device(out, *self._out_domain, inverse=False)
+                from_unit(out, *self._out_domain, inplace=True)
         return out
 
     def to_device_link(self, version: float = 4.3, flags: Any = None) -> Profile:

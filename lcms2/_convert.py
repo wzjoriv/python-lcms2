@@ -13,15 +13,16 @@ import numpy as np
 from numpy.typing import DTypeLike
 
 from ._builtins import lookup_builtin
+from ._constants import Intent
+from ._parallel import parallel_worthwhile, run_chunks
 from ._parse import parse_color_text
-from ._profile import Profile
-from ._transform import Transform, is_ink
+from ._profile import Profile, shared_builtin
+from ._transform import Transform, is_ink, scale_ink_in, scale_ink_out
 
 __all__ = ["convert"]
 
 _CACHE_SIZE = 64
 _cache: OrderedDict[tuple, tuple[tuple, Transform]] = OrderedDict()
-_builtin_profiles: dict[str, Profile] = {}
 _lock = threading.Lock()
 
 
@@ -39,14 +40,6 @@ def _lookup_space_name(name: str) -> Any:
         return None
 
 
-def _builtin(name: str) -> Profile:
-    with _lock:
-        p = _builtin_profiles.get(name)
-        if p is None:
-            p = _builtin_profiles[name] = Profile.builtin(name)
-        return p
-
-
 def _resolve_space(obj: Any) -> Profile | Any:
     """A Profile, or a colour space object (``to_xyz``/``from_xyz``) for analytic conversions.
 
@@ -58,7 +51,7 @@ def _resolve_space(obj: Any) -> Profile | Any:
     if isinstance(obj, str):
         name = lookup_builtin(obj)
         if name is not None:
-            return _builtin(name)
+            return shared_builtin(name)
         space = _lookup_space_name(obj)
         if space is not None:
             return space
@@ -100,8 +93,34 @@ def _transform(src: Profile, dst: Profile, options: dict[str, Any]) -> Transform
     return t
 
 
-def _xyz_profile() -> Profile:
-    return _builtin("XYZ")
+def _between_spaces(s: Any, d: Any, values: np.ndarray) -> np.ndarray:
+    """``d.from_xyz(s.to_xyz(values))``, in parallel pixel chunks for large ``(..., n)`` arrays."""
+    n_in, n_out = getattr(s, "n_channels", None), getattr(d, "n_channels", None)
+    n = values.size // n_in if n_in else 0
+    if n_out is None or values.ndim < 2 or values.shape[-1] != n_in or not parallel_worthwhile(n):
+        return np.asarray(d.from_xyz(np.asarray(s.to_xyz(values), dtype=np.float64)))
+    flat = values.reshape(n, n_in)
+    out = np.empty((n, n_out))
+
+    def work(a: int, b: int) -> None:
+        out[a:b] = d.from_xyz(s.to_xyz(flat[a:b]))
+
+    run_chunks(n, work)
+    return out.reshape(*values.shape[:-1], n_out)
+
+
+def _check_options(options: dict[str, Any]) -> None:
+    """Refuse profile-only options that two colour spaces would silently ignore."""
+    used = [
+        k for k in ("bpc", "proof", "gamut_check", "preserve_black") if options.get(k) not in (None, False)
+    ]
+    if Intent.parse(options.get("intent", Intent.RELATIVE_COLORIMETRIC)) != Intent.RELATIVE_COLORIMETRIC:
+        used.insert(0, "intent")
+    if used:
+        raise ValueError(
+            f"{', '.join(used)} need an ICC profile endpoint; between two colour spaces the "
+            "conversion is analytic. Convert to or from a Profile (for example Profile.from_space(space))"
+        )
 
 
 def convert(
@@ -171,26 +190,36 @@ def convert(
     data = parse_color_text(data)
     s, d = _resolve_space(src), _resolve_space(dst)
     if normalized:
-        arr = np.asarray(data)
-        if is_ink(s) and arr.dtype.kind == "f":
-            data = arr * 100.0
-        result = convert(data, s, d, out_dtype=out_dtype, **options)
-        if is_ink(d) and result.dtype.kind == "f":
-            result = result / 100.0
+        data = scale_ink_in(data, is_ink(s))
+        result = scale_ink_out(_convert(data, s, d, None, out_dtype, options), is_ink(d))
         if out is None:
             return result
         out[...] = result
         return out
+    return _convert(data, s, d, out, out_dtype, options)
+
+
+def _convert(
+    data: Any, s: Any, d: Any, out: np.ndarray | None, out_dtype: DTypeLike | None, options: dict[str, Any]
+) -> np.ndarray:
     s_profile, d_profile = isinstance(s, Profile), isinstance(d, Profile)
     if s_profile and d_profile:
         return _transform(s, d, options).apply(data, out, out_dtype=out_dtype)
+    if options.get("preserve_black"):
+        raise ValueError(
+            "preserve_black needs profiles at both ends; a colour space endpoint goes through XYZ"
+        )
     if s_profile:
-        xyz = _transform(s, _xyz_profile(), options).apply(data, out_dtype=np.float64)
-    else:
+        xyz = _transform(s, shared_builtin("XYZ"), options).apply(data, out_dtype=np.float64)
+    elif d_profile:
         xyz = np.asarray(s.to_xyz(np.asarray(data, dtype=np.float64)), dtype=np.float64)
+    else:
+        pass  # CHECK
+        result = _between_spaces(s, d, np.asarray(data, dtype=np.float64))
     if d_profile:
-        return _transform(_xyz_profile(), d, options).apply(xyz, out, out_dtype=out_dtype)
-    result = np.asarray(d.from_xyz(xyz))
+        return _transform(shared_builtin("XYZ"), d, options).apply(xyz, out, out_dtype=out_dtype)
+    if s_profile:
+        result = np.asarray(d.from_xyz(xyz))
     if out_dtype is not None:
         result = result.astype(out_dtype)
     if out is not None:
