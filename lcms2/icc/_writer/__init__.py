@@ -30,6 +30,28 @@ _SCALED_FLOAT_SPACES = frozenset(
 )
 
 
+# Black of the ICC v4 perceptual reference medium; LittleCMS assumes it for v4 perceptual tables.
+_PRM_BLACK = np.array([0.00336, 0.0034731, 0.00287])
+
+
+class _PerceptualMedium:
+    """`space` with XYZ black moved onto the v4 perceptual reference medium black, white kept."""
+
+    def __init__(self, space: ColorSpace):
+        self.space = space
+        self.n_channels = space.n_channels
+        self.device_domain = space.device_domain
+        self.circular_device_channels = space.circular_device_channels
+        self.icc_colour_space_signature = space.icc_colour_space_signature
+        self.scale = 1.0 - _PRM_BLACK / np.asarray(D50, dtype=np.float64)
+
+    def to_xyz(self, device: np.ndarray) -> np.ndarray:
+        return self.space.to_xyz(device) * self.scale + _PRM_BLACK
+
+    def from_xyz(self, xyz: np.ndarray) -> np.ndarray:
+        return self.space.from_xyz((xyz - _PRM_BLACK) / self.scale)
+
+
 def _colour_space_signature(colorspace: ColorSpace) -> bytes:
     explicit = colorspace.icc_colour_space_signature
     if explicit is not None:
@@ -72,6 +94,36 @@ def _require_traceable(ctx: Context) -> None:
     ctx.fwd_root, ctx.bwd_root  # noqa: B018 - runs the tracer and records failures
     if ctx.trace_failures:
         raise ICCWriteError("cannot write an exact profile: " + "; ".join(ctx.trace_failures.values()))
+
+
+def _write_tables(ctx: Context, tags: dict, notes: list, force_clut: bool, strict: bool) -> str:
+    """Write A2B0/B2A0 (or the matrix/TRC tags) for `ctx` and return the method name."""
+    method = None
+    if not force_clut:
+        ctx.fwd_root  # noqa: B018 - traces, so `trace_failures` is complete
+    if not force_clut and ctx.deterministic:
+        if ctx.major in (2, 4):
+            if ctx.n == 3 and write_matrix_trc(ctx, tags, notes):
+                method = "exact_matrix_trc"
+            elif ctx.n == 1 and write_gray_trc(ctx, tags, notes):
+                method = "exact_gray_trc"
+            elif write_exact_lut(ctx, tags, notes):
+                method = "exact_lut"
+        else:
+            if write_mpet(ctx, tags, notes):
+                method = "exact_mpet"
+            elif write_calc(ctx, tags, notes):
+                method = "exact_calc"
+    if method is None:
+        reasons = _fallback_reasons(ctx, force_clut)
+        if strict and not force_clut:
+            raise ICCWriteError("no exact ICC representation: " + "; ".join(reasons))
+        write_clut(ctx, tags, notes)
+        notes.extend(f"sampled fallback: {r}" for r in reasons)
+        method = "clut_fallback"
+    elif ctx.trace_failures:
+        notes.extend(f"structure found by probing: {r}" for r in ctx.trace_failures.values())
+    return method
 
 
 def write_icc_bytes(
@@ -141,33 +193,21 @@ def write_icc_bytes(
             raise ICCWriteError(f"cannot write an exact profile: {ctx.one_way}")
         write_clut(ctx, tags, notes, a2b_only=True)
         notes.append(f"A2B0 only (an input profile): {ctx.one_way}")
-        force_clut, method = True, "clut_fallback"
+        method = "clut_fallback"
     elif strict and not force_clut:
         _require_traceable(ctx)
-    if not force_clut:
-        ctx.fwd_root  # noqa: B018 - traces, so `trace_failures` is complete
-    if not force_clut and ctx.deterministic:
-        if ctx.major in (2, 4):
-            if ctx.n == 3 and write_matrix_trc(ctx, tags, notes):
-                method = "exact_matrix_trc"
-            elif ctx.n == 1 and write_gray_trc(ctx, tags, notes):
-                method = "exact_gray_trc"
-            elif write_exact_lut(ctx, tags, notes):
-                method = "exact_lut"
-        else:
-            if write_mpet(ctx, tags, notes):
-                method = "exact_mpet"
-            elif write_calc(ctx, tags, notes):
-                method = "exact_calc"
     if method is None:
-        reasons = _fallback_reasons(ctx, force_clut)
-        if strict and not force_clut:
-            raise ICCWriteError("no exact ICC representation: " + "; ".join(reasons))
-        write_clut(ctx, tags, notes)
-        notes.extend(f"sampled fallback: {r}" for r in reasons)
-        method = "clut_fallback"
-    elif ctx.trace_failures:
-        notes.extend(f"structure found by probing: {r}" for r in ctx.trace_failures.values())
+        method = _write_tables(ctx, tags, notes, force_clut, strict)
+    if ctx.major == 4 and ctx.one_way is None and method not in ("exact_matrix_trc", "exact_gray_trc"):
+        perceptual = Context(_PerceptualMedium(colorspace), ctx.major, grid_size)
+        ptags: dict = {}
+        _write_tables(perceptual, ptags, [], force_clut, False)
+        tags[b"A2B1"], tags[b"B2A1"] = tags[b"A2B0"], tags[b"B2A0"]
+        tags[b"A2B0"], tags[b"B2A0"] = ptags[b"A2B0"], ptags[b"B2A0"]
+        notes.append(
+            "colorimetric tables in A2B1/B2A1; perceptual A2B0/B2A0 put device black on the "
+            "ICC v4 perceptual reference medium black"
+        )
 
     lo = [d[0] for d in ctx.domain]
     hi = [d[1] for d in ctx.domain]
