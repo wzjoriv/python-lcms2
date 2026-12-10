@@ -12,6 +12,7 @@ import numpy as np
 from .._io import mpe
 from .._io import tagtypes as tt
 from .._io.curve_tags import CurveDescriptor
+from .verify import call
 
 CurveFn = Callable[[np.ndarray], np.ndarray]
 
@@ -24,8 +25,7 @@ def evaluate(fn: CurveFn, x: np.ndarray) -> np.ndarray:
     """Evaluate `fn` at `x` as float64; NaN where `fn` raises."""
     x = np.asarray(x, dtype=np.float64)
     try:
-        with np.errstate(all="ignore"):
-            return np.asarray(fn(x), dtype=np.float64)
+        return call(fn, x)
     except (ValueError, ArithmeticError, TypeError):
         if x.ndim == 0 or x.size == 1:
             return np.full(x.shape, np.nan)

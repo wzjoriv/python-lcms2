@@ -5,7 +5,7 @@ Serialize a ColorSpace into ICC profile bytes.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -37,11 +37,12 @@ class _PerceptualMedium:
 
     def __init__(self, space: ColorSpace):
         self.space = space
-        self.n_channels = space.n_channels
-        self.device_domain = space.device_domain
-        self.circular_device_channels = space.circular_device_channels
-        self.icc_colour_space_signature = space.icc_colour_space_signature
         self.scale = 1.0 - _PRM_BLACK / np.asarray(D50, dtype=np.float64)
+
+    def __getattr__(self, name: str) -> Any:
+        if "space" not in self.__dict__:
+            raise AttributeError(name)
+        return getattr(self.space, name)
 
     def to_xyz(self, device: np.ndarray) -> np.ndarray:
         return self.space.to_xyz(device) * self.scale + _PRM_BLACK
