@@ -1,8 +1,8 @@
 Examples
 ========
 
-The `examples folder <https://github.com/wzjoriv/python-lcms2/tree/main/examples>`_ is a numbered learning path
-from first conversions to ICC authoring. Each step is a short script (``python examples/01_quick_conversions.py``)
+The `tutorial folder <https://github.com/wzjoriv/python-lcms2/tree/main/tutorial>`_ is a numbered learning path
+from first conversions to ICC authoring. Each step is a short script (``python tutorial/01_quick_conversions.py``)
 with a notebook beside it that shows every result, so you can read it on GitHub without running anything.
 
 .. list-table::
@@ -34,4 +34,4 @@ with a notebook beside it that shows every result, so you can read it on GitHub 
    * - 11
      - Device links and advanced options
 
-See the `examples README <https://github.com/wzjoriv/python-lcms2/blob/main/examples/README.md>`_ for the full table.
+See the `tutorial README <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/README.md>`_ for the full table.
