@@ -511,6 +511,7 @@ class Profile(ProfileData):
 
         See Also
         --------
+        Profile.cmyk : A CMYK output profile with an ink limit and black generation.
         Profile.linearization : A per-channel curve device link.
 
         Examples
@@ -519,6 +520,72 @@ class Profile(ProfileData):
         <DeviceClass.LINK: 'link'>
         """
         return cls._from_handle(_lcms2.profile_create_ink_limiting(color_space, limit))
+
+    @classmethod
+    def cmyk(
+        cls,
+        condition: str = "Coated CMYK",
+        *,
+        tac: float | None = None,
+        gcr: float | None = None,
+        black_start: float | None = None,
+        black_max: float | None = None,
+        version: int = 4,
+        **model: Any,
+    ) -> Profile:
+        """CMYK output profile of a press, with total ink limit and black generation.
+
+        Builds a `lcms2.spaces.PrintCMYKSpace` and writes it as an output ('prtr') profile with
+        A2B and B2A tables for the perceptual, relative colorimetric and saturation intents.
+
+        Parameters
+        ----------
+        condition : str, optional
+            Print condition the ink model and defaults come from, ``"Coated CMYK"`` or
+            ``"Uncoated CMYK"`` (approximations of ISO 12647-2, not FOGRA data). Defaults to
+            ``"Coated CMYK"``.
+        tac : float, optional
+            Total ink limit in percent. Defaults to the condition's (330 coated, 300 uncoated).
+        gcr : float, optional
+            Grey component replacement, 0..1; 1 prints neutrals in black only. Defaults to the
+            condition's (0.5).
+        black_start : float, optional
+            Grey level, in percent black, where black generation starts. Defaults to the condition's.
+        black_max : float, optional
+            Most black ink in percent. Defaults to the condition's (95).
+        version : int, optional
+            ICC version, 2 or 4. Defaults to 4.
+        **model
+            Further `~lcms2.spaces.PrintCMYKSpace` settings: ``primaries`` (measured paper,
+            solid and overprint Lab), ``tvi``, ``yule_nielsen``.
+
+        Returns
+        -------
+        Profile
+            The output profile.
+
+        Raises
+        ------
+        ValueError
+            For an unknown condition or settings out of range.
+
+        See Also
+        --------
+        Profile.ink_limiting : An ink limiting CMYK to CMYK device link.
+        lcms2.spaces.PrintCMYKSpace : The ink model and separation.
+
+        Examples
+        --------
+        >>> p = Profile.cmyk(tac=300, gcr=1.0)
+        >>> p.device_class, bool(p.tac <= 300.5)
+        (<DeviceClass.OUTPUT: 'output'>, True)
+        """
+        from .spaces import PrintCMYKSpace
+
+        space = PrintCMYKSpace(
+            condition, tac=tac, gcr=gcr, black_start=black_start, black_max=black_max, **model
+        )
+        return cls.from_bytes(space.to_icc_profile(version=version)["bytes"])
 
     @classmethod
     def linearization(cls, curves: Sequence[Any], color_space: str = "RGB") -> Profile:
