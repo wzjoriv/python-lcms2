@@ -10,12 +10,15 @@ from numpy.typing import ArrayLike
 from ...colorimetry import D50
 from .._interp import sample_clut
 from .._io import mpe
-from .._reader import XYZ_U1F15_SCALE
+from .._io.constants import CS_XYZ
+from .._reader import XYZ_U1F15_SCALE, LutStage
 from . import curves as cv
 from .context import Context
 from .lut import encode_lut_tag
+from .prefix import prefix_b2a
 from .sampling import sample_grid
 from .structure import identity
+from .verify import call
 
 
 def cube_root(t: ArrayLike) -> np.ndarray:
@@ -77,6 +80,20 @@ def _white_unwarp(t: np.ndarray, knots: tuple[np.ndarray, np.ndarray]) -> np.nda
 def cube(t: ArrayLike) -> np.ndarray:
     """Cube."""
     return np.asarray(t, dtype=np.float64) ** 3
+
+
+def _b2a_error(ctx: Context, raw: bytes) -> float:
+    """99th-percentile XYZ error of a B2A tag over the space's gamut samples.
+
+    Measured in XYZ, through `to_xyz`, so device values that are ill-defined (the inks of
+    near-black colours) do not count.
+    """
+    stage = LutStage(raw, CS_XYZ, True, frozenset())
+    xyz = ctx.xyz_finite[:2048]
+    got = call(ctx.fwd, stage(stage.encode_pcs(xyz)))
+    expected = call(ctx.fwd, np.clip(np.nan_to_num(call(ctx.bwd, xyz)), 0.0, 1.0))
+    err = np.abs(got - expected)
+    return float(np.percentile(np.where(np.isfinite(err), err, np.inf), 99))
 
 
 def write_clut(ctx: Context, tags: dict, notes: list, a2b_only: bool = False) -> None:
@@ -143,5 +160,9 @@ def write_clut(ctx: Context, tags: dict, notes: list, a2b_only: bool = False) ->
             notes.append(f"sampled onto a {a2b_grid}^{ctx.n} A2B0 grid")
             return
         tags[b"B2A0"] = encode_lut_tag(ctx, True, b_curves, b2a_enc, None)
+        shaper = prefix_b2a(ctx, b2a_grid)
+        if shaper is not None and _b2a_error(ctx, shaper) <= _b2a_error(ctx, tags[b"B2A0"]):
+            tags[b"B2A0"] = shaper
+            notes.append("B2A0 holds the leading matrix/curve stage of from_xyz exactly before its CLUT")
     shaping = "cube-root-shaped " if use_shaping else ""
     notes.append(f"sampled onto a {shaping}{a2b_grid}^{ctx.n} A2B0 grid and a {b2a_grid}^3 B2A0 grid")
