@@ -289,6 +289,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
@@ -303,8 +304,31 @@
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Transform"</span><span class="p">,</span> <span class="s2">"get_alarm_codes"</span><span class="p">,</span> <span class="s2">"set_adaptation_state"</span><span class="p">,</span> <span class="s2">"set_alarm_codes"</span><span class="p">]</span>
 
+<span class="n">_DEFAULT_ALARM</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">ColorSpaceSignature</span><span class="o">.</span><span class="n">RGB</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+    <span class="n">ColorSpaceSignature</span><span class="o">.</span><span class="n">CMY</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+    <span class="n">ColorSpaceSignature</span><span class="o">.</span><span class="n">CMYK</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">_global_alarm_set</span> <span class="o">=</span> <span class="kc">False</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_alarm_codes</span><span class="p">(</span><span class="n">alarm</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">space</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""16-bit alarm codes for one transform; None keeps the codes from `set_alarm_codes`."""</span>
+    <span class="k">if</span> <span class="n">alarm</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">_global_alarm_set</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">alarm</span> <span class="o">=</span> <span class="n">_DEFAULT_ALARM</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">space</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">alarm</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">alarm</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span> <span class="o">&lt;=</span> <span class="mi">16</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">((</span><span class="n">values</span> <span class="o">&gt;=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">values</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"alarm must be 1 to 16 values in 0..1, got </span><span class="si">{</span><span class="n">alarm</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">v</span> <span class="o">*</span> <span class="mi">65535</span><span class="p">))</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="p">]</span>
+
+
 <span class="n">_PRECISION</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"auto"</span><span class="p">:</span> <span class="n">Flag</span><span class="o">.</span><span class="n">NONE</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">:</span> <span class="n">Flag</span><span class="o">.</span><span class="n">HIGHRESPRECALC</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">:</span> <span class="n">Flag</span><span class="o">.</span><span class="n">LOWRESPRECALC</span><span class="p">}</span>
 <span class="n">_FLOAT_SPACES</span> <span class="o">=</span> <span class="p">(</span><span class="n">ColorSpaceSignature</span><span class="o">.</span><span class="n">LAB</span><span class="p">,</span> <span class="n">ColorSpaceSignature</span><span class="o">.</span><span class="n">XYZ</span><span class="p">)</span>
+<span class="n">_INK_SPACES</span> <span class="o">=</span> <span class="p">(</span><span class="n">ColorSpaceSignature</span><span class="o">.</span><span class="n">CMYK</span><span class="p">,</span> <span class="n">ColorSpaceSignature</span><span class="o">.</span><span class="n">CMY</span><span class="p">)</span>
 <span class="n">_COLORSPACE_BITS</span> <span class="o">=</span> <span class="mh">0x1F</span> <span class="o">&lt;&lt;</span> <span class="mi">16</span>
 
 
@@ -355,6 +379,13 @@
     <span class="k">return</span> <span class="n">obj</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">Profile</span><span class="p">)</span> <span class="k">else</span> <span class="n">Profile</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">is_ink</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""True for CMYK and CMY profiles or colour spaces, whose float values are ink percentages (0..100)."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">Profile</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">obj</span><span class="o">.</span><span class="n">color_space</span> <span class="ow">in</span> <span class="n">_INK_SPACES</span>
+    <span class="k">return</span> <span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="s2">"icc_colour_space_signature"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="sa">b</span><span class="s2">"CMYK"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"CMY"</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_output_side_is_pcs</span><span class="p">(</span><span class="n">p</span><span class="p">:</span> <span class="n">Profile</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">p</span><span class="o">.</span><span class="n">device_class</span> <span class="ow">in</span> <span class="p">(</span><span class="n">DeviceClass</span><span class="o">.</span><span class="n">LINK</span><span class="p">,</span> <span class="n">DeviceClass</span><span class="o">.</span><span class="n">ABSTRACT</span><span class="p">)</span>
 
@@ -385,8 +416,10 @@
 <span class="sd">    proof_intent : Intent, str or int, optional</span>
 <span class="sd">        Intent from the source to the proofing device (0-3). Defaults to relative colorimetric.</span>
 <span class="sd">    gamut_check : bool, optional</span>
-<span class="sd">        Mark colours outside the ``proof`` gamut with the alarm colour (see :func:`set_alarm_codes`).</span>
-<span class="sd">        Defaults to False.</span>
+<span class="sd">        Mark colours outside the ``proof`` gamut with the ``alarm`` colour. Defaults to False.</span>
+<span class="sd">    alarm : sequence of float, optional</span>
+<span class="sd">        The gamut-check colour, one output device value in 0..1 per channel (e.g. ``(0, 1, 0)`` for</span>
+<span class="sd">        green RGB). Defaults to magenta for RGB, CMY and CMYK output, and LittleCMS's mid-grey otherwise.</span>
 <span class="sd">    bpc : bool or one per profile, optional</span>
 <span class="sd">        Black point compensation. Defaults to False.</span>
 <span class="sd">    optimize : bool, optional</span>
@@ -395,6 +428,9 @@
 <span class="sd">        Precalculation table size. Defaults to ``"auto"``.</span>
 <span class="sd">    adaptation : sequence of float, optional</span>
 <span class="sd">        Per-profile adaptation states (makes an extended transform). Defaults to None.</span>
+<span class="sd">    normalized : bool, optional</span>
+<span class="sd">        Take and return float CMYK and CMY ink in 0..1 instead of the ICC convention of 0..100.</span>
+<span class="sd">        Defaults to False.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -436,7 +472,10 @@
         <span class="n">optimize</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
         <span class="n">adaptation</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">normalized</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">alarm</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">normalized</span> <span class="o">=</span> <span class="n">normalized</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_formats</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">args</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">is_format_name</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
             <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">args</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">5</span><span class="p">:</span>
@@ -498,11 +537,14 @@
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">proof</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"gamut_check=True needs a proof= profile to check against"</span><span class="p">)</span>
             <span class="n">f</span> <span class="o">|=</span> <span class="n">Flag</span><span class="o">.</span><span class="n">GAMUTCHECK</span>
+        <span class="k">elif</span> <span class="n">alarm</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"alarm= needs gamut_check=True"</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">proof</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">n</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"proof= works with exactly two profiles (src, dst)"</span><span class="p">)</span>
             <span class="n">f</span> <span class="o">|=</span> <span class="n">Flag</span><span class="o">.</span><span class="n">SOFTPROOFING</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_per_profile</span> <span class="o">=</span> <span class="n">per_profile</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_alarm</span> <span class="o">=</span> <span class="n">_alarm_codes</span><span class="p">(</span><span class="n">alarm</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_out_space</span><span class="p">())</span> <span class="k">if</span> <span class="n">gamut_check</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">flags</span> <span class="o">=</span> <span class="n">f</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_formats_for</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
@@ -559,10 +601,19 @@
                 <span class="n">in_fmt</span><span class="p">,</span>
                 <span class="n">out_fmt</span><span class="p">,</span>
                 <span class="n">flags</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_alarm</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">proof</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">_lcms2</span><span class="o">.</span><span class="n">transform_create_proofing</span><span class="p">(</span>
-                <span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">proof</span><span class="p">,</span> <span class="n">in_fmt</span><span class="p">,</span> <span class="n">out_fmt</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">intent</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">proof_intent</span><span class="p">),</span> <span class="n">flags</span>
+                <span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+                <span class="n">proof</span><span class="p">,</span>
+                <span class="n">in_fmt</span><span class="p">,</span>
+                <span class="n">out_fmt</span><span class="p">,</span>
+                <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">intent</span><span class="p">),</span>
+                <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">proof_intent</span><span class="p">),</span>
+                <span class="n">flags</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_alarm</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">_lcms2</span><span class="o">.</span><span class="n">transform_create</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">in_fmt</span><span class="p">,</span> <span class="n">out_fmt</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">intent</span><span class="p">),</span> <span class="n">flags</span><span class="p">)</span>
@@ -673,6 +724,21 @@
 <span class="sd">        &gt;&gt;&gt; t.apply([[0, 128, 255]])</span>
 <span class="sd">        array([[  0, 128, 255]], dtype=uint8)</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">normalized</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">out_dtype</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">profiles</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">color_space</span> <span class="ow">in</span> <span class="n">_INK_SPACES</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"f"</span><span class="p">:</span>
+                <span class="n">data</span> <span class="o">=</span> <span class="n">arr</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="mf">100.0</span><span class="p">,</span> <span class="n">arr</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">out_dtype</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_out_space</span><span class="p">()</span> <span class="ow">in</span> <span class="n">_INK_SPACES</span> <span class="ow">and</span> <span class="n">result</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"f"</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">/=</span> <span class="mf">100.0</span>
+        <span class="k">return</span> <span class="n">result</span></div>
+
+
+    <span class="fm">__call__</span> <span class="o">=</span> <span class="n">apply</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_apply</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">out</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">out_dtype</span><span class="p">:</span> <span class="n">DTypeLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_formats</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">out_dtype</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -727,10 +793,7 @@
             <span class="n">_run</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_get</span><span class="p">(</span><span class="n">in_fmt</span><span class="p">,</span> <span class="n">out_fmt</span><span class="p">),</span> <span class="n">arr</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">in_info</span><span class="p">,</span> <span class="n">format_info</span><span class="p">(</span><span class="n">out_fmt</span><span class="p">))</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_formats</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_out_domain</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">out</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"f"</span><span class="p">:</span>
                 <span class="n">_scale_device</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_out_domain</span><span class="p">,</span> <span class="n">inverse</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">out</span></div>
-
-
-    <span class="fm">__call__</span> <span class="o">=</span> <span class="n">apply</span>
+        <span class="k">return</span> <span class="n">out</span>
 
 <div class="viewcode-block" id="Transform.to_device_link">
 <a class="viewcode-back" href="../../reference/generated/lcms2.Transform.html#lcms2.Transform.to_device_link">[docs]</a>
@@ -858,6 +921,9 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">get_alarm_codes</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""The 16 gamut-check alarm values (process-wide), in 16-bit output encoding.</span>
 
+<span class="sd">    .. deprecated:: 0.5</span>
+<span class="sd">        Pass ``alarm=`` to :class:`Transform` or :func:`convert` instead.</span>
+
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    tuple of int</span>
@@ -870,9 +936,17 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import lcms2</span>
-<span class="sd">    &gt;&gt;&gt; len(lcms2.get_alarm_codes())</span>
+<span class="sd">    &gt;&gt;&gt; import warnings</span>
+<span class="sd">    &gt;&gt;&gt; with warnings.catch_warnings():</span>
+<span class="sd">    ...     warnings.simplefilter("ignore", DeprecationWarning)</span>
+<span class="sd">    ...     len(lcms2.get_alarm_codes())</span>
 <span class="sd">    16</span>
 <span class="sd">    """</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+        <span class="s2">"get_alarm_codes() is deprecated; pass alarm= to Transform or convert"</span><span class="p">,</span>
+        <span class="ne">DeprecationWarning</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">_lcms2</span><span class="o">.</span><span class="n">get_alarm_codes</span><span class="p">()</span></div>
 
 
@@ -880,7 +954,10 @@
 <div class="viewcode-block" id="set_alarm_codes">
 <a class="viewcode-back" href="../../reference/generated/lcms2.set_alarm_codes.html#lcms2.set_alarm_codes">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">set_alarm_codes</span><span class="p">(</span><span class="n">codes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Set the gamut-check alarm values (process-wide; affects transforms created afterwards).</span>
+<span class="w">    </span><span class="sd">"""Set the gamut-check alarm values (process-wide) for transforms without their own ``alarm``.</span>
+
+<span class="sd">    .. deprecated:: 0.5</span>
+<span class="sd">        Pass ``alarm=`` to :class:`Transform` or :func:`convert` instead.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -890,16 +967,21 @@
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
 <span class="sd">    get_alarm_codes : Read the current alarm values.</span>
+<span class="sd">    Transform : Its ``alarm`` keyword sets the colour per transform.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import lcms2</span>
-<span class="sd">    &gt;&gt;&gt; old = lcms2.get_alarm_codes()</span>
-<span class="sd">    &gt;&gt;&gt; lcms2.set_alarm_codes(old)</span>
-<span class="sd">    &gt;&gt;&gt; lcms2.get_alarm_codes() == old</span>
-<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; proof = lcms2.Transform("Rec.2020", "Rec.2020", proof="sRGB", gamut_check=True, alarm=(1, 0, 1))</span>
 <span class="sd">    """</span>
-    <span class="n">_lcms2</span><span class="o">.</span><span class="n">set_alarm_codes</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">codes</span><span class="p">))</span></div>
+    <span class="k">global</span> <span class="n">_global_alarm_set</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+        <span class="s2">"set_alarm_codes() is deprecated; pass alarm= to Transform or convert"</span><span class="p">,</span>
+        <span class="ne">DeprecationWarning</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">_lcms2</span><span class="o">.</span><span class="n">set_alarm_codes</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">codes</span><span class="p">))</span>
+    <span class="n">_global_alarm_set</span> <span class="o">=</span> <span class="kc">True</span></div>
 
 
 

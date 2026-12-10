@@ -317,7 +317,7 @@ Both take the same options.</p>
 <td><p>Black-point compensation.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">proof</span></code>, <code class="docutils literal notranslate"><span class="pre">proof_intent</span></code>, <code class="docutils literal notranslate"><span class="pre">gamut_check</span></code></p></td>
-<td><p>Soft proofing through a third profile: colors outside its gamut are clipped (RGB matrix profiles too), so the result previews what the proof device can show; <code class="docutils literal notranslate"><span class="pre">gamut_check=True</span></code> paints out-of-gamut pixels with the alarm color instead.</p></td>
+<td><p>Soft proofing through a third profile: colors outside its gamut are clipped (RGB matrix profiles too), so the result previews what the proof device can show; <code class="docutils literal notranslate"><span class="pre">gamut_check=True</span></code> paints out-of-gamut pixels with the <code class="docutils literal notranslate"><span class="pre">alarm</span></code> color instead (magenta by default for RGB and CMYK output).</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">optimize</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">False</span></code> disables LittleCMS optimization (slower, sometimes more exact).</p></td>
@@ -334,8 +334,9 @@ Both take the same options.</p>
 </tbody>
 </table>
 </div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">proof</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">,</span> <span class="s2">"sRGB"</span><span class="p">,</span> <span class="n">proof</span><span class="o">=</span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"press.icc"</span><span class="p">),</span> <span class="n">gamut_check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">lcms2</span><span class="o">.</span><span class="n">set_alarm_codes</span><span class="p">([</span><span class="mh">0xFFFF</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mh">0xFFFF</span><span class="p">])</span>       <span class="c1"># magenta instead of gray</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">proof</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">(</span>
+    <span class="s2">"sRGB"</span><span class="p">,</span> <span class="s2">"sRGB"</span><span class="p">,</span> <span class="n">proof</span><span class="o">=</span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"press.icc"</span><span class="p">),</span> <span class="n">gamut_check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">alarm</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="p">)</span>
 <span class="n">preview</span> <span class="o">=</span> <span class="n">proof</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
 </pre></div>
 </div>

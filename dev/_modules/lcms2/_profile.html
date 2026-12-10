@@ -1086,11 +1086,13 @@
         <span class="n">bpc</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">proof</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">gamut_check</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">alarm</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">optimize</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
         <span class="n">flags</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">out</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">out_dtype</span><span class="p">:</span> <span class="n">DTypeLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">normalized</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Convert ``data`` from this profile to ``to``; same keywords as :func:`lcms2.convert`.</span>
 
@@ -1108,6 +1110,8 @@
 <span class="sd">            Soft-proofing profile. Defaults to None.</span>
 <span class="sd">        gamut_check : bool, optional</span>
 <span class="sd">            Mark out-of-gamut colours when proofing. Defaults to False.</span>
+<span class="sd">        alarm : sequence of float, optional</span>
+<span class="sd">            Gamut-check colour in output device values 0..1; see :class:`lcms2.Transform`. Defaults to None.</span>
 <span class="sd">        optimize : bool, optional</span>
 <span class="sd">            Allow transform optimization. Defaults to True.</span>
 <span class="sd">        precision : str, optional</span>
@@ -1118,6 +1122,8 @@
 <span class="sd">            Array to write the result to. Defaults to None.</span>
 <span class="sd">        out_dtype : dtype, optional</span>
 <span class="sd">            Data type of the result. Defaults to None.</span>
+<span class="sd">        normalized : bool, optional</span>
+<span class="sd">            Take and return float CMYK and CMY ink in 0..1 instead of 0..100. Defaults to False.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1148,11 +1154,13 @@
             <span class="n">bpc</span><span class="o">=</span><span class="n">bpc</span><span class="p">,</span>
             <span class="n">proof</span><span class="o">=</span><span class="n">proof</span><span class="p">,</span>
             <span class="n">gamut_check</span><span class="o">=</span><span class="n">gamut_check</span><span class="p">,</span>
+            <span class="n">alarm</span><span class="o">=</span><span class="n">alarm</span><span class="p">,</span>
             <span class="n">optimize</span><span class="o">=</span><span class="n">optimize</span><span class="p">,</span>
             <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
             <span class="n">flags</span><span class="o">=</span><span class="n">flags</span><span class="p">,</span>
             <span class="n">out</span><span class="o">=</span><span class="n">out</span><span class="p">,</span>
             <span class="n">out_dtype</span><span class="o">=</span><span class="n">out_dtype</span><span class="p">,</span>
+            <span class="n">normalized</span><span class="o">=</span><span class="n">normalized</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
