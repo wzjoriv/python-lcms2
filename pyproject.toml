@@ -114,7 +114,7 @@ include = [
     "lcms2/**/*.pyi",
     "tests/**/*.py",
     "scripts/**/*.py",
-    "examples/**/*.py",
+    "tutorial/**/*.py",
 ]
 extend-exclude = [
     "build",
@@ -158,7 +158,7 @@ lint = [
     "lcms2",
     "scripts",
     "tests",
-    "examples",
+    "tutorial",
 ]
 tests = ["-q", "-p", "no:cacheprovider"]
 docs = "docs"
@@ -177,7 +177,10 @@ output = ""
 docstring_args = ["lcms2/_lcms2.pyi"]
 
 [tool.devkit.notebooks]
-source = "examples"
+source = "tutorial"
+readme = true
+readme_index = true
+drop = ["text/html"]
 
 [tool.devkit.tiers]
 default = "quick"

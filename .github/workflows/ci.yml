@@ -38,7 +38,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[test,plot]" ruff
       - name: Lint
-        run: ruff check lcms2 scripts tests examples
+        run: ruff check lcms2 scripts tests tutorial
       - name: Notebooks match their scripts
         run: python scripts/dev.py notebooks check
       - name: Tests
@@ -80,7 +80,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[test]" ruff
       - name: Lint
-        run: ruff check lcms2 scripts tests examples
+        run: ruff check lcms2 scripts tests tutorial
       - name: Tests
         run: pytest -q
 
