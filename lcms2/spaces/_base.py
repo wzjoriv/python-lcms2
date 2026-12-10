@@ -353,7 +353,8 @@ class ColorSpace:
         """
         warnings.warn(
             "ColorSpace.to(target, array) is deprecated and will be removed in 0.6; "
-            "use ColorSpace.transform(array, target)",
+            "use ColorSpace.transform(array, target), passing a space object for the analytic path "
+            "(names such as \"srgb\" there mean the built-in ICC profile)",
             DeprecationWarning,
             stacklevel=2,
         )
