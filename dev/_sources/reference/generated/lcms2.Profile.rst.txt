@@ -18,6 +18,7 @@
       ~Profile.black_point
       ~Profile.builtin
       ~Profile.builtins
+      ~Profile.cmyk
       ~Profile.compute_id
       ~Profile.from_bytes
       ~Profile.from_space

@@ -835,6 +835,7 @@
 
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
+<span class="sd">        Profile.cmyk : A CMYK output profile with an ink limit and black generation.</span>
 <span class="sd">        Profile.linearization : A per-channel curve device link.</span>
 
 <span class="sd">        Examples</span>
@@ -843,6 +844,75 @@
 <span class="sd">        &lt;DeviceClass.LINK: 'link'&gt;</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_from_handle</span><span class="p">(</span><span class="n">_lcms2</span><span class="o">.</span><span class="n">profile_create_ink_limiting</span><span class="p">(</span><span class="n">color_space</span><span class="p">,</span> <span class="n">limit</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="Profile.cmyk">
+<a class="viewcode-back" href="../../reference/generated/lcms2.Profile.html#lcms2.Profile.cmyk">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cmyk</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="n">condition</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Coated CMYK"</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">tac</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">gcr</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">black_start</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">black_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">model</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Profile</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""CMYK output profile of a press, with total ink limit and black generation.</span>
+
+<span class="sd">        Builds a `lcms2.spaces.PrintCMYKSpace` and writes it as an output ('prtr') profile with</span>
+<span class="sd">        A2B and B2A tables for the perceptual, relative colorimetric and saturation intents.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        condition : str, optional</span>
+<span class="sd">            Print condition the ink model and defaults come from, ``"Coated CMYK"`` or</span>
+<span class="sd">            ``"Uncoated CMYK"`` (approximations of ISO 12647-2, not FOGRA data). Defaults to</span>
+<span class="sd">            ``"Coated CMYK"``.</span>
+<span class="sd">        tac : float, optional</span>
+<span class="sd">            Total ink limit in percent. Defaults to the condition's (330 coated, 300 uncoated).</span>
+<span class="sd">        gcr : float, optional</span>
+<span class="sd">            Grey component replacement, 0..1; 1 prints neutrals in black only. Defaults to the</span>
+<span class="sd">            condition's (0.5).</span>
+<span class="sd">        black_start : float, optional</span>
+<span class="sd">            Grey level, in percent black, where black generation starts. Defaults to the condition's.</span>
+<span class="sd">        black_max : float, optional</span>
+<span class="sd">            Most black ink in percent. Defaults to the condition's (95).</span>
+<span class="sd">        version : int, optional</span>
+<span class="sd">            ICC version, 2 or 4. Defaults to 4.</span>
+<span class="sd">        **model</span>
+<span class="sd">            Further `~lcms2.spaces.PrintCMYKSpace` settings: ``primaries`` (measured paper,</span>
+<span class="sd">            solid and overprint Lab), ``tvi``, ``yule_nielsen``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Profile</span>
+<span class="sd">            The output profile.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            For an unknown condition or settings out of range.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        Profile.ink_limiting : An ink limiting CMYK to CMYK device link.</span>
+<span class="sd">        lcms2.spaces.PrintCMYKSpace : The ink model and separation.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; p = Profile.cmyk(tac=300, gcr=1.0)</span>
+<span class="sd">        &gt;&gt;&gt; p.device_class, bool(p.tac &lt;= 300.5)</span>
+<span class="sd">        (&lt;DeviceClass.OUTPUT: 'output'&gt;, True)</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.spaces</span><span class="w"> </span><span class="kn">import</span> <span class="n">PrintCMYKSpace</span>
+
+        <span class="n">space</span> <span class="o">=</span> <span class="n">PrintCMYKSpace</span><span class="p">(</span>
+            <span class="n">condition</span><span class="p">,</span> <span class="n">tac</span><span class="o">=</span><span class="n">tac</span><span class="p">,</span> <span class="n">gcr</span><span class="o">=</span><span class="n">gcr</span><span class="p">,</span> <span class="n">black_start</span><span class="o">=</span><span class="n">black_start</span><span class="p">,</span> <span class="n">black_max</span><span class="o">=</span><span class="n">black_max</span><span class="p">,</span> <span class="o">**</span><span class="n">model</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">space</span><span class="o">.</span><span class="n">to_icc_profile</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="n">version</span><span class="p">)[</span><span class="s2">"bytes"</span><span class="p">])</span></div>
 
 
 <div class="viewcode-block" id="Profile.linearization">
