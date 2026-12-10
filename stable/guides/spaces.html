@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="ICC authoring" href="icc-authoring.html"><link rel="prev" title="Transforms" href="transforms.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Color spaces - python-lcms2 0.4.7</title>
+        <title>Color spaces - python-lcms2 0.5.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -168,7 +168,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">python-lcms2 0.4.7</div></a>
+      <a href="../index.html"><div class="brand">python-lcms2 0.5.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -189,10 +189,10 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">python-lcms2 0.4.7</span>
+  <span class="sidebar-brand-text">python-lcms2 0.5.0</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.4.7</span>
+  <span class="sidebar-versions-label">0.5.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../search.html" role="search">
@@ -293,8 +293,8 @@
 <p><a class="reference internal" href="../reference/generated/lcms2.spaces.html#module-lcms2.spaces" title="lcms2.spaces"><code class="xref py py-mod docutils literal notranslate"><span class="pre">lcms2.spaces</span></code></a> defines color spaces as NumPy functions to and from CIE XYZ (D50). They need no ICC
 profile and mix freely with profiles.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2.spaces</span><span class="w"> </span><span class="kn">import</span> <span class="n">srgb</span><span class="p">,</span> <span class="n">oklab</span><span class="p">,</span> <span class="n">oklch</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">srgb</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"oklch"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>       <span class="c1"># names or instances</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">oklab</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"Display P3"</span><span class="p">,</span> <span class="n">lab</span><span class="p">)</span>                      <span class="c1"># profile names work too</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">srgb</span><span class="o">.</span><span class="n">transform</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="n">oklch</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>  <span class="c1"># spaces, names or profiles</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">oklab</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">lab</span><span class="p">,</span> <span class="s2">"Display P3"</span><span class="p">)</span>               <span class="c1"># profile names work too</span>
 </pre></div>
 </div>
 <p>Available: <code class="docutils literal notranslate"><span class="pre">srgb</span></code>, <code class="docutils literal notranslate"><span class="pre">srgb_linear</span></code>, <code class="docutils literal notranslate"><span class="pre">display_p3</span></code>, <code class="docutils literal notranslate"><span class="pre">display_p3_linear</span></code>, <code class="docutils literal notranslate"><span class="pre">a98_rgb</span></code>, <code class="docutils literal notranslate"><span class="pre">prophoto_rgb</span></code>, <code class="docutils literal notranslate"><span class="pre">rec2020</span></code>,
@@ -327,13 +327,17 @@ profile and mix freely with profiles.</p>
 </tr>
 <tr class="row-even"><td><p>anything</p></td>
 <td><p>anything</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">lcms2.convert(x,</span> <span class="pre">a,</span> <span class="pre">b)</span></code> / <code class="docutils literal notranslate"><span class="pre">space.to(b,</span> <span class="pre">x)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lcms2.convert(x,</span> <span class="pre">a,</span> <span class="pre">b)</span></code> / <code class="docutils literal notranslate"><span class="pre">space.transform(x,</span> <span class="pre">b)</span></code></p></td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>When either side of a conversion is a color space, the conversion goes through XYZ D50 in <code class="docutils literal notranslate"><span class="pre">float64</span></code>;
-rendering intents then do not apply (they are an ICC concept). Profile-to-profile conversions stay in LittleCMS.</p>
+only the profile side follows <code class="docutils literal notranslate"><span class="pre">intent</span></code>, <code class="docutils literal notranslate"><span class="pre">bpc</span></code>, <code class="docutils literal notranslate"><span class="pre">proof</span></code> and <code class="docutils literal notranslate"><span class="pre">gamut_check</span></code>. Between two color spaces
+the conversion is analytic NumPy (parallel for large arrays) and those options raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.
+Profile-to-profile conversions stay in LittleCMS. String targets resolve built-in profile names first
+(<code class="docutils literal notranslate"><span class="pre">&quot;display-p3&quot;</span></code> is the Display P3 profile), then registered space names; pass a space object to stay
+analytic. <code class="docutils literal notranslate"><span class="pre">space.to(target,</span> <span class="pre">x)</span></code> is deprecated since 0.5 and will be removed in 0.6.</p>
 </section>
 <section id="your-own-space">
 <h2>Your own space<a class="headerlink" href="#your-own-space" title="Link to this heading">¶</a></h2>
@@ -354,7 +358,7 @@ arrays. Subclasses register themselves by <code class="docutils literal notransl
 <code class="docutils literal notranslate"><span class="pre">decode</span></code>/<code class="docutils literal notranslate"><span class="pre">encode</span></code>. <code class="docutils literal notranslate"><span class="pre">device_domain</span></code> declares the valid range per channel and <code class="docutils literal notranslate"><span class="pre">circular_device_channels</span></code> marks
 hue channels.</p>
 <p>Hue is in degrees (0 to 360) in <code class="docutils literal notranslate"><span class="pre">hsv</span></code>, <code class="docutils literal notranslate"><span class="pre">hwb</span></code>, <code class="docutils literal notranslate"><span class="pre">lch</span></code> and <code class="docutils literal notranslate"><span class="pre">oklch</span></code>, not a 0 to 1 fraction or a number of turns:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">spaces</span><span class="o">.</span><span class="n">hsv</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"srgb"</span><span class="p">,</span> <span class="p">[</span><span class="mf">120.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>    <span class="c1"># pure green</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">spaces</span><span class="o">.</span><span class="n">hsv</span><span class="o">.</span><span class="n">transform</span><span class="p">([</span><span class="mf">120.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">spaces</span><span class="o">.</span><span class="n">srgb</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>    <span class="c1"># pure green</span>
 <span class="go">array([0., 1., 0.])</span>
 </pre></div>
 </div>
@@ -433,7 +437,7 @@ expects hue in degrees. The space’s <code class="docutils literal notranslate"
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fc14bbdd"></script>
+</div><script src="../_static/documentation_options.js?v=70f82a29"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

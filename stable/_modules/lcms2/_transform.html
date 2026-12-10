@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>lcms2._transform - python-lcms2 0.4.7</title>
+        <title>lcms2._transform - python-lcms2 0.5.0</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">python-lcms2 0.4.7</div></a>
+      <a href="../../index.html"><div class="brand">python-lcms2 0.5.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,10 +188,10 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">python-lcms2 0.4.7</span>
+  <span class="sidebar-brand-text">python-lcms2 0.5.0</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.4.7</span>
+  <span class="sidebar-versions-label">0.5.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
@@ -292,12 +292,15 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">DTypeLike</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_lcms2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._cms_settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">alarm_codes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorSpaceSignature</span><span class="p">,</span> <span class="n">DeviceClass</span><span class="p">,</span> <span class="n">Flag</span><span class="p">,</span> <span class="n">Intent</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._device_range</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_unit</span><span class="p">,</span> <span class="n">is_ink_signature</span><span class="p">,</span> <span class="n">split_domain</span><span class="p">,</span> <span class="n">to_unit</span><span class="p">,</span> <span class="n">unpack_device_domain</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._formats</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_array</span><span class="p">,</span> <span class="n">dtype_spec</span><span class="p">,</span> <span class="n">format_info</span><span class="p">,</span> <span class="n">format_name</span><span class="p">,</span> <span class="n">is_format_name</span><span class="p">,</span> <span class="n">parse_format</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._parallel</span><span class="w"> </span><span class="kn">import</span> <span class="n">parallel_worthwhile</span><span class="p">,</span> <span class="n">run_chunks</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._preserve_black</span><span class="w"> </span><span class="kn">import</span> <span class="n">black_ink</span><span class="p">,</span> <span class="n">put_black</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">Profile</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Transform"</span><span class="p">,</span> <span class="s2">"get_alarm_codes"</span><span class="p">,</span> <span class="s2">"set_adaptation_state"</span><span class="p">,</span> <span class="s2">"set_alarm_codes"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Transform"</span><span class="p">]</span>
 
 <span class="n">_PRECISION</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"auto"</span><span class="p">:</span> <span class="n">Flag</span><span class="o">.</span><span class="n">NONE</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">:</span> <span class="n">Flag</span><span class="o">.</span><span class="n">HIGHRESPRECALC</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">:</span> <span class="n">Flag</span><span class="o">.</span><span class="n">LOWRESPRECALC</span><span class="p">}</span>
 <span class="n">_FLOAT_SPACES</span> <span class="o">=</span> <span class="p">(</span><span class="n">ColorSpaceSignature</span><span class="o">.</span><span class="n">LAB</span><span class="p">,</span> <span class="n">ColorSpaceSignature</span><span class="o">.</span><span class="n">XYZ</span><span class="p">)</span>
@@ -319,24 +322,7 @@
 <span class="w">    </span><span class="sd">"""``(lo, span)`` from a generated profile's ``crsD`` tag; such profiles take plain [0, 1] device values."""</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">profile</span><span class="o">.</span><span class="n">has_tag</span><span class="p">(</span><span class="s2">"crsD"</span><span class="p">):</span>
         <span class="k">return</span> <span class="kc">None</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
-
-    <span class="n">raw</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">read_tag_raw</span><span class="p">(</span><span class="s2">"crsD"</span><span class="p">)</span>
-    <span class="n">n</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">"&gt;I"</span><span class="p">,</span> <span class="n">raw</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">"&gt;ff"</span><span class="p">,</span> <span class="n">raw</span><span class="p">,</span> <span class="mi">4</span> <span class="o">+</span> <span class="mi">8</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
-    <span class="k">return</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_scale_device</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lo</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">span</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">inverse</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""In place: [0, 1] -&gt; device range, or back with ``inverse``; gray arrays may lack a channel axis."""</span>
-    <span class="n">view</span> <span class="o">=</span> <span class="n">v</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:</span> <span class="n">lo</span><span class="o">.</span><span class="n">size</span><span class="p">]</span> <span class="k">if</span> <span class="n">lo</span><span class="o">.</span><span class="n">size</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">v</span>
-    <span class="k">if</span> <span class="n">inverse</span><span class="p">:</span>
-        <span class="n">view</span> <span class="o">-=</span> <span class="n">lo</span>
-        <span class="n">view</span> <span class="o">/=</span> <span class="n">span</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">view</span> <span class="o">*=</span> <span class="n">span</span>
-        <span class="n">view</span> <span class="o">+=</span> <span class="n">lo</span>
-    <span class="k">return</span> <span class="n">v</span>
+    <span class="k">return</span> <span class="n">split_domain</span><span class="p">(</span><span class="n">unpack_device_domain</span><span class="p">(</span><span class="n">profile</span><span class="o">.</span><span class="n">read_tag_raw</span><span class="p">(</span><span class="s2">"crsD"</span><span class="p">)))</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_private</span><span class="p">(</span><span class="n">profile</span><span class="p">:</span> <span class="n">Profile</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Profile</span><span class="p">:</span>
@@ -349,6 +335,29 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">as_profile</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Profile</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""``obj`` itself if it is a Profile, else ``Profile(obj)`` (name, path, bytes, colour space)."""</span>
     <span class="k">return</span> <span class="n">obj</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">Profile</span><span class="p">)</span> <span class="k">else</span> <span class="n">Profile</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">is_ink</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""True for ink profiles or colour spaces (CMY, CMYK, nCLR), whose float values are percentages."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">Profile</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">is_ink_signature</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">obj</span><span class="o">.</span><span class="n">color_space</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">is_ink_signature</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="s2">"icc_colour_space_signature"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">""</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">scale_ink_in</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ink</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Float ink values in 0..1 as the 0..100 percentages Little CMS expects; other data unchanged."""</span>
+    <span class="k">if</span> <span class="n">ink</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"f"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">arr</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="mf">100.0</span><span class="p">,</span> <span class="n">arr</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">data</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">scale_ink_out</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">ink</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""In place: float ink percentages back to 0..1."""</span>
+    <span class="k">if</span> <span class="n">ink</span> <span class="ow">and</span> <span class="n">result</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"f"</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">/=</span> <span class="mf">100.0</span>
+    <span class="k">return</span> <span class="n">result</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_output_side_is_pcs</span><span class="p">(</span><span class="n">p</span><span class="p">:</span> <span class="n">Profile</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -381,8 +390,10 @@
 <span class="sd">    proof_intent : Intent, str or int, optional</span>
 <span class="sd">        Intent from the source to the proofing device (0-3). Defaults to relative colorimetric.</span>
 <span class="sd">    gamut_check : bool, optional</span>
-<span class="sd">        Mark colours outside the ``proof`` gamut with the alarm colour (see :func:`set_alarm_codes`).</span>
-<span class="sd">        Defaults to False.</span>
+<span class="sd">        Mark colours outside the ``proof`` gamut with the ``alarm`` colour. Defaults to False.</span>
+<span class="sd">    alarm : sequence of float, optional</span>
+<span class="sd">        The gamut-check colour, one output device value in 0..1 per channel (e.g. ``(0, 1, 0)`` for</span>
+<span class="sd">        green RGB). Defaults to magenta for RGB, CMY and CMYK output, and LittleCMS's mid-grey otherwise.</span>
 <span class="sd">    bpc : bool or one per profile, optional</span>
 <span class="sd">        Black point compensation. Defaults to False.</span>
 <span class="sd">    optimize : bool, optional</span>
@@ -391,6 +402,15 @@
 <span class="sd">        Precalculation table size. Defaults to ``"auto"``.</span>
 <span class="sd">    adaptation : sequence of float, optional</span>
 <span class="sd">        Per-profile adaptation states (makes an extended transform). Defaults to None.</span>
+<span class="sd">    normalized : bool, optional</span>
+<span class="sd">        Take and return float ink (CMYK, CMY, nCLR) in 0..1 instead of the ICC convention of 0..100.</span>
+<span class="sd">        Defaults to False.</span>
+<span class="sd">    preserve_black : bool or {"black", "gray"}, optional</span>
+<span class="sd">        RGB or gray to CMYK only: print black input (all channels 0) in black ink alone,</span>
+<span class="sd">        ``0/0/0/100``, instead of a four-colour rich black (True or ``"black"``); ``"gray"``</span>
+<span class="sd">        also prints every neutral input (equal channels) in black ink alone, with the black</span>
+<span class="sd">        that matches its lightness between paper white and solid black. LittleCMS's</span>
+<span class="sd">        black-preserving intents work only from CMYK. Defaults to False.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -432,7 +452,11 @@
         <span class="n">optimize</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
         <span class="n">adaptation</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">normalized</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">alarm</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">preserve_black</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">normalized</span> <span class="o">=</span> <span class="n">normalized</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_formats</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">args</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">is_format_name</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
             <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">args</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">5</span><span class="p">:</span>
@@ -494,11 +518,14 @@
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">proof</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"gamut_check=True needs a proof= profile to check against"</span><span class="p">)</span>
             <span class="n">f</span> <span class="o">|=</span> <span class="n">Flag</span><span class="o">.</span><span class="n">GAMUTCHECK</span>
+        <span class="k">elif</span> <span class="n">alarm</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"alarm= needs gamut_check=True"</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">proof</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">n</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"proof= works with exactly two profiles (src, dst)"</span><span class="p">)</span>
             <span class="n">f</span> <span class="o">|=</span> <span class="n">Flag</span><span class="o">.</span><span class="n">SOFTPROOFING</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_per_profile</span> <span class="o">=</span> <span class="n">per_profile</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_alarm</span> <span class="o">=</span> <span class="n">alarm_codes</span><span class="p">(</span><span class="n">alarm</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_out_space</span><span class="p">())</span> <span class="k">if</span> <span class="n">gamut_check</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">flags</span> <span class="o">=</span> <span class="n">f</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_formats_for</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
@@ -529,9 +556,12 @@
                 <span class="kn">from</span><span class="w"> </span><span class="nn">.icc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ICCSpace</span>
 
                 <span class="n">space</span> <span class="o">=</span> <span class="n">ICCSpace</span><span class="p">(</span><span class="n">out_profile</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">())</span>
-            <span class="k">if</span> <span class="n">space</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">space</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">space</span><span class="p">,</span> <span class="s2">"has_rendering_intents"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
                 <span class="n">to_xyz</span> <span class="o">=</span> <span class="n">Transform</span><span class="p">([</span><span class="o">*</span><span class="n">profiles</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">Profile</span><span class="o">.</span><span class="n">xyz</span><span class="p">()],</span> <span class="n">intent</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">intent</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">flags</span><span class="p">,</span> <span class="n">bpc</span><span class="o">=</span><span class="n">bpc</span><span class="p">)</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_exact_out</span> <span class="o">=</span> <span class="p">(</span><span class="n">to_xyz</span><span class="p">,</span> <span class="n">space</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_black</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">preserve_black</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_black</span> <span class="o">=</span> <span class="n">black_ink</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">profiles</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">intent</span><span class="p">,</span> <span class="n">preserve_black</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_formats</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_get</span><span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_formats</span><span class="p">)</span></div>
 
@@ -555,10 +585,19 @@
                 <span class="n">in_fmt</span><span class="p">,</span>
                 <span class="n">out_fmt</span><span class="p">,</span>
                 <span class="n">flags</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_alarm</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">proof</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">_lcms2</span><span class="o">.</span><span class="n">transform_create_proofing</span><span class="p">(</span>
-                <span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">proof</span><span class="p">,</span> <span class="n">in_fmt</span><span class="p">,</span> <span class="n">out_fmt</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">intent</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">proof_intent</span><span class="p">),</span> <span class="n">flags</span>
+                <span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+                <span class="n">proof</span><span class="p">,</span>
+                <span class="n">in_fmt</span><span class="p">,</span>
+                <span class="n">out_fmt</span><span class="p">,</span>
+                <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">intent</span><span class="p">),</span>
+                <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">proof_intent</span><span class="p">),</span>
+                <span class="n">flags</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_alarm</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">_lcms2</span><span class="o">.</span><span class="n">transform_create</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">in_fmt</span><span class="p">,</span> <span class="n">out_fmt</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">intent</span><span class="p">),</span> <span class="n">flags</span><span class="p">)</span>
@@ -669,6 +708,21 @@
 <span class="sd">        &gt;&gt;&gt; t.apply([[0, 128, 255]])</span>
 <span class="sd">        array([[  0, 128, 255]], dtype=uint8)</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_black</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">as_array</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">normalized</span><span class="p">:</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">scale_ink_in</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">is_ink</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">profiles</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">out_dtype</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_black</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">put_black</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_black</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">normalized</span><span class="p">:</span>
+            <span class="n">scale_ink_out</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">is_ink_signature</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_out_space</span><span class="p">())))</span>
+        <span class="k">return</span> <span class="n">result</span></div>
+
+
+    <span class="fm">__call__</span> <span class="o">=</span> <span class="n">apply</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_apply</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">out</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">out_dtype</span><span class="p">:</span> <span class="n">DTypeLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_formats</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">out_dtype</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -699,8 +753,10 @@
                 <span class="k">if</span> <span class="n">odt</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"f"</span><span class="p">:</span>
                     <span class="n">result</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">odt</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
                 <span class="k">else</span><span class="p">:</span>
-                    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">space</span><span class="o">.</span><span class="n">device_domain</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
-                    <span class="n">scaled</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">((</span><span class="n">result</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">odt</span><span class="p">)</span><span class="o">.</span><span class="n">max</span>
+                    <span class="n">scaled</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">to_unit</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="n">split_domain</span><span class="p">(</span><span class="n">space</span><span class="o">.</span><span class="n">device_domain</span><span class="p">)),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+                        <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">odt</span><span class="p">)</span><span class="o">.</span><span class="n">max</span>
+                    <span class="p">)</span>
                     <span class="n">result</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">scaled</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">odt</span><span class="p">)</span>
                 <span class="n">result</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">_out_shape</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">in_info</span><span class="p">,</span> <span class="n">format_info</span><span class="p">(</span><span class="n">out_fmt</span><span class="p">)))</span>
                 <span class="k">if</span> <span class="n">out</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -708,7 +764,7 @@
                 <span class="n">out</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span>
                 <span class="k">return</span> <span class="n">out</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_in_domain</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">arr</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"f"</span><span class="p">:</span>
-                <span class="n">arr</span> <span class="o">=</span> <span class="n">_scale_device</span><span class="p">(</span><span class="n">arr</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_in_domain</span><span class="p">,</span> <span class="n">inverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <span class="n">arr</span> <span class="o">=</span> <span class="n">to_unit</span><span class="p">(</span><span class="n">arr</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_in_domain</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
                 <span class="n">arr</span> <span class="o">=</span> <span class="n">arr</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">in_info</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
         <span class="n">shape</span> <span class="o">=</span> <span class="n">_out_shape</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">in_info</span><span class="p">,</span> <span class="n">format_info</span><span class="p">(</span><span class="n">out_fmt</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">out</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -722,11 +778,8 @@
         <span class="k">if</span> <span class="n">arr</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
             <span class="n">_run</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_get</span><span class="p">(</span><span class="n">in_fmt</span><span class="p">,</span> <span class="n">out_fmt</span><span class="p">),</span> <span class="n">arr</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">in_info</span><span class="p">,</span> <span class="n">format_info</span><span class="p">(</span><span class="n">out_fmt</span><span class="p">))</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_formats</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_out_domain</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">out</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"f"</span><span class="p">:</span>
-                <span class="n">_scale_device</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_out_domain</span><span class="p">,</span> <span class="n">inverse</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">out</span></div>
-
-
-    <span class="fm">__call__</span> <span class="o">=</span> <span class="n">apply</span>
+                <span class="n">from_unit</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_out_domain</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">out</span>
 
 <div class="viewcode-block" id="Transform.to_device_link">
 <a class="viewcode-back" href="../../reference/generated/lcms2.Transform.html#lcms2.Transform.to_device_link">[docs]</a>
@@ -814,115 +867,6 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the last axis must hold </span><span class="si">{</span><span class="n">fin</span><span class="o">.</span><span class="n">channels</span><span class="si">}</span><span class="s2"> channels, got shape </span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">lead</span> <span class="o">=</span> <span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
     <span class="k">return</span> <span class="p">(</span><span class="o">*</span><span class="n">lead</span><span class="p">,</span> <span class="n">fout</span><span class="o">.</span><span class="n">channels</span><span class="p">)</span> <span class="k">if</span> <span class="n">fout</span><span class="o">.</span><span class="n">channels</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">keep</span> <span class="k">else</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">lead</span><span class="p">)</span>
-
-
-<div class="viewcode-block" id="supported_intents">
-<a class="viewcode-back" href="../../reference/generated/lcms2.supported_intents.html#lcms2.supported_intents">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">supported_intents</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Intent</span> <span class="o">|</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Every rendering intent the LittleCMS engine implements, with its description.</span>
-
-<span class="sd">    Includes intents added by plugins; :attr:`Profile.supported_intents` lists the ones a</span>
-<span class="sd">    given profile supports.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    dict</span>
-<span class="sd">        Intent (an :class:`Intent`, or the plain number for plugin intents) to its description.</span>
-
-<span class="sd">    See Also</span>
-<span class="sd">    --------</span>
-<span class="sd">    Profile.supported_intents : Intents a given profile implements.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; import lcms2</span>
-<span class="sd">    &gt;&gt;&gt; lcms2.supported_intents()[lcms2.Intent.PERCEPTUAL]</span>
-<span class="sd">    'Perceptual'</span>
-<span class="sd">    """</span>
-    <span class="n">out</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Intent</span> <span class="o">|</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="k">for</span> <span class="n">code</span><span class="p">,</span> <span class="n">desc</span> <span class="ow">in</span> <span class="n">_lcms2</span><span class="o">.</span><span class="n">get_supported_intents</span><span class="p">():</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">out</span><span class="p">[</span><span class="n">Intent</span><span class="p">(</span><span class="n">code</span><span class="p">)]</span> <span class="o">=</span> <span class="n">desc</span>
-        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
-            <span class="n">out</span><span class="p">[</span><span class="n">code</span><span class="p">]</span> <span class="o">=</span> <span class="n">desc</span>
-    <span class="k">return</span> <span class="n">out</span></div>
-
-
-
-<div class="viewcode-block" id="get_alarm_codes">
-<a class="viewcode-back" href="../../reference/generated/lcms2.get_alarm_codes.html#lcms2.get_alarm_codes">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_alarm_codes</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""The 16 gamut-check alarm values (process-wide), in 16-bit output encoding.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    tuple of int</span>
-<span class="sd">        The alarm value of each of the 16 output channels.</span>
-
-<span class="sd">    See Also</span>
-<span class="sd">    --------</span>
-<span class="sd">    set_alarm_codes : Change the alarm values.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; import lcms2</span>
-<span class="sd">    &gt;&gt;&gt; len(lcms2.get_alarm_codes())</span>
-<span class="sd">    16</span>
-<span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">_lcms2</span><span class="o">.</span><span class="n">get_alarm_codes</span><span class="p">()</span></div>
-
-
-
-<div class="viewcode-block" id="set_alarm_codes">
-<a class="viewcode-back" href="../../reference/generated/lcms2.set_alarm_codes.html#lcms2.set_alarm_codes">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">set_alarm_codes</span><span class="p">(</span><span class="n">codes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Set the gamut-check alarm values (process-wide; affects transforms created afterwards).</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    codes : sequence of int</span>
-<span class="sd">        The alarm value of each output channel, in 16-bit encoding.</span>
-
-<span class="sd">    See Also</span>
-<span class="sd">    --------</span>
-<span class="sd">    get_alarm_codes : Read the current alarm values.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; import lcms2</span>
-<span class="sd">    &gt;&gt;&gt; old = lcms2.get_alarm_codes()</span>
-<span class="sd">    &gt;&gt;&gt; lcms2.set_alarm_codes(old)</span>
-<span class="sd">    &gt;&gt;&gt; lcms2.get_alarm_codes() == old</span>
-<span class="sd">    True</span>
-<span class="sd">    """</span>
-    <span class="n">_lcms2</span><span class="o">.</span><span class="n">set_alarm_codes</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">codes</span><span class="p">))</span></div>
-
-
-
-<div class="viewcode-block" id="set_adaptation_state">
-<a class="viewcode-back" href="../../reference/generated/lcms2.set_adaptation_state.html#lcms2.set_adaptation_state">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">set_adaptation_state</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Set the process-wide absolute-colorimetric adaptation state (0..1); returns the previous one.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    state : float</span>
-<span class="sd">        Adaptation state, from 0 (no adaptation) to 1 (full adaptation).</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    float</span>
-<span class="sd">        The previous adaptation state.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; import lcms2</span>
-<span class="sd">    &gt;&gt;&gt; previous = lcms2.set_adaptation_state(1.0)</span>
-<span class="sd">    &gt;&gt;&gt; lcms2.set_adaptation_state(previous)</span>
-<span class="sd">    1.0</span>
-<span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">_lcms2</span><span class="o">.</span><span class="n">set_adaptation_state</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">state</span><span class="p">))</span></div>
-
 </pre></div>
         </article>
       </div>
@@ -955,7 +899,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=fc14bbdd"></script>
+</div><script src="../../_static/documentation_options.js?v=70f82a29"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

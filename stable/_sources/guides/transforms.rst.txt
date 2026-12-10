@@ -18,7 +18,7 @@ Options
    * - ``bpc``
      - Black-point compensation.
    * - ``proof``, ``proof_intent``, ``gamut_check``
-     - Soft proofing through a third profile: colors outside its gamut are clipped (RGB matrix profiles too), so the result previews what the proof device can show; ``gamut_check=True`` paints out-of-gamut pixels with the alarm color instead.
+     - Soft proofing through a third profile: colors outside its gamut are clipped (RGB matrix profiles too), so the result previews what the proof device can show; ``gamut_check=True`` paints out-of-gamut pixels with the ``alarm`` color instead (magenta by default for RGB and CMYK output).
    * - ``optimize``
      - ``False`` disables LittleCMS optimization (slower, sometimes more exact).
    * - ``precision``
@@ -30,8 +30,9 @@ Options
 
 .. code-block:: python
 
-   proof = lcms2.Transform("sRGB", "sRGB", proof=lcms2.Profile("press.icc"), gamut_check=True)
-   lcms2.set_alarm_codes([0xFFFF, 0, 0xFFFF])       # magenta instead of gray
+   proof = lcms2.Transform(
+       "sRGB", "sRGB", proof=lcms2.Profile("press.icc"), gamut_check=True, alarm=(0, 1, 0)
+   )
    preview = proof(img)
 
 Chains

@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="lcms2.colormap" href="lcms2.colormap.html"><link rel="prev" title="lcms2.spaces" href="lcms2.spaces.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>lcms2.icc - python-lcms2 0.4.7</title>
+        <title>lcms2.icc - python-lcms2 0.5.0</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -168,7 +168,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">python-lcms2 0.4.7</div></a>
+      <a href="../../index.html"><div class="brand">python-lcms2 0.5.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -189,10 +189,10 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">python-lcms2 0.4.7</span>
+  <span class="sidebar-brand-text">python-lcms2 0.5.0</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.4.7</span>
+  <span class="sidebar-versions-label">0.5.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
@@ -296,6 +296,7 @@
 <li><p><cite>ICCSpace</cite>: a <cite>~lcms2.spaces.ColorSpace</cite> read from a profile.</p></li>
 <li><p><cite>write_icc_bytes</cite>: serialize any <cite>~lcms2.spaces.ColorSpace</cite> as a profile
 (also available as <cite>ColorSpace.to_icc_profile</cite>).</p></li>
+<li><p><cite>write_output_profile</cite>: an output (printer) profile with tables for every rendering intent.</p></li>
 <li><p><cite>ICCParseError</cite>, <cite>ICCWriteError</cite>: reading and writing errors.</p></li>
 </ul>
 <dl class="py class">
@@ -639,6 +640,50 @@ fallback is used, <cite>notes</cite> says why (naming the untraceable operation)
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="lcms2.icc.write_output_profile">
+<span class="sig-name descname"><span class="pre">write_output_profile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">colorspace</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="lcms2.spaces.html#lcms2.spaces.ColorSpace" title="lcms2.spaces.ColorSpace"><span class="pre">ColorSpace</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(4,</span> <span class="pre">4,</span> <span class="pre">0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">media_white</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a2b_grid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">17</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b2a_grid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">33</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">copyright</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'No</span> <span class="pre">copyright,</span> <span class="pre">generated</span> <span class="pre">by</span> <span class="pre">python-lcms2'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></span><a class="reference internal" href="../../_modules/lcms2/icc/_writer/output.html#write_output_profile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.icc.write_output_profile" title="Link to this definition">¶</a></dt>
+<dd><p>Serialize a device space as an output (printer) profile with tables for every intent.</p>
+<p>The space’s <cite>to_xyz</cite>/<cite>from_xyz</cite> are taken as media-relative colorimetry, with <cite>from_xyz</cite>
+clipping into the gamut (as a separation does). A2B1/B2A1 hold them sampled over a Lab
+PCS; the perceptual (and saturation) tables map the PCS lightness range onto the device’s
+and compress chroma smoothly into the device gamut.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>colorspace</strong> (<a class="reference internal" href="lcms2.spaces.html#lcms2.spaces.ColorSpace" title="lcms2.spaces.ColorSpace"><em>ColorSpace</em></a>) – The device space, for example a <cite>~lcms2.spaces.PrintCMYKSpace</cite>.</p></li>
+<li><p><strong>version</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – <code class="docutils literal notranslate"><span class="pre">(major,</span> <span class="pre">minor,</span> <span class="pre">bugfix)</span></code>, major 2 or 4. Defaults to <code class="docutils literal notranslate"><span class="pre">(4,</span> <span class="pre">4,</span> <span class="pre">0)</span></code>.</p></li>
+<li><p><strong>media_white</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Absolute XYZ of the medium (paper), stored as the media white point that absolute
+colorimetric uses. Defaults to the space’s <code class="docutils literal notranslate"><span class="pre">media_white</span></code> attribute, else D50.</p></li>
+<li><p><strong>a2b_grid</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Grid points per axis of the device-to-PCS and PCS-to-device tables. Default to 17 and 33.</p></li>
+<li><p><strong>b2a_grid</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Grid points per axis of the device-to-PCS and PCS-to-device tables. Default to 17 and 33.</p></li>
+<li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Profile description and copyright text. Default to the class name and a generic notice.</p></li>
+<li><p><strong>copyright</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Profile description and copyright text. Default to the class name and a generic notice.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – <code class="docutils literal notranslate"><span class="pre">{'bytes':</span> <span class="pre">bytes,</span> <span class="pre">'method':</span> <span class="pre">'output_clut',</span> <span class="pre">'notes':</span> <span class="pre">list</span> <span class="pre">of</span> <span class="pre">str}</span></code>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the version is not 2 or 4.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#lcms2.icc.write_icc_bytes" title="lcms2.icc.write_icc_bytes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_icc_bytes</span></code></a></dt><dd><p>Exact or sampled profiles of any space (colour space class).</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2.icc</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_output_profile</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2.spaces</span><span class="w"> </span><span class="kn">import</span> <span class="n">PrintCMYKSpace</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">write_output_profile</span><span class="p">(</span><span class="n">PrintCMYKSpace</span><span class="p">(),</span> <span class="n">b2a_grid</span><span class="o">=</span><span class="mi">9</span><span class="p">)[</span><span class="s2">"bytes"</span><span class="p">][</span><span class="mi">12</span><span class="p">:</span><span class="mi">16</span><span class="p">]</span>
+<span class="go">b'prtr'</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="lcms2.icc.normalize_icc_version">
 <span class="sig-name descname"><span class="pre">normalize_icc_version</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a></span></span><a class="reference internal" href="../../_modules/lcms2/icc/_versions.html#normalize_icc_version"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.icc.normalize_icc_version" title="Link to this definition">¶</a></dt>
 <dd><p>Return <cite>version</cite> as a published <code class="docutils literal notranslate"><span class="pre">(major,</span> <span class="pre">minor,</span> <span class="pre">bugfix)</span></code> ICC revision.</p>
@@ -744,6 +789,7 @@ published <code class="docutils literal notranslate"><span class="pre">(major,</
 <li><a class="reference internal" href="#lcms2.icc.ICCParseError"><code class="docutils literal notranslate"><span class="pre">ICCParseError</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.icc.ICCWriteError"><code class="docutils literal notranslate"><span class="pre">ICCWriteError</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.icc.write_icc_bytes"><code class="docutils literal notranslate"><span class="pre">write_icc_bytes()</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.icc.write_output_profile"><code class="docutils literal notranslate"><span class="pre">write_output_profile()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.icc.normalize_icc_version"><code class="docutils literal notranslate"><span class="pre">normalize_icc_version()</span></code></a></li>
 </ul>
 </li>
@@ -756,7 +802,7 @@ published <code class="docutils literal notranslate"><span class="pre">(major,</
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=fc14bbdd"></script>
+</div><script src="../../_static/documentation_options.js?v=70f82a29"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
