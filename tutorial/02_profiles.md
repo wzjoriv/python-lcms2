@@ -23,7 +23,7 @@ print(srgb)
 ```
 
 ```text
-24 built-ins
+26 built-ins
 <Profile 'sRGB built-in' RGB display v4.4>
 ```
 

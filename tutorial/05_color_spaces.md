@@ -19,7 +19,7 @@ print(spaces.get("oklab"), spaces.oklab.n_channels, spaces.oklab.device_domain)
 ```
 
 ```text
-['a98-rgb', 'cmyk', 'display-p3', 'display-p3-linear', 'gray', 'hsv', 'hwb', 'lch', 'loggray', 'oklab', 'oklch', 'prophoto-rgb', 'rec2020', 'rec2100-hlg', 'rec2100-linear', 'rec2100-pq', 'srgb', 'srgb-linear', 'xyz-d50', 'xyz-d65']
+['a98-rgb', 'cmyk', 'display-p3', 'display-p3-linear', 'gray', 'hsv', 'hwb', 'lch', 'loggray', 'oklab', 'oklch', 'print-cmyk', 'prophoto-rgb', 'rec2020', 'rec2100-hlg', 'rec2100-linear', 'rec2100-pq', 'srgb', 'srgb-linear', 'xyz-d50', 'xyz-d65']
 <OKLabSpace name='oklab' n_channels=3> 3 [(0.0, 1.0), (-0.4, 0.4), (-0.4, 0.4)]
 ```
 
