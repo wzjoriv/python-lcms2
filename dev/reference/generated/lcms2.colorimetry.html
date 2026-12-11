@@ -461,6 +461,27 @@ Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;a
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="lcms2.colorimetry.as_float_array">
+<span class="sig-name descname"><span class="pre">as_float_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../../_modules/lcms2/colorimetry/_core.html#as_float_array"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.colorimetry.as_float_array" title="Link to this definition">¶</a></dt>
+<dd><p><cite>x</cite> as a float64 array, with traced placeholders passed through unchanged.</p>
+<p>Use it instead of <code class="docutils literal notranslate"><span class="pre">np.asarray(x,</span> <span class="pre">dtype=np.float64)</span></code> in <code class="docutils literal notranslate"><span class="pre">to_xyz</span></code>/<code class="docutils literal notranslate"><span class="pre">from_xyz</span></code> helpers so
+that ICC authoring can trace them into an exact profile.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (<em>array_like</em>) – Values to convert.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ndarray</em> – <cite>x</cite> as float64, or <cite>x</cite> itself when it is a placeholder being traced.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">as_float_array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span><span class="o">.</span><span class="n">dtype</span>
+<span class="go">dtype('float64')</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="lcms2.colorimetry.delta_e">
 <span class="sig-name descname"><span class="pre">delta_e</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lab1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lab2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'2000'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../../_modules/lcms2/colorimetry/_delta_e.html#delta_e"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.colorimetry.delta_e" title="Link to this definition">¶</a></dt>
 <dd><p>Color difference between CIELAB colors.</p>
@@ -802,6 +823,7 @@ Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;a
 </li>
 <li><a class="reference internal" href="#lcms2.colorimetry.adapt"><code class="docutils literal notranslate"><span class="pre">adapt()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.colorimetry.adaptation_matrix"><code class="docutils literal notranslate"><span class="pre">adaptation_matrix()</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.colorimetry.as_float_array"><code class="docutils literal notranslate"><span class="pre">as_float_array()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.colorimetry.delta_e"><code class="docutils literal notranslate"><span class="pre">delta_e()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.colorimetry.lab_to_lch"><code class="docutils literal notranslate"><span class="pre">lab_to_lch()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.colorimetry.lab_to_xyz"><code class="docutils literal notranslate"><span class="pre">lab_to_xyz()</span></code></a></li>

@@ -286,6 +286,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span>
 
@@ -293,18 +294,20 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..._channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_channel_names</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..._device_range</span><span class="w"> </span><span class="kn">import</span> <span class="n">INK_SIGNATURES</span><span class="p">,</span> <span class="n">is_unit_domain</span><span class="p">,</span> <span class="n">pack_circular_channels</span><span class="p">,</span> <span class="n">pack_device_domain</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..._errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ICCWriteError</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...colorimetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">D50</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..._errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ICCWriteError</span><span class="p">,</span> <span class="n">ICCWriteWarning</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...colorimetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">D50</span><span class="p">,</span> <span class="n">xyz_to_lab</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">colorant_tags</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">tagtypes</span> <span class="k">as</span> <span class="n">tt</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.._io.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">CLASS_COLORSPACE</span><span class="p">,</span> <span class="n">CLASS_DISPLAY</span><span class="p">,</span> <span class="n">CLASS_INPUT</span><span class="p">,</span> <span class="n">CS_GRAY</span><span class="p">,</span> <span class="n">CS_RGB</span><span class="p">,</span> <span class="n">CS_XYZ</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._io.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">CLASS_COLORSPACE</span><span class="p">,</span> <span class="n">CLASS_DISPLAY</span><span class="p">,</span> <span class="n">CLASS_INPUT</span><span class="p">,</span> <span class="n">CS_GRAY</span><span class="p">,</span> <span class="n">CS_LAB</span><span class="p">,</span> <span class="n">CS_RGB</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._io.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">ICCProfile</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.._pcs</span><span class="w"> </span><span class="kn">import</span> <span class="n">encode_xyz_pcs</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._pcs</span><span class="w"> </span><span class="kn">import</span> <span class="n">encode_lab_pcs</span><span class="p">,</span> <span class="n">encode_xyz_pcs</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.clut</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_clut</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.context</span><span class="w"> </span><span class="kn">import</span> <span class="n">Context</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.lut</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_exact_lut</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.result</span><span class="w"> </span><span class="kn">import</span> <span class="n">ICCWriteResult</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.trc</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_gray_trc</span><span class="p">,</span> <span class="n">write_matrix_trc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.v5</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_calc</span><span class="p">,</span> <span class="n">write_mpet</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.verify</span><span class="w"> </span><span class="kn">import</span> <span class="n">measure_sampled</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">...spaces</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorSpace</span>
@@ -350,19 +353,18 @@
     <span class="k">raise</span> <span class="n">ICCWriteError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ICC supports at most 15 device channels, got </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_write_colorant_table</span><span class="p">(</span>
-    <span class="n">colorspace</span><span class="p">:</span> <span class="n">ColorSpace</span><span class="p">,</span> <span class="n">domain</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]],</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Store custom channel names of an ``nCLR`` space in a ``clrt`` tag, each colorant at its PCS XYZ."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_write_colorant_table</span><span class="p">(</span><span class="n">colorspace</span><span class="p">:</span> <span class="n">ColorSpace</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Context</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Store custom channel names of an ``nCLR`` space in a ``clrt`` tag, each colorant at its PCS value."""</span>
     <span class="n">signature</span> <span class="o">=</span> <span class="n">_colour_space_signature</span><span class="p">(</span><span class="n">colorspace</span><span class="p">)</span>
     <span class="n">n</span> <span class="o">=</span> <span class="n">colorspace</span><span class="o">.</span><span class="n">n_channels</span>
     <span class="n">names</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">colorspace</span><span class="o">.</span><span class="n">channel_names</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">signature</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">"CLR"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">names</span> <span class="o">==</span> <span class="n">default_channel_names</span><span class="p">(</span><span class="n">signature</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
         <span class="k">return</span>
-    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">domain</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
     <span class="n">full</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span> <span class="n">hi</span><span class="p">,</span> <span class="n">lo</span><span class="p">)</span>
     <span class="n">xyz</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">colorspace</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">(</span><span class="n">full</span><span class="p">))</span>
-    <span class="n">codes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">encode_xyz_pcs</span><span class="p">(</span><span class="n">xyz</span><span class="p">)</span> <span class="o">*</span> <span class="mf">65535.0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">pcs</span> <span class="o">=</span> <span class="n">encode_lab_pcs</span><span class="p">(</span><span class="n">xyz_to_lab</span><span class="p">(</span><span class="n">xyz</span><span class="p">),</span> <span class="n">ctx</span><span class="o">.</span><span class="n">major</span> <span class="o">==</span> <span class="mi">2</span><span class="p">)</span> <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">pcs</span> <span class="o">==</span> <span class="n">CS_LAB</span> <span class="k">else</span> <span class="n">encode_xyz_pcs</span><span class="p">(</span><span class="n">xyz</span><span class="p">)</span>
+    <span class="n">codes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">pcs</span> <span class="o">*</span> <span class="mf">65535.0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"clrt"</span><span class="p">]</span> <span class="o">=</span> <span class="n">colorant_tags</span><span class="o">.</span><span class="n">encode_colorant_table</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">codes</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
     <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
@@ -394,15 +396,13 @@
     <span class="p">]</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_require_traceable</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">Context</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Raise `ICCWriteError` naming why `to_xyz`/`from_xyz` cannot be traced, if they cannot."""</span>
-    <span class="n">ctx</span><span class="o">.</span><span class="n">fwd_root</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">bwd_root</span>  <span class="c1"># noqa: B018 - runs the tracer and records failures</span>
-    <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">trace_failures</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="n">ICCWriteError</span><span class="p">(</span><span class="s2">"cannot write an exact profile: "</span> <span class="o">+</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">trace_failures</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_write_tables</span><span class="p">(</span>
+    <span class="n">ctx</span><span class="p">:</span> <span class="n">Context</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">force_clut</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">dense</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write A2B0/B2A0 (or the matrix/TRC tags) for `ctx` and return the method name.</span>
 
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_write_tables</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">Context</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">force_clut</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Write A2B0/B2A0 (or the matrix/TRC tags) for `ctx` and return the method name."""</span>
+<span class="sd">    Sampled tables are denser when `dense`, which defaults to whether tracing failed.</span>
+<span class="sd">    """</span>
     <span class="n">method</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">force_clut</span><span class="p">:</span>
         <span class="n">ctx</span><span class="o">.</span><span class="n">fwd_root</span>  <span class="c1"># noqa: B018 - traces, so `trace_failures` is complete</span>
@@ -423,6 +423,7 @@
         <span class="n">reasons</span> <span class="o">=</span> <span class="n">_fallback_reasons</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">force_clut</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">strict</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">force_clut</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">ICCWriteError</span><span class="p">(</span><span class="s2">"no exact ICC representation: "</span> <span class="o">+</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">reasons</span><span class="p">))</span>
+        <span class="n">ctx</span><span class="o">.</span><span class="n">dense</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">trace_failures</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">force_clut</span> <span class="k">if</span> <span class="n">dense</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">dense</span>
         <span class="n">write_clut</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">tags</span><span class="p">,</span> <span class="n">notes</span><span class="p">)</span>
         <span class="n">notes</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="sa">f</span><span class="s2">"sampled fallback: </span><span class="si">{</span><span class="n">r</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">reasons</span><span class="p">)</span>
         <span class="n">method</span> <span class="o">=</span> <span class="s2">"clut_fallback"</span>
@@ -443,7 +444,7 @@
     <span class="n">copyright</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"No copyright, generated by python-lcms2"</span><span class="p">,</span>
     <span class="n">force_clut</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ICCWriteResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Serialize a ColorSpace into ICC profile bytes.</span>
 
 <span class="sd">    Parameters</span>
@@ -455,21 +456,28 @@
 <span class="sd">    rendering_intent : int, optional</span>
 <span class="sd">        Header rendering intent. Defaults to 1.</span>
 <span class="sd">    grid_size : int, optional</span>
-<span class="sd">        CLUT grid points per axis for a sampled fallback. Defaults to a size chosen from the channel count.</span>
+<span class="sd">        CLUT grid points per axis for a sampled fallback. Defaults to a size chosen from the</span>
+<span class="sd">        channel count, denser when the functions cannot be traced.</span>
 <span class="sd">    description, copyright : str, optional</span>
 <span class="sd">        Profile description and copyright text. Default to the class name and a generic notice.</span>
 <span class="sd">    force_clut : bool, optional</span>
 <span class="sd">        Always write sampled CLUTs. Defaults to False.</span>
 <span class="sd">    strict : bool, optional</span>
-<span class="sd">        Require an exact profile built from traced functions: raise `ICCWriteError`, naming the</span>
-<span class="sd">        operation that could not be traced, instead of falling back to sampled CLUTs (or to</span>
-<span class="sd">        probing the functions numerically). Defaults to False.</span>
+<span class="sd">        Require an exact profile (traced, or found by probing the functions numerically and</span>
+<span class="sd">        verified): raise `ICCWriteError`, naming the operation that could not be traced,</span>
+<span class="sd">        instead of falling back to sampled CLUTs. Defaults to False.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    dict</span>
-<span class="sd">        ``{'bytes': bytes, 'method': str, 'notes': list of str}``. When the sampled</span>
-<span class="sd">        fallback is used, `notes` says why (naming the untraceable operation).</span>
+<span class="sd">    ICCWriteResult</span>
+<span class="sd">        The profile bytes, the representation written and notes. When the sampled fallback</span>
+<span class="sd">        is used, `notes` says why (naming the untraceable operation) and `sampled_error`</span>
+<span class="sd">        holds its measured error.</span>
+
+<span class="sd">    Warns</span>
+<span class="sd">    -----</span>
+<span class="sd">    ICCWriteWarning</span>
+<span class="sd">        When the functions cannot be traced and sampled tables are written instead.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -485,36 +493,23 @@
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from lcms2.icc import write_icc_bytes</span>
 <span class="sd">    &gt;&gt;&gt; from lcms2.spaces import srgb</span>
-<span class="sd">    &gt;&gt;&gt; write_icc_bytes(srgb)["method"]</span>
+<span class="sd">    &gt;&gt;&gt; write_icc_bytes(srgb).method</span>
 <span class="sd">    'exact_matrix_trc'</span>
 <span class="sd">    """</span>
     <span class="n">ctx</span> <span class="o">=</span> <span class="n">Context</span><span class="p">(</span><span class="n">colorspace</span><span class="p">,</span> <span class="n">version</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">grid_size</span><span class="p">)</span>
     <span class="n">description</span> <span class="o">=</span> <span class="n">description</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">colorspace</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> (python-lcms2)"</span>
     <span class="n">tags</span> <span class="o">=</span> <span class="n">_text_tags</span><span class="p">(</span><span class="n">description</span><span class="p">,</span> <span class="n">copyright</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">major</span><span class="p">)</span>
     <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"wtpt"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tt</span><span class="o">.</span><span class="n">encode_XYZType</span><span class="p">([</span><span class="nb">tuple</span><span class="p">(</span><span class="n">D50</span><span class="p">)])</span>
-    <span class="n">notes</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 
-    <span class="n">method</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">one_way</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">strict</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">ICCWriteError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cannot write an exact profile: </span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">one_way</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">write_clut</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">tags</span><span class="p">,</span> <span class="n">notes</span><span class="p">,</span> <span class="n">a2b_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"A2B0 only (an input profile): </span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">one_way</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">method</span> <span class="o">=</span> <span class="s2">"clut_fallback"</span>
-    <span class="k">elif</span> <span class="n">strict</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">force_clut</span><span class="p">:</span>
-        <span class="n">_require_traceable</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">method</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">else</span><span class="p">:</span>
         <span class="n">method</span> <span class="o">=</span> <span class="n">_write_tables</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">tags</span><span class="p">,</span> <span class="n">notes</span><span class="p">,</span> <span class="n">force_clut</span><span class="p">,</span> <span class="n">strict</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">major</span> <span class="o">==</span> <span class="mi">4</span> <span class="ow">and</span> <span class="n">ctx</span><span class="o">.</span><span class="n">one_way</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"exact_matrix_trc"</span><span class="p">,</span> <span class="s2">"exact_gray_trc"</span><span class="p">):</span>
-        <span class="n">perceptual</span> <span class="o">=</span> <span class="n">Context</span><span class="p">(</span><span class="n">_PerceptualMedium</span><span class="p">(</span><span class="n">colorspace</span><span class="p">),</span> <span class="n">ctx</span><span class="o">.</span><span class="n">major</span><span class="p">,</span> <span class="n">grid_size</span><span class="p">)</span>
-        <span class="n">ptags</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="n">_write_tables</span><span class="p">(</span><span class="n">perceptual</span><span class="p">,</span> <span class="n">ptags</span><span class="p">,</span> <span class="p">[],</span> <span class="n">force_clut</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
-        <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"A2B1"</span><span class="p">],</span> <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"B2A1"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"A2B0"</span><span class="p">],</span> <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"B2A0"</span><span class="p">]</span>
-        <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"A2B0"</span><span class="p">],</span> <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"B2A0"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ptags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"A2B0"</span><span class="p">],</span> <span class="n">ptags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"B2A0"</span><span class="p">]</span>
-        <span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="s2">"colorimetric tables in A2B1/B2A1; perceptual A2B0/B2A0 put device black on the "</span>
-            <span class="s2">"ICC v4 perceptual reference medium black"</span>
-        <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">_colour_space_signature</span><span class="p">(</span><span class="n">colorspace</span><span class="p">)</span> <span class="ow">in</span> <span class="n">_SCALED_FLOAT_SPACES</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">is_unit_domain</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">domain</span><span class="p">):</span>
         <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"crsD"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pack_device_domain</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">domain</span><span class="p">)</span>
@@ -523,25 +518,50 @@
     <span class="k">if</span> <span class="n">circular</span><span class="p">:</span>
         <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"crsC"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pack_circular_channels</span><span class="p">(</span><span class="n">circular</span><span class="p">)</span>
         <span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"circular device channel(s) </span><span class="si">{</span><span class="n">circular</span><span class="si">}</span><span class="s2"> stored in a 'crsC' tag"</span><span class="p">)</span>
+    <span class="n">_write_colorant_table</span><span class="p">(</span><span class="n">colorspace</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">tags</span><span class="p">,</span> <span class="n">notes</span><span class="p">)</span>
 
-    <span class="n">_write_colorant_table</span><span class="p">(</span><span class="n">colorspace</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">tags</span><span class="p">,</span> <span class="n">notes</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">ICCProfile</span><span class="o">.</span><span class="n">build_bytes</span><span class="p">(</span>
+            <span class="n">version</span><span class="o">=</span><span class="n">version</span><span class="p">,</span>
+            <span class="n">device_class</span><span class="o">=</span><span class="p">(</span>
+                <span class="n">CLASS_INPUT</span>
+                <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">one_way</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                <span class="k">else</span> <span class="n">CLASS_DISPLAY</span>
+                <span class="k">if</span> <span class="n">method</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"exact_matrix_trc"</span><span class="p">,</span> <span class="s2">"exact_gray_trc"</span><span class="p">)</span>
+                <span class="k">else</span> <span class="n">CLASS_COLORSPACE</span>
+            <span class="p">),</span>
+            <span class="n">data_colour_space</span><span class="o">=</span><span class="n">_colour_space_signature</span><span class="p">(</span><span class="n">colorspace</span><span class="p">),</span>
+            <span class="n">pcs</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">pcs</span><span class="p">,</span>
+            <span class="n">rendering_intent</span><span class="o">=</span><span class="n">rendering_intent</span><span class="p">,</span>
+            <span class="n">pcs_illuminant</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">D50</span><span class="p">),</span>
+            <span class="n">tags</span><span class="o">=</span><span class="n">tags</span><span class="p">,</span>
+        <span class="p">)</span>
 
-    <span class="n">raw</span> <span class="o">=</span> <span class="n">ICCProfile</span><span class="o">.</span><span class="n">build_bytes</span><span class="p">(</span>
-        <span class="n">version</span><span class="o">=</span><span class="n">version</span><span class="p">,</span>
-        <span class="n">device_class</span><span class="o">=</span><span class="p">(</span>
-            <span class="n">CLASS_INPUT</span>
-            <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">one_way</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="k">else</span> <span class="n">CLASS_DISPLAY</span>
-            <span class="k">if</span> <span class="n">method</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"exact_matrix_trc"</span><span class="p">,</span> <span class="s2">"exact_gray_trc"</span><span class="p">)</span>
-            <span class="k">else</span> <span class="n">CLASS_COLORSPACE</span>
-        <span class="p">),</span>
-        <span class="n">data_colour_space</span><span class="o">=</span><span class="n">_colour_space_signature</span><span class="p">(</span><span class="n">colorspace</span><span class="p">),</span>
-        <span class="n">pcs</span><span class="o">=</span><span class="n">CS_XYZ</span><span class="p">,</span>
-        <span class="n">rendering_intent</span><span class="o">=</span><span class="n">rendering_intent</span><span class="p">,</span>
-        <span class="n">pcs_illuminant</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">D50</span><span class="p">),</span>
-        <span class="n">tags</span><span class="o">=</span><span class="n">tags</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s2">"bytes"</span><span class="p">:</span> <span class="n">raw</span><span class="p">,</span> <span class="s2">"method"</span><span class="p">:</span> <span class="n">method</span><span class="p">,</span> <span class="s2">"notes"</span><span class="p">:</span> <span class="n">notes</span><span class="p">}</span></div>
+    <span class="n">error</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"clut_fallback"</span><span class="p">:</span>
+        <span class="n">error</span> <span class="o">=</span> <span class="n">measure_sampled</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">build</span><span class="p">())</span>
+        <span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"sampled tables reproduce the space to </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">trace_failures</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">force_clut</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">colorspace</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> written as sampled lookup tables (</span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">): "</span>
+                <span class="o">+</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">trace_failures</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span>
+                <span class="n">ICCWriteWarning</span><span class="p">,</span>
+                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+            <span class="p">)</span>
+    <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">major</span> <span class="o">==</span> <span class="mi">4</span> <span class="ow">and</span> <span class="n">ctx</span><span class="o">.</span><span class="n">one_way</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"exact_matrix_trc"</span><span class="p">,</span> <span class="s2">"exact_gray_trc"</span><span class="p">):</span>
+        <span class="n">perceptual</span> <span class="o">=</span> <span class="n">Context</span><span class="p">(</span><span class="n">_PerceptualMedium</span><span class="p">(</span><span class="n">colorspace</span><span class="p">),</span> <span class="n">ctx</span><span class="o">.</span><span class="n">major</span><span class="p">,</span> <span class="n">grid_size</span><span class="p">)</span>
+        <span class="n">ptags</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">_write_tables</span><span class="p">(</span><span class="n">perceptual</span><span class="p">,</span> <span class="n">ptags</span><span class="p">,</span> <span class="p">[],</span> <span class="n">force_clut</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">dense</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">dense</span><span class="p">)</span>
+        <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"A2B1"</span><span class="p">],</span> <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"B2A1"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"A2B0"</span><span class="p">],</span> <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"B2A0"</span><span class="p">]</span>
+        <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"A2B0"</span><span class="p">],</span> <span class="n">tags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"B2A0"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ptags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"A2B0"</span><span class="p">],</span> <span class="n">ptags</span><span class="p">[</span><span class="sa">b</span><span class="s2">"B2A0"</span><span class="p">]</span>
+        <span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="s2">"colorimetric tables in A2B1/B2A1; perceptual A2B0/B2A0 put device black on the "</span>
+            <span class="s2">"ICC v4 perceptual reference medium black"</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">sig</span> <span class="ow">in</span> <span class="p">(</span><span class="sa">b</span><span class="s2">"crsD"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"crsC"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"clrt"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">sig</span> <span class="ow">in</span> <span class="n">tags</span><span class="p">:</span>
+                <span class="n">tags</span><span class="p">[</span><span class="n">sig</span><span class="p">]</span> <span class="o">=</span> <span class="n">tags</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">sig</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ICCWriteResult</span><span class="p">(</span><span class="n">build</span><span class="p">(),</span> <span class="n">method</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">notes</span><span class="p">),</span> <span class="n">error</span><span class="p">)</span></div>
 
 </pre></div>
         </article>

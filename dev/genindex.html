@@ -315,15 +315,17 @@
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.abstract">abstract() (Profile class method)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.adapt">adapt() (in module lcms2.colorimetry)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.adaptation_matrix">adaptation_matrix() (in module lcms2.colorimetry)</a>
 </li>
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.add_table">add_table() (CGATS method)</a>
 </li>
         <li><a href="reference/generated/lcms2.Transform.html#lcms2.Transform.apply">apply() (Transform method)</a>
+</li>
+        <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.as_float_array">as_float_array() (in module lcms2.colorimetry)</a>
 </li>
     </ul></td>
   </tr></table>
@@ -436,7 +438,11 @@
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.data">data (CGATS property)</a>
+
+        <ul>
+          <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteResult.data">(ICCWriteResult attribute)</a>
 </li>
+        </ul></li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.A98RGBSpace.decode">decode() (A98RGBSpace static method)</a>
 
         <ul>
@@ -459,10 +465,10 @@
 </li>
         <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.delta_e">delta_e() (in module lcms2.colorimetry)</a>
 </li>
-        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.description">description (Profile property)</a>
-</li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.description">description (Profile property)</a>
+</li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.device_class">device_class (Profile property)</a>
 </li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.CMYKSpace.device_domain">device_domain (CMYKSpace attribute)</a>
@@ -521,6 +527,8 @@
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.estimate_gamma">estimate_gamma() (ToneCurve method)</a>
 </li>
+        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteResult.exact">exact (ICCWriteResult property)</a>
+</li>
     </ul></td>
   </tr></table>
 </section>
@@ -573,6 +581,12 @@
           <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.RGBSpace.from_xyz">(RGBSpace method)</a>
 </li>
         </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.SampledError.from_xyz_max">from_xyz_max (SampledError attribute)</a>
+</li>
+        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.SampledError.from_xyz_p99">from_xyz_p99 (SampledError attribute)</a>
+</li>
     </ul></td>
   </tr></table>
 </section>
@@ -673,9 +687,13 @@
 </li>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCSpace">ICCSpace (class in lcms2.icc)</a>
 </li>
+        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteError">ICCWriteError</a>
+</li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteError">ICCWriteError</a>
+        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteResult">ICCWriteResult (class in lcms2.icc)</a>
+</li>
+        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteWarning">ICCWriteWarning</a>
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.ink_limiting">ink_limiting() (Profile class method)</a>
 </li>
@@ -833,6 +851,8 @@
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.media_white_point">media_white_point (Profile property)</a>
 </li>
+        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteResult.method">method (ICCWriteResult attribute)</a>
+</li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.model">model (Profile property)</a>
 </li>
         <li>
@@ -937,6 +957,8 @@
         <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.NOOPTIMIZE">NOOPTIMIZE (Flag attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.normalize_icc_version">normalize_icc_version() (in module lcms2.icc)</a>
+</li>
+        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteResult.notes">notes (ICCWriteResult attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.NOWHITEONWHITEFIXUP">NOWHITEONWHITEFIXUP (Flag attribute)</a>
 </li>
@@ -1060,6 +1082,10 @@
   <h2>S</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteResult.sampled_error">sampled_error (ICCWriteResult attribute)</a>
+</li>
+        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.SampledError">SampledError (class in lcms2.icc)</a>
+</li>
         <li><a href="reference/generated/lcms2.Intent.html#lcms2.Intent.SATURATION">SATURATION (Intent attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.save">save() (CGATS method)</a>
@@ -1078,10 +1104,10 @@
 </li>
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.sheet_type">sheet_type (CGATS property)</a>
 </li>
-        <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.smooth">smooth() (ToneCurve method)</a>
-</li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.smooth">smooth() (ToneCurve method)</a>
+</li>
         <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.SOFTPROOFING">SOFTPROOFING (Flag attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.colormap.html#lcms2.colormap.Colormap.space">space (Colormap property)</a>
@@ -1148,8 +1174,6 @@
           <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.PrintCMYKSpace.to_icc_profile">(PrintCMYKSpace method)</a>
 </li>
         </ul></li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.CMYKSpace.to_xyz">to_xyz() (CMYKSpace method)</a>
 
         <ul>
@@ -1174,6 +1198,12 @@
           <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.RGBSpace.to_xyz">(RGBSpace method)</a>
 </li>
         </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.SampledError.to_xyz_max">to_xyz_max (SampledError attribute)</a>
+</li>
+        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.SampledError.to_xyz_p99">to_xyz_p99 (SampledError attribute)</a>
+</li>
         <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve">ToneCurve (class in lcms2)</a>
 </li>
         <li><a href="reference/generated/lcms2.Transform.html#lcms2.Transform">Transform (class in lcms2)</a>

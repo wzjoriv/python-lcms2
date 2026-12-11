@@ -288,6 +288,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">..colorimetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_float_array</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorSpace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._srgb</span><span class="w"> </span><span class="kn">import</span> <span class="n">srgb</span>
 
@@ -351,7 +352,7 @@
 <div class="viewcode-block" id="HSVSpace.to_xyz">
 <a class="viewcode-back" href="../../../reference/generated/lcms2.spaces.html#lcms2.spaces.HSVSpace.to_xyz">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_xyz</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hsv</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">srgb</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">(</span><span class="n">hsv_to_rgb</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">hsv</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)))</span></div>
+        <span class="k">return</span> <span class="n">srgb</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">(</span><span class="n">hsv_to_rgb</span><span class="p">(</span><span class="n">as_float_array</span><span class="p">(</span><span class="n">hsv</span><span class="p">)))</span></div>
 
 
 <div class="viewcode-block" id="HSVSpace.from_xyz">

@@ -364,7 +364,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from lcms2.spaces import srgb</span>
-<span class="sd">    &gt;&gt;&gt; data = srgb.to_icc_profile()["bytes"]</span>
+<span class="sd">    &gt;&gt;&gt; data = srgb.to_icc_profile().data</span>
 <span class="sd">    &gt;&gt;&gt; profile = ICCProfile.from_bytes(data)</span>
 <span class="sd">    &gt;&gt;&gt; profile.header.data_colour_space</span>
 <span class="sd">    b'RGB '</span>
@@ -385,7 +385,7 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; from lcms2.spaces import srgb</span>
-<span class="sd">        &gt;&gt;&gt; parsed = ICCProfile.from_bytes(srgb.to_icc_profile()["bytes"])</span>
+<span class="sd">        &gt;&gt;&gt; parsed = ICCProfile.from_bytes(srgb.to_icc_profile().data)</span>
 <span class="sd">        &gt;&gt;&gt; ICCProfile(parsed.header, parsed.tags, parsed.raw).has_tag(b"wtpt")</span>
 <span class="sd">        True</span>
 <span class="sd">        """</span>
@@ -423,7 +423,7 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; from lcms2.spaces import srgb</span>
-<span class="sd">        &gt;&gt;&gt; ICCProfile.load(srgb.to_icc_profile()["bytes"]).header.version[0]</span>
+<span class="sd">        &gt;&gt;&gt; ICCProfile.load(srgb.to_icc_profile().data).header.version[0]</span>
 <span class="sd">        4</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">path_or_bytes</span><span class="p">,</span> <span class="p">(</span><span class="nb">bytes</span><span class="p">,</span> <span class="nb">bytearray</span><span class="p">)):</span>
@@ -464,7 +464,7 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; from lcms2.spaces import srgb</span>
-<span class="sd">        &gt;&gt;&gt; ICCProfile.from_bytes(srgb.to_icc_profile(version=2)["bytes"]).header.version_major</span>
+<span class="sd">        &gt;&gt;&gt; ICCProfile.from_bytes(srgb.to_icc_profile(version=2).data).header.version_major</span>
 <span class="sd">        2</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">HEADER_SIZE</span> <span class="o">+</span> <span class="mi">4</span><span class="p">:</span>
@@ -563,7 +563,7 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; from lcms2.spaces import srgb</span>
-<span class="sd">        &gt;&gt;&gt; profile = ICCProfile.from_bytes(srgb.to_icc_profile()["bytes"])</span>
+<span class="sd">        &gt;&gt;&gt; profile = ICCProfile.from_bytes(srgb.to_icc_profile().data)</span>
 <span class="sd">        &gt;&gt;&gt; profile.get_tag(b"nope") is None</span>
 <span class="sd">        True</span>
 <span class="sd">        """</span>
@@ -592,7 +592,7 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; from lcms2.spaces import srgb</span>
-<span class="sd">        &gt;&gt;&gt; ICCProfile.from_bytes(srgb.to_icc_profile()["bytes"]).has_tag(b"wtpt")</span>
+<span class="sd">        &gt;&gt;&gt; ICCProfile.from_bytes(srgb.to_icc_profile().data).has_tag(b"wtpt")</span>
 <span class="sd">        True</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">sig4</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">tags</span></div>
