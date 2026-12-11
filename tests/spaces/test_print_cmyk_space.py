@@ -82,3 +82,11 @@ def test_uncoated_is_duller_than_coated():
         lab = xyz_to_lab(space.to_xyz(space.from_xyz(red)))
         chroma.append(np.hypot(lab[1], lab[2]))
     assert chroma[1] < chroma[0]
+
+
+def test_separation_reaches_the_gamut_boundary(press):
+    axes = [np.linspace(0, 100, 11), np.linspace(-128, 127, 11), np.linspace(-128, 127, 11)]
+    lab = np.stack(np.meshgrid(*axes, indexing="ij"), -1).reshape(-1, 3)
+    ink = press.from_xyz(lab_to_xyz(lab))
+    de = np.linalg.norm(xyz_to_lab(press.to_xyz(ink)) - lab, axis=-1)
+    assert de.mean() < 55.2
