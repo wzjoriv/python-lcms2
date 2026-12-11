@@ -25,8 +25,7 @@ The result is verified by evaluating the written profile against your functions.
    result.data                          # the profile bytes (also bytes(result))
    result.sampled_error                 # measured error of sampled tables, None when exact
 
-``to_icc_profile`` returns an :class:`~lcms2.icc.ICCWriteResult`. Indexing it like the dict it used to be
-(``result["bytes"]``) still works in this release but issues a ``DeprecationWarning``.
+``to_icc_profile`` returns an :class:`~lcms2.icc.ICCWriteResult`.
 
 Writing traceable functions
 ---------------------------
