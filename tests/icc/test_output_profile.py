@@ -1,5 +1,8 @@
 """Output profiles from PrintCMYKSpace / Profile.cmyk and the built-in CMYK profiles."""
 
+import os
+import time
+
 import numpy as np
 import pytest
 
@@ -104,3 +107,10 @@ def test_strict_and_bad_version():
         PrintCMYKSpace().to_icc_profile(strict=True)
     with pytest.raises(ValueError):
         PrintCMYKSpace().to_icc_profile(version=5)
+
+
+@pytest.mark.skipif(bool(os.environ.get("CI")), reason="timing bound is unreliable on shared CI runners")
+def test_cmyk_tables_are_quick_to_build():
+    start = time.process_time()
+    PrintCMYKSpace("Uncoated CMYK").to_icc_profile()
+    assert time.process_time() - start < 2.0

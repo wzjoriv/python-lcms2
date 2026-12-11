@@ -13,7 +13,7 @@ from ..colorimetry import D50, lab_to_xyz, xyz_to_lab
 INKS = ("paper", "c", "m", "y", "k", "my", "cy", "cm", "cmy")
 
 _SURFACE = 0.01
-_STEP = 1e-4
+_EPS = (24.0 / 116.0) ** 3
 _DIAG = np.arange(3)
 
 
@@ -81,6 +81,11 @@ class PressModel:
         self.paper, prim = neugebauer_primaries(primaries)
         self.n = float(yule_nielsen)
         self._cube = (prim ** (1.0 / self.n)).reshape(2, 2, 2, 2, 3)
+        sub = np.array(
+            [[(-1) ** bin(i ^ j).count("1") if i & j == j else 0 for j in range(8)] for i in range(8)]
+        )
+        poly = (sub[None, :, :, None] * self._cube.reshape(2, 1, 8, 3)).sum(2)
+        self._poly = np.stack([poly[0], poly[1] - poly[0]])
         self.tvi = np.asarray(tvi, dtype=np.float64) / 100.0
         self.tac, self.gcr = float(tac), float(gcr)
         self.black_start, self.black_max = float(black_start), min(float(black_max), float(tac))
@@ -146,66 +151,107 @@ class PressModel:
             cmy[idx], k[idx], err[idx] = cmy2[better], k2[better], err2[better]
         return np.concatenate([cmy, k[:, None]], axis=-1)
 
+    def _coefficients(self, k: np.ndarray) -> np.ndarray:
+        """``(8, 3, N)`` multilinear coefficients in C, M, Y at black `k`; index bits c=1, m=2, y=4."""
+        kk = np.clip(k, 0.0, 1.0)
+        kk = kk + self.tvi[3] * 4.0 * kk * (1.0 - kk)
+        return self._poly[0][..., None] + kk * self._poly[1][..., None]
+
+    def _lab_jac(self, cmy: np.ndarray, p: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Lab ``(3, N)`` of C, M, Y ``(3, N)`` with `_coefficients` `p`, and the ``(3, 3, N)`` Jacobian."""
+        x = np.clip(cmy, 0.0, 1.0)
+        tvi = self.tvi[:3, None] * 4.0
+        a = x + tvi * x * (1.0 - x)
+        da = (1.0 + tvi * (1.0 - 2.0 * x)) * (x == cmy)
+        ac, am, ay = a
+        my = p[6] + ac * p[7]
+        dc = p[1] + am * p[3] + ay * (p[5] + am * p[7])
+        ds = np.stack([dc, p[2] + ac * p[3] + ay * my, p[4] + ac * p[5] + am * my], 1) * da
+        r = p[0] + ac * dc + am * (p[2] + ay * p[6]) + ay * p[4]
+        if self.n != 1.0:
+            root = np.maximum(r, 1e-300)
+            r = root**self.n
+            ds *= (self.n * r / root)[:, None]
+        cube = np.cbrt(r)
+        lin = r <= _EPS
+        f = np.where(lin, (841.0 / 108.0) * r + 16.0 / 116.0, cube)
+        df = np.where(lin, 841.0 / 108.0, 1.0 / (3.0 * np.maximum(cube, 1e-100) ** 2))[:, None] * ds
+        lab = np.stack([116.0 * f[1] - 16.0, 500.0 * (f[0] - f[1]), 200.0 * (f[1] - f[2])])
+        jac = np.stack([116.0 * df[1], 500.0 * (df[0] - df[1]), 200.0 * (df[1] - df[2])])
+        return lab, jac
+
     def _solve(
         self, lab: np.ndarray, k: np.ndarray, limit: np.ndarray, x: np.ndarray, iters: int = 60
     ) -> tuple[np.ndarray, np.ndarray]:
         """Levenberg-Marquardt for C, M, Y at fixed K within ``[0, 1]`` and ``c + m + y <= limit``."""
         limit = np.maximum(limit, 0.0)
-        x = project(x, limit)
-
-        def residual(x: np.ndarray, rows: np.ndarray) -> np.ndarray:
-            return self.lab(np.concatenate([x, k[rows, None]], axis=-1)) - lab[rows]
-
-        r = residual(x, np.arange(len(x)))
-        err = (r * r).sum(-1)
-        lam = np.full(len(x), 1e-3)
+        x = x_all = project(np.array(x.T), limit)
+        err_all = np.empty(len(limit))
+        idx = np.arange(len(limit))
+        lab, poly = lab.T, self._coefficients(k)
+        f, jac = self._lab_jac(x, poly)
+        r = f - lab
+        err = (r * r).sum(0)
+        lam = np.full(len(err), 1e-3)
         for _ in range(iters):
-            rows = np.flatnonzero((err > 1e-6) & (lam < 1e4))
-            if not rows.size:
+            keep = (err > 1e-6) & (lam < 1e4)
+            if not keep.any():
                 break
-            xa, ra, lim = x[rows], r[rows], limit[rows]
-            jac = np.empty((len(rows), 3, 3))
-            for j in range(3):
-                h = np.where(xa[:, j] + _STEP > 1.0, -_STEP, _STEP)
-                xp = xa.copy()
-                xp[:, j] += h
-                jac[:, :, j] = (residual(xp, rows) - ra) / h[:, None]
-            a = (jac[:, :, :, None] * jac[:, :, None, :]).sum(1)
-            g = (jac * ra[:, :, None]).sum(1)
-            a[:, _DIAG, _DIAG] += lam[rows, None] * a[:, _DIAG, _DIAG] + 1e-9
-            xn = project(xa - solve3(a, g), lim)
-            rn = residual(xn, rows)
-            en = (rn * rn).sum(-1)
-            better = en < err[rows]
-            stalled = better & (err[rows] - en < 1e-3 * err[rows])
-            upd = rows[better]
-            x[upd], r[upd], err[upd] = xn[better], rn[better], en[better]
-            lam[rows] = np.where(stalled, np.inf, np.where(better, lam[rows] * 0.3, lam[rows] * 10.0))
-        return x, np.sqrt(err)
+            if keep.sum() < 0.9 * len(keep):
+                done = idx[~keep]
+                x_all[:, done], err_all[done] = x[:, ~keep], err[~keep]
+                idx, x, r, jac, lab = idx[keep], x[:, keep], r[:, keep], jac[..., keep], lab[:, keep]
+                err, lam, limit, poly = err[keep], lam[keep], limit[keep], poly[..., keep]
+                keep = keep[keep]
+            a = np.einsum("ijn,ikn->jkn", jac, jac)
+            g = np.einsum("ijn,in->jn", jac, r)
+            a[_DIAG, _DIAG] += lam * a[_DIAG, _DIAG] + 1e-9
+            free = ~(((x <= 0.0) & (g > 0.0)) | ((x >= 1.0) & (g < 0.0)))
+            a *= free[:, None] & free[None]
+            a[_DIAG, _DIAG] += ~free
+            xn = project(x - solve3(a, g * free), limit)
+            fn, jn = self._lab_jac(xn, poly)
+            rn = fn - lab
+            en = (rn * rn).sum(0)
+            better = keep & (en < err)
+            stalled = better & (err - en < 1e-3 * err)
+            x, r, jac = np.where(better, xn, x), np.where(better, rn, r), np.where(better, jn, jac)
+            lam = np.where(stalled, 1e10, np.where(better, lam * 0.3, np.where(keep, lam * 10.0, lam)))
+            err = np.where(better, en, err)
+        x_all[:, idx], err_all[idx] = x, err
+        return x_all.T, np.sqrt(err_all)
 
 
 def solve3(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    """Solve ``(N, 3, 3)`` systems by Cramer's rule (no LAPACK, safe in worker threads)."""
-    c0 = np.cross(a[:, 1], a[:, 2])
-    c1 = np.cross(a[:, 2], a[:, 0])
-    c2 = np.cross(a[:, 0], a[:, 1])
-    det = (a[:, 0] * c0).sum(-1)
+    """Solve ``(3, 3, N)`` systems for ``(3, N)`` right-hand sides by Cramer's rule (no LAPACK)."""
+    (a00, a01, a02), (a10, a11, a12), (a20, a21, a22) = a
+    c00, c01, c02 = a11 * a22 - a12 * a21, a12 * a20 - a10 * a22, a10 * a21 - a11 * a20
+    c10, c11, c12 = a02 * a21 - a01 * a22, a00 * a22 - a02 * a20, a01 * a20 - a00 * a21
+    c20, c21, c22 = a01 * a12 - a02 * a11, a02 * a10 - a00 * a12, a00 * a11 - a01 * a10
+    det = a00 * c00 + a01 * c01 + a02 * c02
     det = np.where(np.abs(det) < 1e-300, 1e-300, det)
-    inv_t = np.stack([c0, c1, c2], axis=-1) / det[:, None, None]
-    return (inv_t * b[:, :, None]).sum(1)
+    b0, b1, b2 = b
+    return (
+        np.stack(
+            [c00 * b0 + c10 * b1 + c20 * b2, c01 * b0 + c11 * b1 + c21 * b2, c02 * b0 + c12 * b1 + c22 * b2]
+        )
+        / det
+    )
 
 
 def project(x: np.ndarray, limit: np.ndarray) -> np.ndarray:
-    """Nearest point of ``[0, 1]^3`` with ``sum <= limit`` (per row)."""
+    """Nearest point of ``[0, 1]^3`` with ``sum <= limit``, for ``(3, N)`` points."""
     x = np.clip(x, 0.0, 1.0)
-    over = x.sum(-1) > limit
-    if not over.any():
+    over = np.flatnonzero(x.sum(0) > limit)
+    if not over.size:
         return x
-    xo, lim = x[over], limit[over]
-    lo, hi = np.zeros(len(xo)), np.ones(len(xo))
-    for _ in range(40):
-        tau = 0.5 * (lo + hi)
-        s = np.clip(xo - tau[:, None], 0.0, 1.0).sum(-1)
-        lo, hi = np.where(s > lim, tau, lo), np.where(s > lim, hi, tau)
-    x[over] = np.clip(xo - hi[:, None], 0.0, 1.0)
+    xo, lim = x[:, over], limit[over]
+    knots = np.concatenate([xo - 1.0, xo])
+    total = np.clip(xo[None] - knots[:, None], 0.0, 1.0).sum(1)
+    lo = np.where(total >= lim, knots, -np.inf).max(0)
+    hi = np.where(total <= lim, knots, np.inf).min(0)
+    s_lo = np.clip(xo - lo, 0.0, 1.0).sum(0)
+    s_hi = np.clip(xo - hi, 0.0, 1.0).sum(0)
+    t = np.where(s_lo > s_hi, (s_lo - lim) / np.where(s_lo > s_hi, s_lo - s_hi, 1.0), 0.0)
+    x[:, over] = np.clip(xo - (lo + t * (hi - lo)), 0.0, 1.0)
     return x
