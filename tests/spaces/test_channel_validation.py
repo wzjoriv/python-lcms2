@@ -71,4 +71,4 @@ def test_error_message_names_expected_and_actual_counts():
 
 def test_tracing_for_icc_write_is_unaffected_by_validation():
     result = SRGBSpace().to_icc_profile(version=4)
-    assert result["method"] == "exact_matrix_trc"
+    assert result.method == "exact_matrix_trc"

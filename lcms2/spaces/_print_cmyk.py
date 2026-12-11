@@ -174,8 +174,8 @@ class PrintCMYKSpace(ColorSpace):
 
         Returns
         -------
-        dict
-            ``{'bytes': bytes, 'method': 'output_clut', 'notes': list of str}``.
+        ICCWriteResult
+            The profile, with method ``'output_clut'``.
 
         Raises
         ------
@@ -191,7 +191,7 @@ class PrintCMYKSpace(ColorSpace):
         Examples
         --------
         >>> from lcms2.spaces import PrintCMYKSpace
-        >>> PrintCMYKSpace().to_icc_profile(grid_size=9)["method"]
+        >>> PrintCMYKSpace().to_icc_profile(grid_size=9).method
         'output_clut'
         """
         from ..icc import ICCWriteError, normalize_icc_version, write_output_profile
@@ -211,7 +211,7 @@ class PrintCMYKSpace(ColorSpace):
         )
         if path is not None:
             with open(path, "wb") as f:
-                f.write(result["bytes"])
+                f.write(result.data)
         return result
 
 

@@ -86,21 +86,21 @@ WRITTEN = [
 def test_written_profile_matches_lcms_forward(cs, version):
     result = cs.to_icc_profile(version=version)
     mode = MODES[cs.icc_colour_space_signature or {3: b"RGB ", 1: b"GRAY"}[cs.n_channels]]
-    err = _forward_error(result["bytes"], cs, mode)
-    limit = 1.5 if result["method"] == "clut_fallback" else 0.5
-    assert err.mean() < limit, (result["method"], err.mean())
+    err = _forward_error(result.data, cs, mode)
+    limit = 1.5 if result.method == "clut_fallback" else 0.5
+    assert err.mean() < limit, (result.method, err.mean())
 
 
 @pytest.mark.parametrize("version", [2, 4])
 @pytest.mark.parametrize("cs", [S.hsv, S.hwb, S.oklab, S.oklch, S.lch, TwoChannelChromaSpace()])
 def test_written_profile_loads_in_lcms(cs, version):
-    profile = _lcms_profile(cs.to_icc_profile(version=version)["bytes"])
+    profile = _lcms_profile(cs.to_icc_profile(version=version).data)
     assert isinstance(ImageCms.getProfileName(profile), str)
 
 
 @pytest.mark.parametrize("version", [2, 4])
 def test_written_cmyk_inverse_matches_lcms(version):
-    raw = S.cmyk.to_icc_profile(version=version)["bytes"]
+    raw = S.cmyk.to_icc_profile(version=version).data
     rng = np.random.default_rng(1)
     rgb = rng.random((200, 3))
     lab = colorimetry.xyz_to_lab(S.srgb.to_xyz(rgb))

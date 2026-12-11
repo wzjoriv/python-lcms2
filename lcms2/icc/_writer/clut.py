@@ -34,6 +34,12 @@ _A2B_GRID_DEFAULT = 17
 
 _B2A_GRID = 33
 
+_A2B_GRID_DENSE = {1: 255, 2: 97, 3: 45}
+
+_A2B_GRID_DENSE_DEFAULT = 21
+
+_B2A_GRID_DENSE = 45
+
 
 def _neutral_axis(grid: int) -> tuple[np.ndarray, float]:
     """PCS white per channel and the scale that puts white on a grid node.
@@ -111,8 +117,12 @@ def _b2a_hue_error(ctx: Context, raw: bytes) -> float:
 
 def write_clut(ctx: Context, tags: dict, notes: list, a2b_only: bool = False) -> None:
     """Write sampled A2B0/B2A0 lookup tables for any space."""
-    a2b_grid = ctx.grid_size or _A2B_GRID.get(ctx.n, _A2B_GRID_DEFAULT)
-    b2a_grid = ctx.grid_size or _B2A_GRID
+    if ctx.dense:
+        a2b_grid = ctx.grid_size or _A2B_GRID_DENSE.get(ctx.n, _A2B_GRID_DENSE_DEFAULT)
+        b2a_grid = ctx.grid_size or _B2A_GRID_DENSE
+    else:
+        a2b_grid = ctx.grid_size or _A2B_GRID.get(ctx.n, _A2B_GRID_DEFAULT)
+        b2a_grid = ctx.grid_size or _B2A_GRID
     if ctx.major == 2 and not a2b_only:
         tables = lab_pcs_tables(ctx, a2b_grid, b2a_grid)
         if tables is not None:

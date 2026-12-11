@@ -136,7 +136,7 @@ def test_messy_space_decomposes_only_with_optimizer():
 def test_messy_space_write_method_improves_with_optimizer():
     cs = ColorSpace(n_channels=1, to_xyz=_messy_gray_to_xyz, from_xyz=_messy_gray_from_xyz)
     result = cs.to_icc_profile()
-    assert result["method"] == "exact_gray_trc"
+    assert result.method == "exact_gray_trc"
 
     x = np.linspace(0.01, 1.0, 25).reshape(-1, 1)
     import os

@@ -155,7 +155,7 @@ def test_loggray_roundtrip_with_valid_black():
 
 
 def _profile_with_crsc(payload):
-    raw = srgb.to_icc_profile(version=4)["bytes"]
+    raw = srgb.to_icc_profile(version=4).data
     profile = ICCProfile.load(raw)
     profile.tags[b"crsC"] = payload
     return profile

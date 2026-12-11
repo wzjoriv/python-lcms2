@@ -129,6 +129,8 @@ class Context:
         self.domain = list(colorspace.device_domain)
         #: PCS of the tables written, ``CS_XYZ`` unless a writer chooses ``CS_LAB``
         self.pcs = CS_XYZ
+        #: whether sampled tables use the denser grids for functions that cannot be traced
+        self.dense = False
         fwd, bwd = normalized_functions(colorspace, self.domain)
         self.fwd = _Pixelwise(fwd, self.n, 3, "to_xyz")
         self.bwd = _Pixelwise(bwd, 3, self.n, "from_xyz")

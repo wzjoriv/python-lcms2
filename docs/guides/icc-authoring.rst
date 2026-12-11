@@ -21,7 +21,7 @@ The result is verified by evaluating the written profile against your functions.
 .. code-block:: python
 
    info = lcms2.spaces.oklab.to_icc_profile()
-   info["method"], info["notes"]          # which representation was chosen, and why
+   info.method, info.notes          # which representation was chosen, and why
 
 When a function cannot be traced (Python ``if`` on array values, ``float(x)``, iteration, calls into other
 libraries), the writer falls back to a CLUT and says why in ``notes``. Pass ``strict=True`` to get an

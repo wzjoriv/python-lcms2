@@ -78,9 +78,9 @@ def test_hwb_known_points():
 def test_hwb_write_tier():
     hwb = HWBSpace()
     r4 = hwb.to_icc_profile(version=4)
-    assert r4["method"] == "clut_fallback"
+    assert r4.method == "clut_fallback"
     r5 = hwb.to_icc_profile(version=5)
-    assert r5["method"] == "exact_calc"
+    assert r5.method == "exact_calc"
 
 
 def test_hwb_through_to():
@@ -116,9 +116,9 @@ def test_cmyk_known_points():
 def test_cmyk_write_tier():
     cmyk = CMYKSpace()
     r4 = cmyk.to_icc_profile(version=4)
-    assert r4["method"] == "clut_fallback"
+    assert r4.method == "clut_fallback"
     r5 = cmyk.to_icc_profile(version=5)
-    assert r5["method"] == "exact_calc"
+    assert r5.method == "exact_calc"
 
 
 def test_cmyk_through_to():
@@ -163,9 +163,9 @@ def test_lch_write_tier():
     lch = LChSpace()
     for v in (2, 4):
         r = lch.to_icc_profile(version=v)
-        assert r["method"] == "clut_fallback", (v, r["method"])
+        assert r.method == "clut_fallback", (v, r.method)
     r5 = lch.to_icc_profile(version=5)
-    assert r5["method"] == "exact_calc", r5["method"]
+    assert r5.method == "exact_calc", r5.method
 
 
 def test_lch_exact_calc_roundtrip():
@@ -173,7 +173,7 @@ def test_lch_exact_calc_roundtrip():
     with tempfile.TemporaryDirectory() as d:
         path = os.path.join(d, "lch.icc")
         r = lch.to_icc_profile(path, version=5)
-        assert r["method"] == "exact_calc"
+        assert r.method == "exact_calc"
         reloaded = ICCSpace(path)
         x = _sample(lch, 200, seed=11)
         expected_xyz = lch.to_xyz(x)
@@ -220,9 +220,9 @@ def test_oklch_write_tier():
     oklch = OKLChSpace()
     for v in (2, 4):
         r = oklch.to_icc_profile(version=v)
-        assert r["method"] == "clut_fallback", (v, r["method"])
+        assert r.method == "clut_fallback", (v, r.method)
     r5 = oklch.to_icc_profile(version=5)
-    assert r5["method"] == "exact_calc", r5["method"]
+    assert r5.method == "exact_calc", r5.method
 
 
 def test_oklch_exact_calc_roundtrip():
@@ -230,7 +230,7 @@ def test_oklch_exact_calc_roundtrip():
     with tempfile.TemporaryDirectory() as d:
         path = os.path.join(d, "oklch.icc")
         r = oklch.to_icc_profile(path, version=5)
-        assert r["method"] == "exact_calc"
+        assert r.method == "exact_calc"
         reloaded = ICCSpace(path)
         x = _sample(oklch, 200, seed=12)
         expected_xyz = oklch.to_xyz(x)
@@ -282,11 +282,11 @@ def test_display_p3_wider_gamut_than_srgb():
 def test_display_p3_write_tier():
     p3 = DisplayP3Space()
     r2 = p3.to_icc_profile(version=2)
-    assert r2["method"] == "exact_matrix_trc"
+    assert r2.method == "exact_matrix_trc"
     r4 = p3.to_icc_profile(version=4)
-    assert r4["method"] == "exact_matrix_trc"
+    assert r4.method == "exact_matrix_trc"
     r5 = p3.to_icc_profile(version=5)
-    assert r5["method"] == "exact_mpet"
+    assert r5.method == "exact_mpet"
 
 
 def test_display_p3_through_transform():

@@ -928,16 +928,16 @@ def test_corpus_is_large_enough():
 @pytest.mark.parametrize("c", CASES, ids=ids(CASES))
 def test_method_is_the_most_exact_available(c):
     _, result = write(c, 4)
-    assert result["method"] == c.method, result["notes"]
+    assert result.method == c.method, result.notes
 
 
 @pytest.mark.parametrize("c", CASES, ids=ids(CASES))
 def test_lcms_reproduces_numpy_forward(c):
     space, result = write(c, 4)
     _, dev, want = samples(c, space)
-    profile = lcms2.Profile(result["bytes"])
+    profile = lcms2.Profile(result.data)
     got = lcms2.convert(dev, profile, "XYZ", intent="relative", bpc=False).reshape(want.shape)
-    assert np.max(np.abs(got - want)) <= (c.tol or TOL[result["method"]])
+    assert np.max(np.abs(got - want)) <= (c.tol or TOL[result.method])
 
 
 @pytest.mark.parametrize("c", CASES, ids=ids(CASES))
@@ -946,9 +946,9 @@ def test_lcms_inverse_matches_numpy(c):
         pytest.skip("circular channel: Little CMS does not wrap hue when interpolating")
     space, result = write(c, 4)
     _, dev, xyz = samples(c, space)
-    profile = lcms2.Profile(result["bytes"])
+    profile = lcms2.Profile(result.data)
     back = lcms2.convert(xyz, "XYZ", profile, intent="relative", bpc=False).reshape(dev.shape)
-    tol = c.back_tol or 4 * (c.tol or TOL[result["method"]])
+    tol = c.back_tol or 4 * (c.tol or TOL[result.method])
     assert back_error(c, space, xyz, back) <= tol
 
 
@@ -956,9 +956,9 @@ def test_lcms_inverse_matches_numpy(c):
 def test_icc_space_evaluates_the_profile_back(c):
     space, result = write(c, 4)
     _, dev, want = samples(c, space)
-    back = ICCSpace(result["bytes"])
+    back = ICCSpace(result.data)
     assert back.n_channels == c.n
-    tol = c.tol or TOL[result["method"]]
+    tol = c.tol or TOL[result.method]
     assert np.max(np.abs(back.to_xyz(dev) - want)) <= tol
     assert back_error(c, space, want, back.from_xyz(want)) <= (c.back_tol or 4 * tol)
 
@@ -966,11 +966,11 @@ def test_icc_space_evaluates_the_profile_back(c):
 @pytest.mark.parametrize("c", CASES, ids=ids(CASES))
 def test_v5_profile_is_exact_and_reads_back(c):
     space, result = write(c, 5)
-    assert result["method"] in c.v5, result["notes"]
+    assert result.method in c.v5, result.notes
     _, dev, want = samples(c, space)
-    back = ICCSpace(result["bytes"])
-    assert np.max(np.abs(back.to_xyz(dev) - want)) <= (c.tol or TOL[result["method"]])
-    tol = c.back_tol or 4 * (c.tol or TOL[result["method"]])
+    back = ICCSpace(result.data)
+    assert np.max(np.abs(back.to_xyz(dev) - want)) <= (c.tol or TOL[result.method])
+    tol = c.back_tol or 4 * (c.tol or TOL[result.method])
     assert back_error(c, space, want, back.from_xyz(want)) <= tol
 
 
@@ -1115,12 +1115,12 @@ def test_untraceable_falls_back_to_clut_and_says_why(entry, version):
     _, to_xyz, from_xyz, needle = entry
     space = untraceable_space(to_xyz, from_xyz)
     result = space.to_icc_profile(version=version)
-    assert result["method"] == CLUT
-    reasons = [n for n in result["notes"] if n.startswith("sampled fallback")]
-    assert reasons and needle in " ".join(reasons), result["notes"]
+    assert result.method == CLUT
+    reasons = [n for n in result.notes if n.startswith("sampled fallback")]
+    assert reasons and needle in " ".join(reasons), result.notes
     # the fallback is a faithful sample of what the functions compute
     dev = np.linspace(0.05, 0.95, 5)[:, None] * np.array([1.0, 0.8, 0.6])
-    back = ICCSpace(result["bytes"])
+    back = ICCSpace(result.data)
     with np.errstate(all="ignore"):
         want = np.array([np.asarray(to_xyz(row)) for row in dev])
     got = back.to_xyz(dev)
@@ -1155,27 +1155,27 @@ def test_errors_are_cms_errors():
 def test_strict_accepts_exact_spaces():
     srgb = untraceable_space(lambda x: dec(x) @ M.T, _inverse)
     result = srgb.to_icc_profile(strict=True)
-    assert result["method"] == TRC
-    assert not any(n.startswith("sampled fallback") for n in result["notes"])
+    assert result.method == TRC
+    assert not any(n.startswith("sampled fallback") for n in result.notes)
     assert lcms2.Profile.from_space(srgb, strict=True).color_space == "RGB"
 
 
 @pytest.mark.parametrize("c", [c for c in CASES if c.method != CLUT], ids=lambda c: c.id)
 def test_strict_accepts_every_exact_corpus_space(c):
     space = make_space(c)
-    assert space.to_icc_profile(strict=True)["method"] == c.method
+    assert space.to_icc_profile(strict=True).method == c.method
 
 
 def test_strict_names_the_version_limit_for_traceable_spaces():
     hsv = make_space(next(c for c in CASES if c.id == "hsv_circular_hue"))
     with pytest.raises(lcms2.ICCWriteError, match="version=5"):
         hsv.to_icc_profile(strict=True)
-    assert hsv.to_icc_profile(strict=True, version=5)["method"] == "exact_calc"
+    assert hsv.to_icc_profile(strict=True, version=5).method == "exact_calc"
 
 
 def test_force_clut_with_strict_still_writes_the_sampled_profile():
     space = untraceable_space(lambda x: dec(x) @ M.T, _inverse)
-    assert space.to_icc_profile(force_clut=True, strict=True)["method"] == CLUT
+    assert space.to_icc_profile(force_clut=True, strict=True).method == CLUT
 
 
 def test_pixelwise_python_functions_are_sampled_pixel_by_pixel():
@@ -1186,7 +1186,7 @@ def test_pixelwise_python_functions_are_sampled_pixel_by_pixel():
         return _finish(np.array([float(x[0]) ** 2.2, float(x[1]) ** 2.2, float(x[2]) ** 2.2]))
 
     space = untraceable_space(one_pixel_only, _inverse)
-    assert space.to_icc_profile()["method"] == CLUT
+    assert space.to_icc_profile().method == CLUT
     assert (3,) in calls
 
 

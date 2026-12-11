@@ -69,7 +69,7 @@ def test_perceptual_matches_colorimetric_from_srgb(space):
 
 
 def test_version2_cmyk_accuracy():
-    data = cmyk.to_icc_profile(version=2)["bytes"]
+    data = cmyk.to_icc_profile(version=2).data
     assert np.percentile(_errors(cmyk, Profile.from_bytes(data)), 99) < 0.004
 
 
@@ -93,7 +93,7 @@ def _without_circular_tag(data):
 )
 @pytest.mark.parametrize("version", [2, 4])
 def test_hue_seam_stays_between_grid_nodes(space, p99, worst, p99_plain, version):
-    data = space.to_icc_profile(version=version)["bytes"]
+    data = space.to_icc_profile(version=version).data
     if version == 2:
         assert ICCProfile.from_bytes(data).header.pcs == b"Lab "
     chromatic = np.delete(np.arange(len(_rgb())), [6, 7])

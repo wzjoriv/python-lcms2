@@ -85,7 +85,7 @@ def test_circular_channels_must_exist():
 
 @pytest.mark.parametrize("cs", [oklab, lch, srgb], ids=lambda cs: cs.name)
 def test_loaded_profile_has_the_same_domain(cs):
-    loaded = ICCSpace(cs.to_icc_profile()["bytes"])
+    loaded = ICCSpace(cs.to_icc_profile().data)
     assert loaded.n_channels == cs.n_channels
     np.testing.assert_allclose(loaded.device_domain, cs.device_domain)
     assert loaded.circular_device_channels == cs.circular_device_channels

@@ -26,7 +26,7 @@ def test_forward_matches_exact_math(name, xyz):
     dev = cs.from_xyz(xyz)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        profile = Profile.from_bytes(cs.to_icc_profile()["bytes"])
+        profile = Profile.from_bytes(cs.to_icc_profile().data)
     got = profile.transform(dev, "Lab", intent="relative")
     want = lcms2.colorimetry.xyz_to_lab(cs.to_xyz(dev))
     assert lcms2.delta_e(got, want, method="2000").max() <= TOL[name]
@@ -69,7 +69,7 @@ def test_profile_from_space_uses_the_exact_math_on_output():
 
 
 def test_loaded_profile_wraps_hue_across_360():
-    loaded = Profile.from_bytes(spaces.lch.to_icc_profile()["bytes"])
+    loaded = Profile.from_bytes(spaces.lch.to_icc_profile().data)
     lch = np.array([[60.0, 40.0, 359.0], [60.0, 40.0, 1.0]])
     back = Profile("Lab").transform(loaded.transform(lch, "Lab"), loaded)
     d = np.abs(back[:, 2] - lch[:, 2])
@@ -77,13 +77,13 @@ def test_loaded_profile_wraps_hue_across_360():
 
 
 def test_loaded_cmyk_profile_maps_white_to_no_ink():
-    loaded = Profile.from_bytes(spaces.cmyk.to_icc_profile()["bytes"])
+    loaded = Profile.from_bytes(spaces.cmyk.to_icc_profile().data)
     white = Profile("sRGB").transform(np.array([[255, 255, 255]], np.uint8), loaded)
     np.testing.assert_array_equal(white, [[0, 0, 0, 0]])
 
 
 def test_loaded_cmyk_profile_prints_grays_with_black_only():
-    loaded = Profile.from_bytes(spaces.cmyk.to_icc_profile()["bytes"])
+    loaded = Profile.from_bytes(spaces.cmyk.to_icc_profile().data)
     grays = np.array([[v, v, v] for v in (255, 200, 128, 60, 0)], np.uint8)
     cmyk = Profile("sRGB").transform(grays, loaded)
     assert np.all(cmyk[:, :3] == 0)

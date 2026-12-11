@@ -75,10 +75,10 @@ GRID = np.stack(np.meshgrid(*[np.linspace(0, 1, 7)] * 3, indexing="ij"), axis=-1
 def test_random_space_is_exact_and_evaluates_back(seed, version):
     space, desc = _random_space(seed)
     result = space.to_icc_profile(version=version, strict=True)
-    assert result["method"] != "clut_fallback", (desc, result["notes"])
+    assert result.method != "clut_fallback", (desc, result.notes)
     want = space.to_xyz(GRID)
-    back = ICCSpace(result["bytes"])
+    back = ICCSpace(result.data)
     assert np.max(np.abs(back.to_xyz(GRID) - want)) < 2e-3, desc
     if version == 4:
-        got = lcms2.convert(GRID, lcms2.Profile(result["bytes"]), "XYZ", intent="relative")
+        got = lcms2.convert(GRID, lcms2.Profile(result.data), "XYZ", intent="relative")
         assert np.max(np.abs(got - want)) < 2e-3, desc

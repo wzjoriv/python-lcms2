@@ -52,8 +52,8 @@ bytes, the method chosen and the reasons. `version` is 2, 4 (default) or 5.
 ```python
 for version in (2, 4, 5):
     info = gamma18.to_icc_profile(version=version)
-    print(version, info["method"], len(info["bytes"]), "bytes")
-print(info["notes"])
+    print(version, info.method, len(info.data), "bytes")
+print(info.notes)
 ```
 
 ```text
@@ -89,7 +89,7 @@ also reads version 5 profiles, which LittleCMS does not.
 space = ICCSpace(path.read_bytes())
 print(space)
 print(space.transform(rgb, lcms2.spaces.srgb).round(5))
-v5 = ICCSpace(gamma18.to_icc_profile(version=5)["bytes"])
+v5 = ICCSpace(gamma18.to_icc_profile(version=5).data)
 print(v5.transform(rgb, lcms2.spaces.srgb).round(5))
 ```
 
@@ -121,11 +121,11 @@ class LogLuminance(ColorSpace):
 
 log_lum = LogLuminance()
 info = log_lum.to_icc_profile(version=5)
-print(info["method"])
-print(info["notes"][1])
+print(info.method)
+print(info.notes[1])
 values = np.array([[-8.0], [-2.0], [-0.5]])
 print(log_lum.transform(values, "xyz-d50").round(5))
-print(ICCSpace(info["bytes"]).transform(values, "xyz-d50").round(5))
+print(ICCSpace(info.data).transform(values, "xyz-d50").round(5))
 print(lcms2.convert(values, lcms2.Profile(log_lum), "xyz-d50", intent="relative").round(5))
 ```
 
@@ -151,10 +151,10 @@ back to a sampled table when nothing exact fits.
 oklab = lcms2.spaces.oklab
 for version in (4, 5):
     info = oklab.to_icc_profile(version=version)
-    print(version, info["method"], len(info["bytes"]))
+    print(version, info.method, len(info.data))
 color = [0.7, 0.1, 0.05]
 print(oklab.transform(color, lcms2.spaces.srgb).round(6))
-print(ICCSpace(info["bytes"]).transform(color, lcms2.spaces.srgb).round(6))
+print(ICCSpace(info.data).transform(color, lcms2.spaces.srgb).round(6))
 ```
 
 ```text
