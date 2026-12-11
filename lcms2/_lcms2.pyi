@@ -171,12 +171,6 @@ def transform_apply(transform: Any, src: NDArray[Any], dst: NDArray[Any]) -> Non
 def transform_to_device_link(transform: Any, version: float, flags: int) -> Handle:
     """Device link profile of a transform."""
 
-def get_alarm_codes() -> tuple[int, ...]:
-    """Gamut-check alarm codes (16 values, global)."""
-
-def set_alarm_codes(codes: Any, /) -> None:
-    """Set the gamut-check alarm codes (global)."""
-
 def set_adaptation_state(state: float, /) -> float:
     """Set the global adaptation state; returns the previous one (negative = query only)."""
 

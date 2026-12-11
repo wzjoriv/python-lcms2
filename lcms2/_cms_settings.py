@@ -1,10 +1,9 @@
 """
-Process-wide Little CMS settings: alarm codes, adaptation state and the available intents.
+Process-wide Little CMS settings: adaptation state and the available intents.
 """
 
 from __future__ import annotations
 
-import warnings
 from collections.abc import Sequence
 from typing import Any
 
@@ -13,21 +12,18 @@ import numpy as np
 from . import _lcms2
 from ._constants import ColorSpaceSignature, Intent
 
-__all__ = ["get_alarm_codes", "set_adaptation_state", "set_alarm_codes", "supported_intents"]
+__all__ = ["set_adaptation_state", "supported_intents"]
 
 _DEFAULT_ALARM = {
     ColorSpaceSignature.RGB: (1.0, 0.0, 1.0),
     ColorSpaceSignature.CMY: (0.0, 1.0, 0.0),
     ColorSpaceSignature.CMYK: (0.0, 1.0, 0.0, 0.0),
 }
-_global_alarm_set = False
 
 
 def alarm_codes(alarm: Sequence[float] | None, space: Any) -> list[int] | None:
-    """16-bit alarm codes for one transform; None keeps the codes from `set_alarm_codes`."""
+    """16-bit alarm codes for one transform; None uses the default colour for the space."""
     if alarm is None:
-        if _global_alarm_set:
-            return None
         alarm = _DEFAULT_ALARM.get(space)
         if alarm is None:
             return None
@@ -65,69 +61,6 @@ def supported_intents() -> dict[Intent | int, str]:
         except ValueError:
             out[code] = desc
     return out
-
-
-def get_alarm_codes() -> tuple[int, ...]:
-    """The 16 gamut-check alarm values (process-wide), in 16-bit output encoding.
-
-    .. deprecated:: 0.5
-        Pass ``alarm=`` to :class:`Transform` or :func:`convert` instead.
-
-    Returns
-    -------
-    tuple of int
-        The alarm value of each of the 16 output channels.
-
-    See Also
-    --------
-    set_alarm_codes : Change the alarm values.
-
-    Examples
-    --------
-    >>> import lcms2
-    >>> import warnings
-    >>> with warnings.catch_warnings():
-    ...     warnings.simplefilter("ignore", DeprecationWarning)
-    ...     len(lcms2.get_alarm_codes())
-    16
-    """
-    warnings.warn(
-        "get_alarm_codes() is deprecated; pass alarm= to Transform or convert",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-    return _lcms2.get_alarm_codes()
-
-
-def set_alarm_codes(codes: Sequence[int]) -> None:
-    """Set the gamut-check alarm values (process-wide) for transforms without their own ``alarm``.
-
-    .. deprecated:: 0.5
-        Pass ``alarm=`` to :class:`Transform` or :func:`convert` instead.
-
-    Parameters
-    ----------
-    codes : sequence of int
-        The alarm value of each output channel, in 16-bit encoding.
-
-    See Also
-    --------
-    get_alarm_codes : Read the current alarm values.
-    Transform : Its ``alarm`` keyword sets the colour per transform.
-
-    Examples
-    --------
-    >>> import lcms2
-    >>> proof = lcms2.Transform("Rec.2020", "Rec.2020", proof="sRGB", gamut_check=True, alarm=(1, 0, 1))
-    """
-    global _global_alarm_set
-    warnings.warn(
-        "set_alarm_codes() is deprecated; pass alarm= to Transform or convert",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-    _lcms2.set_alarm_codes(list(codes))
-    _global_alarm_set = True
 
 
 def set_adaptation_state(state: float) -> float:

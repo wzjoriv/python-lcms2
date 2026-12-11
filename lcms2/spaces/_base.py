@@ -12,7 +12,6 @@ import numpy as np
 from numpy.typing import DTypeLike
 
 from .._channels import check_channel_names, default_channel_names
-from .._parse import parse_color_text
 from ._domain import check_circular_channels, resolve_channels_and_domain
 
 if TYPE_CHECKING:
@@ -343,62 +342,6 @@ class ColorSpace:
             out_dtype=out_dtype,
             normalized=normalized,
         )
-
-    def to(self, target: str | ColorSpace, array: Any) -> np.ndarray:
-        """Convert values from this space into `target`.
-
-        .. deprecated:: 0.5
-            Use ``transform(array, target)`` (note the argument order); ``to`` will be removed in
-            0.6. Pass a colour space object to `transform` to stay analytic: names that are also
-            built-in profiles (``"srgb"``, ``"display-p3"``) resolve to the ICC profile there.
-
-        Parameters
-        ----------
-        target : str or ColorSpace
-            A registered name (see `ColorSpace.list`) or a color space instance.
-        array : array_like, shape (..., n_channels)
-            Values in this space.
-
-        Returns
-        -------
-        ndarray, shape (..., target.n_channels)
-            The converted values.
-
-        Raises
-        ------
-        TypeError
-            If `target` names a space that needs constructor arguments.
-
-        See Also
-        --------
-        ColorSpace.transform : The replacement.
-        """
-        warnings.warn(
-            "ColorSpace.to(target, array) is deprecated and will be removed in 0.6; "
-            "use ColorSpace.transform(array, target), passing a space object for the analytic path "
-            '(names such as "srgb" there mean the built-in ICC profile)',
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        array = parse_color_text(array)
-        if (isinstance(target, str) and _key(target) not in _REGISTRY) or (
-            not isinstance(target, (str, ColorSpace))
-        ):
-            from .._convert import convert
-
-            return convert(array, self, target)
-        if isinstance(target, str):
-            target_cls = _REGISTRY[_key(target)]
-            try:
-                target = get(target)
-            except TypeError as e:
-                raise TypeError(f"{target_cls.__name__} needs constructor arguments; pass an instance") from e
-        arr = np.asarray(array)
-        if target is self:
-            return np.array(arr, dtype=np.float64)
-        from .._convert import convert
-
-        return convert(arr, self, target)
 
     def to_xyz(self, values: Any) -> np.ndarray:
         """Convert device values to CIE XYZ (D50).

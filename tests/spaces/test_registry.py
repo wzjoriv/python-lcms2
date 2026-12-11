@@ -46,58 +46,30 @@ def test_subclass_can_set_explicit_lowercase_name():
     assert _REGISTRY["srgb"] is SRGBSpace
 
 
-def test_to_by_name_roundtrips_srgb_to_hsv_to_srgb():
+def test_transform_roundtrips_srgb_to_hsv_to_srgb():
     rgb = np.array([[0.8, 0.3, 0.1], [0.1, 0.9, 0.4]])
     srgb = SRGBSpace()
-    with pytest.deprecated_call():
-        hsv = srgb.to("hsv", rgb)
-        back = ColorSpace(n_channels=3, to_xyz=HSVSpace().to_xyz, from_xyz=HSVSpace().from_xyz).to(
-            "srgb", hsv
-        )
+    hsv_space = HSVSpace()
+    hsv = srgb.transform(rgb, hsv_space)
+    back = hsv_space.transform(hsv, srgb)
     assert np.allclose(rgb, back, atol=1e-6)
 
 
-def test_to_with_instance_argument():
+def test_transform_with_instance_argument():
     rgb = np.array([0.5, 0.5, 0.5])
     srgb = SRGBSpace()
     gray_target = GraySpace(gamma=2.2)
-    with pytest.deprecated_call():
-        result = srgb.to(gray_target, rgb)
+    result = srgb.transform(rgb, gray_target)
     assert result.shape == (1,)
     expected = gray_target.from_xyz(srgb.to_xyz(rgb))
     assert np.allclose(result, expected)
 
 
-def test_to_unknown_name_raises_helpful_error():
+def test_transform_supports_batched_and_single_pixel_shapes():
     srgb = SRGBSpace()
-    with pytest.raises(KeyError, match="not-a-real-space"), pytest.deprecated_call():
-        srgb.to("not-a-real-space", np.array([0.1, 0.2, 0.3]))
-
-
-def test_to_class_needing_constructor_args_raises_helpful_type_error():
-    class NeedsArgSpace(ColorSpace):
-        n_channels = 1
-
-        def __init__(self, required_arg, **kwargs):
-            self.required_arg = required_arg
-            super().__init__(**kwargs)
-
-        def to_xyz(self, x):
-            return np.repeat(x, 3, axis=-1)
-
-        def from_xyz(self, xyz):
-            return xyz[..., :1]
-
-    srgb = SRGBSpace()
-    with pytest.raises(TypeError, match="NeedsArgSpace"), pytest.deprecated_call():
-        srgb.to("needsargspace", np.array([0.5, 0.5, 0.5]))
-
-
-def test_to_supports_batched_and_single_pixel_shapes():
-    srgb = SRGBSpace()
-    with pytest.deprecated_call():
-        single = srgb.to("hsv", np.array([0.2, 0.4, 0.6]))
-        batch = srgb.to("hsv", np.array([[0.2, 0.4, 0.6], [0.1, 0.1, 0.1]]))
+    hsv = HSVSpace()
+    single = srgb.transform(np.array([0.2, 0.4, 0.6]), hsv)
+    batch = srgb.transform(np.array([[0.2, 0.4, 0.6], [0.1, 0.1, 0.1]]), hsv)
     assert single.shape == (3,)
     assert batch.shape == (2, 3)
 

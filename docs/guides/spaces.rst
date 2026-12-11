@@ -40,7 +40,7 @@ only the profile side follows ``intent``, ``bpc``, ``proof`` and ``gamut_check``
 the conversion is analytic NumPy (parallel for large arrays) and those options raise ``ValueError``.
 Profile-to-profile conversions stay in LittleCMS. String targets resolve built-in profile names first
 (``"display-p3"`` is the Display P3 profile), then registered space names; pass a space object to stay
-analytic. ``space.to(target, x)`` is deprecated since 0.5 and will be removed in 0.6.
+analytic.
 
 Your own space
 --------------
