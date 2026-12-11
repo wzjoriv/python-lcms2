@@ -294,9 +294,11 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_channel_names</span><span class="p">,</span> <span class="n">default_channel_names</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._device_range</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_unit</span><span class="p">,</span> <span class="n">is_ink_signature</span><span class="p">,</span> <span class="n">split_domain</span><span class="p">,</span> <span class="n">to_unit</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ICCParseError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..spaces</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorSpace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">colorant_tags</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._io</span><span class="w"> </span><span class="kn">import</span> <span class="n">tagtypes</span> <span class="k">as</span> <span class="n">tt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._io.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">ICCProfile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._reader</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_transform</span><span class="p">,</span> <span class="n">read_circular_channels</span><span class="p">,</span> <span class="n">read_device_domain</span>
@@ -323,6 +325,9 @@
 <span class="sd">        The profile's description text.</span>
 <span class="sd">    kind : str</span>
 <span class="sd">        ``'matrix_trc'``, ``'gray_trc'`` or ``'lut'``.</span>
+<span class="sd">    channel_names : tuple of str</span>
+<span class="sd">        The names in the profile's ``clrt`` colorant table, or the conventional names of its data</span>
+<span class="sd">        colour space when it has none or the table is not one unique name per channel.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -391,10 +396,22 @@
                 <span class="n">from_xyz</span><span class="o">=</span><span class="n">from_xyz</span><span class="p">,</span>
                 <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">description</span> <span class="ow">or</span> <span class="n">header</span><span class="o">.</span><span class="n">data_colour_space</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"ascii"</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
                 <span class="n">device_domain</span><span class="o">=</span><span class="n">domain</span><span class="p">,</span>
+                <span class="n">channel_names</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_channel_names</span><span class="p">(</span><span class="n">built</span><span class="o">.</span><span class="n">n_channels</span><span class="p">),</span>
             <span class="p">)</span>
         <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">ICCParseError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"invalid device range or circular channels: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">icc_colour_space_signature</span> <span class="o">=</span> <span class="n">header</span><span class="o">.</span><span class="n">data_colour_space</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_channel_names</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n_channels</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+        <span class="n">body</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">icc</span><span class="o">.</span><span class="n">get_tag</span><span class="p">(</span><span class="sa">b</span><span class="s2">"clrt"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">body</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">check_channel_names</span><span class="p">(</span>
+                    <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">colorant_tags</span><span class="o">.</span><span class="n">decode_colorant_table</span><span class="p">(</span><span class="n">body</span><span class="p">)],</span> <span class="n">n_channels</span>
+                <span class="p">)</span>
+            <span class="k">except</span> <span class="p">(</span><span class="n">ICCParseError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+                <span class="k">pass</span>
+        <span class="k">return</span> <span class="n">default_channel_names</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">icc</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">data_colour_space</span><span class="p">,</span> <span class="n">n_channels</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_read_description</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">body</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">icc</span><span class="o">.</span><span class="n">get_tag</span><span class="p">(</span><span class="sa">b</span><span class="s2">"desc"</span><span class="p">)</span>

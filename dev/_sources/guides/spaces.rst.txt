@@ -64,6 +64,11 @@ arrays. Subclasses register themselves by ``name`` (default: the class name).
 ``decode``/``encode``. ``device_domain`` declares the valid range per channel and ``circular_device_channels`` marks
 hue channels.
 
+``channel_names`` names the channels (``("h", "s", "v")`` for ``hsv``). Subclasses set it as a class attribute, or pass
+``channel_names=`` to the constructor; names must be unique ignoring case and match ``n_channels``. Without it they
+follow the ICC data colour space (``r, g, b``; ``gray``; ``c, m, y, k``; ``ch1`` to ``chN``). An ``nCLR`` space
+with custom names is saved with a ``clrt`` colorant table, and :attr:`lcms2.Profile.channel_names` reads it back.
+
 Hue is in degrees (0 to 360) in ``hsv``, ``hwb``, ``lch`` and ``oklch``, not a 0 to 1 fraction or a number of turns:
 
 .. code-block:: python

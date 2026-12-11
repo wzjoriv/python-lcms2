@@ -301,6 +301,7 @@
 <li><p><cite>write_icc_bytes</cite>: serialize any <cite>~lcms2.spaces.ColorSpace</cite> as a profile
 (also available as <cite>ColorSpace.to_icc_profile</cite>).</p></li>
 <li><p><cite>write_output_profile</cite>: an output (printer) profile with tables for every rendering intent.</p></li>
+<li><p><cite>read_colorant_table</cite>: the colorants of a <code class="docutils literal notranslate"><span class="pre">clrt</span></code> tag with their PCS values.</p></li>
 <li><p><cite>ICCParseError</cite>, <cite>ICCWriteError</cite>: reading and writing errors.</p></li>
 </ul>
 <dl class="py class">
@@ -520,6 +521,8 @@ to 4 bytes, and v4+ profiles carry the MD5 profile ID of ICC.1.</p>
 <li><p><strong>profile</strong> (<a class="reference internal" href="#lcms2.icc.ICCProfile" title="lcms2.icc.ICCProfile"><em>ICCProfile</em></a>) – The parsed profile.</p></li>
 <li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em>) – The profile’s description text.</p></li>
 <li><p><strong>kind</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – <code class="docutils literal notranslate"><span class="pre">'matrix_trc'</span></code>, <code class="docutils literal notranslate"><span class="pre">'gray_trc'</span></code> or <code class="docutils literal notranslate"><span class="pre">'lut'</span></code>.</p></li>
+<li><p><strong>channel_names</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The names in the profile’s <code class="docutils literal notranslate"><span class="pre">clrt</span></code> colorant table, or the conventional names of its data
+colour space when it has none or the table is not one unique name per channel.</p></li>
 </ul>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
@@ -688,6 +691,41 @@ colorimetric uses. Defaults to the space’s <code class="docutils literal notra
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="lcms2.icc.read_colorant_table">
+<span class="sig-name descname"><span class="pre">read_colorant_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">body</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><span class="pre">bytes</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">pcs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">legacy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/lcms2/icc/_colorants.html#read_colorant_table"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.icc.read_colorant_table" title="Link to this definition">¶</a></dt>
+<dd><p>The colorants of a <code class="docutils literal notranslate"><span class="pre">clrt</span></code> or <code class="docutils literal notranslate"><span class="pre">clro</span></code> tag body with their PCS values decoded.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>body</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><em>bytes</em></a>) – The tag body, for example from <cite>lcms2.Profile.read_tag_raw</cite>.</p></li>
+<li><p><strong>pcs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The profile connection space the values are encoded in: <code class="docutils literal notranslate"><span class="pre">&quot;Lab&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;XYZ&quot;</span></code>.</p></li>
+<li><p><strong>legacy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Decode L*a*b* with the 16-bit encoding of ICC v2 profiles instead of v4’s. Defaults to False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>list of tuple of (str, numpy.ndarray)</em> – <code class="docutils literal notranslate"><span class="pre">(name,</span> <span class="pre">values)</span></code> per colorant: L*a*b* or XYZ, shape <code class="docutils literal notranslate"><span class="pre">(3,)</span></code>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#lcms2.icc.ICCParseError" title="lcms2.icc.ICCParseError"><strong>ICCParseError</strong></a> – If the body is not a colorantTableType.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="lcms2.Profile.html#lcms2.Profile.colorant_table" title="lcms2.Profile.colorant_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lcms2.Profile.colorant_table</span></code></a></dt><dd><p>The same for a profile.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2.icc</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_colorant_table</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2.icc._io.colorant_tags</span><span class="w"> </span><span class="kn">import</span> <span class="n">encode_colorant_table</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">read_colorant_table</span><span class="p">(</span><span class="n">encode_colorant_table</span><span class="p">([(</span><span class="s2">"Cyan"</span><span class="p">,</span> <span class="p">(</span><span class="mi">65535</span><span class="p">,</span> <span class="mi">32896</span><span class="p">,</span> <span class="mi">32896</span><span class="p">))]),</span> <span class="s2">"Lab"</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="go">array([100.,   0.,   0.])</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="lcms2.icc.normalize_icc_version">
 <span class="sig-name descname"><span class="pre">normalize_icc_version</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a></span></span><a class="reference internal" href="../../_modules/lcms2/icc/_versions.html#normalize_icc_version"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.icc.normalize_icc_version" title="Link to this definition">¶</a></dt>
 <dd><p>Return <cite>version</cite> as a published <code class="docutils literal notranslate"><span class="pre">(major,</span> <span class="pre">minor,</span> <span class="pre">bugfix)</span></code> ICC revision.</p>
@@ -794,6 +832,7 @@ published <code class="docutils literal notranslate"><span class="pre">(major,</
 <li><a class="reference internal" href="#lcms2.icc.ICCWriteError"><code class="docutils literal notranslate"><span class="pre">ICCWriteError</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.icc.write_icc_bytes"><code class="docutils literal notranslate"><span class="pre">write_icc_bytes()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.icc.write_output_profile"><code class="docutils literal notranslate"><span class="pre">write_output_profile()</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.icc.read_colorant_table"><code class="docutils literal notranslate"><span class="pre">read_colorant_table()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.icc.normalize_icc_version"><code class="docutils literal notranslate"><span class="pre">normalize_icc_version()</span></code></a></li>
 </ul>
 </li>
