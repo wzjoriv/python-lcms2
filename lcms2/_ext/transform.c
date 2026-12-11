@@ -391,38 +391,6 @@ py_to_device_link(PyObject *self, PyObject *args)
 }
 
 static PyObject *
-py_get_alarm_codes(PyObject *self, PyObject *noargs)
-{
-    (void)self;
-    (void)noargs;
-    cmsUInt16Number c[cmsMAXCHANNELS];
-    cmsGetAlarmCodes(c);
-    PyObject *out = PyTuple_New(cmsMAXCHANNELS);
-    if (out == NULL)
-        return NULL;
-    for (int i = 0; i < cmsMAXCHANNELS; i++) {
-        PyObject *v = PyLong_FromLong(c[i]);
-        if (v == NULL) {
-            Py_DECREF(out);
-            return NULL;
-        }
-        PyTuple_SET_ITEM(out, i, v);
-    }
-    return out;
-}
-
-static PyObject *
-py_set_alarm_codes(PyObject *self, PyObject *arg)
-{
-    (void)self;
-    cmsUInt16Number c[cmsMAXCHANNELS];
-    if (parse_alarm_codes(arg, c) < 0)
-        return NULL;
-    cmsSetAlarmCodes(c);
-    Py_RETURN_NONE;
-}
-
-static PyObject *
 py_set_adaptation_state(PyObject *self, PyObject *arg)
 {
     (void)self;
@@ -454,10 +422,6 @@ PyMethodDef lcms2_transform_methods[] = {
      "Transform contiguous `src` into `dst` (dtypes and sizes checked against the formats)."},
     {"transform_to_device_link", py_to_device_link, METH_VARARGS,
      "transform_to_device_link(transform, version, flags) -> object\n\nDevice link profile of a transform."},
-    {"get_alarm_codes", py_get_alarm_codes, METH_NOARGS,
-     "get_alarm_codes() -> tuple[int, ...]\n\nGamut-check alarm codes (16 values, global)."},
-    {"set_alarm_codes", py_set_alarm_codes, METH_O,
-     "set_alarm_codes(codes, /) -> None\n\nSet the gamut-check alarm codes (global)."},
     {"set_adaptation_state", py_set_adaptation_state, METH_O,
      "set_adaptation_state(state, /) -> float\n\nSet the global adaptation state; returns the previous one "
      "(negative = query only)."},

@@ -162,22 +162,7 @@ def test_flags_and_repr():
         lcms2.Transform("sRGB")
 
 
-def test_alarm_codes_and_adaptation(monkeypatch):
-    from lcms2 import _cms_settings
-
-    monkeypatch.setattr(_cms_settings, "_global_alarm_set", False)
-    with pytest.deprecated_call():
-        old = lcms2.get_alarm_codes()
-    try:
-        with pytest.deprecated_call():
-            lcms2.set_alarm_codes([1, 2, 3])
-        with pytest.deprecated_call():
-            assert lcms2.get_alarm_codes()[:4] == (1, 2, 3, 0)
-        t = lcms2.Transform("Rec.2020", "Rec.2020", proof="sRGB", gamut_check=True)
-        assert t(np.array([[0, 65535, 0]], np.uint16)).tolist() == [[1, 2, 3]]
-    finally:
-        with pytest.deprecated_call():
-            lcms2.set_alarm_codes(old)
+def test_adaptation_state():
     prev = lcms2.set_adaptation_state(0.5)
     assert lcms2.set_adaptation_state(prev) == 0.5
 
