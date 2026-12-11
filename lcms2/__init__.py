@@ -12,7 +12,7 @@ __version__ = "0.5.1"
 __author__ = "Josue N Rivera"
 
 from . import _lcms2, cgats, colorimetry, colormap, icc, spaces
-from ._cms_settings import get_alarm_codes, set_adaptation_state, set_alarm_codes, supported_intents
+from ._cms_settings import set_adaptation_state, supported_intents
 from ._constants import ColorSpaceSignature, DeviceClass, Flag, Intent
 from ._convert import convert
 from ._curves import ToneCurve
@@ -74,11 +74,9 @@ __all__ = [
     "Transform",
     "WHITE_POINTS",
     "convert",
-    "get_alarm_codes",
     "supported_intents",
     "get_version",
     "set_adaptation_state",
-    "set_alarm_codes",
     "set_threads",
     "get_threads",
 ]
