@@ -274,4 +274,7 @@ def write_icc_bytes(
             "colorimetric tables in A2B1/B2A1; perceptual A2B0/B2A0 put device black on the "
             "ICC v4 perceptual reference medium black"
         )
+        for sig in (b"crsD", b"crsC", b"clrt"):
+            if sig in tags:
+                tags[sig] = tags.pop(sig)
     return ICCWriteResult(build(), method, tuple(notes), error)
