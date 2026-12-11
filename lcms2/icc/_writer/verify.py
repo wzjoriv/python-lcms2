@@ -54,6 +54,12 @@ def agrees(
     return bool(np.percentile(err, 99) <= rtol * scale and err.max() <= max_rtol * scale)
 
 
+def encodable(ctx: Context) -> np.ndarray:
+    """The space's XYZ gamut samples that PCS XYZ can encode."""
+    xyz = ctx.xyz_finite
+    return xyz[np.all((xyz >= 0.0) & (xyz <= XYZ_U1F15_SCALE), axis=-1)]
+
+
 def _p99_max(err: np.ndarray) -> tuple[float, float]:
     err = err[np.all(np.isfinite(err), axis=-1)]
     if err.size == 0:
@@ -73,10 +79,7 @@ def measure_sampled(ctx: Context, raw: bytes) -> SampledError:
         fwd = _p99_max(space.to_xyz(from_unit(device, lo, span)) - ctx.xyz_samples[: len(device)])
         if ctx.one_way is not None:
             return SampledError(*fwd, float("nan"), float("nan"))
-        xyz = ctx.xyz_finite
-        if ctx.major != 5:
-            xyz = xyz[np.all((xyz >= 0.0) & (xyz <= XYZ_U1F15_SCALE), axis=-1)]
-        xyz = xyz[:2048]
+        xyz = (ctx.xyz_finite if ctx.major == 5 else encodable(ctx))[:2048]
         got = call(ctx.fwd, to_unit(space.from_xyz(xyz), lo, span))
         expected = call(ctx.fwd, np.clip(np.nan_to_num(call(ctx.bwd, xyz)), 0.0, 1.0))
     return SampledError(*fwd, *_p99_max(got - expected))

@@ -24,7 +24,7 @@ from .._reader import XYZ_U1F15_SCALE
 from . import curves as cv
 from .lut import encode_lut
 from .sampling import sample_grid
-from .verify import call
+from .verify import call, encodable
 
 if TYPE_CHECKING:
     from .context import Context
@@ -37,12 +37,6 @@ _MAX_V2_SEAM = np.radians(2.0)
 def _cie_f(t: ArrayLike) -> np.ndarray:
     """The CIELab companding function of a relative tristimulus value."""
     return (xyz_to_lab(np.multiply.outer(np.asarray(t, dtype=np.float64), D50))[..., 0] + 16.0) / 116.0
-
-
-def encodable(ctx: Context) -> np.ndarray:
-    """The space's XYZ gamut samples that PCS XYZ can encode."""
-    xyz = ctx.xyz_finite
-    return xyz[np.all((xyz >= 0.0) & (xyz <= XYZ_U1F15_SCALE), axis=-1)]
 
 
 def _seam_angle(xyz: np.ndarray, ctx: Context, channel: int) -> float | None:
