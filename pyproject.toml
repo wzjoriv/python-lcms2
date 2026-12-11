@@ -57,6 +57,7 @@ test = [
 docs = [
     "sphinx>=7.0",
     "furo>=2024.1.29",
+    "sphinx-design>=0.6",
 ]
 dev = [
     "python-lcms2[docs,test,plot]",

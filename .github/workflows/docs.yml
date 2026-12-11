@@ -40,12 +40,6 @@ jobs:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: pyproject.toml
-      - if: hashFiles('docs/conf.py') != ''
-        uses: actions/cache@v6
-        with:
-          path: docs/_build/doctrees
-          key: doctrees-${{ env.LCMS2_DOCS_CHANNEL }}-${{ hashFiles('docs/**', 'lcms2/**') }}
-          restore-keys: doctrees-${{ env.LCMS2_DOCS_CHANNEL }}-
       - name: Install
         if: hashFiles('docs/conf.py') != ''
         run: |
