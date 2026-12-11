@@ -36,6 +36,7 @@ def _info_property(name: str, doc: str) -> property:
 
     def fset(self: Profile, text: str) -> None:
         _lcms2.profile_set_info(self._handle, which, str(text))
+        self._source_bytes = None
 
     return property(fget, fset, doc=doc)
 
@@ -82,7 +83,7 @@ class Profile(ProfileBuilders, ProfileData):
     'Display P3'
     """
 
-    __slots__ = ("__weakref__", "_handle", "_source_space")
+    __slots__ = ("__weakref__", "_handle", "_source_space", "_source_bytes")
 
     def __init__(
         self,
@@ -92,15 +93,18 @@ class Profile(ProfileBuilders, ProfileData):
         degrees: int = 2,
         temperature: float | None = None,
     ) -> None:
-        self._handle = _open_source(source, white_point, degrees, temperature)
+        self._handle, self._source_bytes = _open_source(source, white_point, degrees, temperature)
         self._source_space: Any = None
 
     # ---- Construction ----
     @classmethod
-    def _from_handle(cls, handle: Any, description: str | None = None) -> Profile:
+    def _from_handle(
+        cls, handle: Any, description: str | None = None, source_bytes: bytes | None = None
+    ) -> Profile:
         self = cls.__new__(cls)
         self._handle = handle
         self._source_space = None
+        self._source_bytes = source_bytes
         if description is not None:
             self.description = description
         return self
@@ -170,7 +174,8 @@ class Profile(ProfileBuilders, ProfileData):
         >>> p.description
         'sRGB built-in'
         """
-        return cls._from_handle(_lcms2.profile_open(data))
+        data = bytes(data)
+        return cls._from_handle(_lcms2.profile_open(data), source_bytes=data)
 
     @classmethod
     def from_space(cls, space: Any, strict: bool = False) -> Profile:
@@ -291,6 +296,9 @@ class Profile(ProfileBuilders, ProfileData):
     def to_bytes(self) -> bytes:
         """The profile as ICC bytes.
 
+        A profile read from bytes or a file returns exactly those bytes until it is modified, so
+        the result does not change when transforms are built or tags are read.
+
         Returns
         -------
         bytes
@@ -305,6 +313,8 @@ class Profile(ProfileBuilders, ProfileData):
         >>> Profile("sRGB").to_bytes()[36:40]
         b'acsp'
         """
+        if self._source_bytes is not None:
+            return self._source_bytes
         return _lcms2.profile_to_bytes(self._handle)
 
     def save(self, path: str | os.PathLike[str]) -> None:
@@ -374,6 +384,7 @@ class Profile(ProfileBuilders, ProfileData):
         2.1
         """
         _lcms2.profile_set_header(self._handle, **fields)
+        self._source_bytes = None
 
     @property
     def color_space(self) -> ColorSpaceSignature | str:
@@ -558,6 +569,7 @@ class Profile(ProfileBuilders, ProfileData):
         >>> len(Profile("sRGB").compute_id())
         16
         """
+        self._source_bytes = None
         return _lcms2.profile_compute_id(self._handle)
 
     # ---- Conversion ----
@@ -666,7 +678,9 @@ def shared_builtin(name: str) -> Profile:
         return profile
 
 
-def _open_source(source: Any, white_point: Any, degrees: int, temperature: float | None) -> Any:
+def _open_source(
+    source: Any, white_point: Any, degrees: int, temperature: float | None
+) -> tuple[Any, bytes | None]:
     if (white_point is not None or temperature is not None) and not (
         isinstance(source, str) and lookup_builtin(source) in ("Lab", "Lab v2")
     ):
@@ -674,28 +688,34 @@ def _open_source(source: Any, white_point: Any, degrees: int, temperature: float
             "white_point/temperature only apply to Profile('Lab'); use Profile.rgb/gray otherwise"
         )
     if source is None:
-        return _lcms2.profile_create_null()
+        return _lcms2.profile_create_null(), None
     if isinstance(source, Profile):
-        return _lcms2.profile_open(source.to_bytes())
+        data = source.to_bytes()
+        return _lcms2.profile_open(data), source._source_bytes
     if isinstance(source, (bytes, bytearray, memoryview)):
-        return _lcms2.profile_open(source)
+        data = bytes(source)
+        return _lcms2.profile_open(data), data
     if isinstance(source, str):
         name = lookup_builtin(source)
         if name in ("Lab", "Lab v2"):
             wp = resolve_white_point(white_point, degrees, temperature)
-            return _lcms2.profile_create_lab(4 if name == "Lab" else 2, wp)
+            return _lcms2.profile_create_lab(4 if name == "Lab" else 2, wp), None
         if name is not None:
-            return Profile.builtin(name)._handle
-        if os.path.isfile(source):
-            return Profile.open(source)._handle
-        raise FileNotFoundError(
-            f"{source!r} is neither a built-in profile name nor an existing file; "
-            f"built-ins: {', '.join(builtin_names())}"
-        )
+            source = Profile.builtin(name)
+        elif os.path.isfile(source):
+            source = Profile.open(source)
+        else:
+            raise FileNotFoundError(
+                f"{source!r} is neither a built-in profile name nor an existing file; "
+                f"built-ins: {', '.join(builtin_names())}"
+            )
+        return source._handle, source._source_bytes
     if isinstance(source, os.PathLike):
-        return Profile.open(source)._handle
+        source = Profile.open(source)
+        return source._handle, source._source_bytes
     if hasattr(source, "to_icc_profile"):
-        return Profile.from_space(source)._handle
+        source = Profile.from_space(source)
+        return source._handle, source._source_bytes
     raise TypeError(
         f"cannot make a Profile from {type(source).__name__}; pass a built-in name, a path, bytes or a ColorSpace"
     )
