@@ -30,7 +30,7 @@ class Gamma18(ColorSpace):
     n_channels = 3
 
     def to_xyz(self, rgb):
-        return (rgb ** 1.8) @ M.T
+        return (rgb**1.8) @ M.T
 
     def from_xyz(self, xyz):
         return np.clip(xyz @ M_inv.T, 0, None) ** (1 / 1.8)
@@ -60,7 +60,7 @@ print(info.notes)
 2 exact_matrix_trc 8688 bytes
 4 exact_matrix_trc 516 bytes
 5 exact_mpet 1080 bytes
-['2-stage matrix/curve chain (curveset -> matrix) as mpet elements']
+('2-stage matrix/curve chain (curveset -> matrix) as mpet elements',)
 ```
 
 `Profile(space)` (or `Profile.from_space`) builds a LittleCMS profile directly, ready for transforms and
@@ -158,8 +158,8 @@ print(ICCSpace(info.data).transform(color, lcms2.spaces.srgb).round(6))
 ```
 
 ```text
-4 exact_lut 296400
-5 exact_mpet 1288
+4 exact_lut 296540
+5 exact_mpet 1428
 [0.86001  0.510068 0.473994]
 [0.86001  0.510068 0.473994]
 ```
