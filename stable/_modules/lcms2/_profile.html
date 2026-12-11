@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>lcms2._profile - python-lcms2 0.5.0</title>
+        <title>lcms2._profile - python-lcms2 0.5.1</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">python-lcms2 0.5.0</div></a>
+      <a href="../../index.html"><div class="brand">python-lcms2 0.5.1</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,10 +188,10 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">python-lcms2 0.5.0</span>
+  <span class="sidebar-brand-text">python-lcms2 0.5.1</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.5.0</span>
+  <span class="sidebar-versions-label">0.5.1</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
@@ -294,7 +294,9 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_lcms2</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._builtins</span><span class="w"> </span><span class="kn">import</span> <span class="n">builtin_names</span><span class="p">,</span> <span class="n">create_builtin</span><span class="p">,</span> <span class="n">lookup_builtin</span><span class="p">,</span> <span class="n">resolve_white_point</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_channel_names</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorSpaceSignature</span><span class="p">,</span> <span class="n">DeviceClass</span><span class="p">,</span> <span class="n">Intent</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._device_range</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_device_domain</span><span class="p">,</span> <span class="n">unpack_device_domain</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._profile_builders</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProfileBuilders</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._profile_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProfileData</span>
 
@@ -716,6 +718,114 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s2">"channels"</span><span class="p">]</span>
 
     <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">channel_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Names of the data colour space channels, in channel order.</span>
+
+<span class="sd">        The names in the ``clrt`` colorant table when it lists one per channel, otherwise the</span>
+<span class="sd">        conventional lower-case names of `color_space`: ``r, g, b``, ``c, m, y, k``, ``l, a, b``,</span>
+<span class="sd">        ``gray`` and ``ch1`` to ``chN`` for multichannel spaces.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        tuple of str</span>
+<span class="sd">            One name per channel.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ICCParseError</span>
+<span class="sd">            If the ``clrt`` tag is malformed.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        Profile.colorant_table : The table with its PCS values, and the ``clro`` table of links.</span>
+<span class="sd">        lcms2.spaces.ColorSpace.channel_names : The same for color spaces.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; import lcms2</span>
+<span class="sd">        &gt;&gt;&gt; lcms2.Profile("sRGB").channel_names</span>
+<span class="sd">        ('r', 'g', 'b')</span>
+<span class="sd">        """</span>
+        <span class="n">table</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">colorant_table</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">table</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="p">)</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">channels</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">table</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">default_channel_names</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s2">"color_space"</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">channels</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Profile.colorant_table">
+<a class="viewcode-back" href="../../reference/generated/lcms2.Profile.html#lcms2.Profile.colorant_table">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">colorant_table</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">output</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The colorant table of the device side, or of the output side of a device link.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        output : bool, optional</span>
+<span class="sd">            Read the ``clro`` table (the output colorants of a device link) instead of ``clrt``.</span>
+<span class="sd">            Defaults to False.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        list of tuple of (str, ndarray) or None</span>
+<span class="sd">            ``(name, pcs)`` per colorant, `pcs` being the colorant's L*a*b* or XYZ (this profile's</span>
+<span class="sd">            `pcs`, shape ``(3,)``), or None when the profile has no such table.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ICCParseError</span>
+<span class="sd">            If the tag is malformed.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        Profile.channel_names : The names alone.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; import lcms2</span>
+<span class="sd">        &gt;&gt;&gt; lcms2.Profile("sRGB").colorant_table() is None</span>
+<span class="sd">        True</span>
+<span class="sd">        """</span>
+        <span class="n">sig</span> <span class="o">=</span> <span class="s2">"clro"</span> <span class="k">if</span> <span class="n">output</span> <span class="k">else</span> <span class="s2">"clrt"</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_tag</span><span class="p">(</span><span class="n">sig</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.icc</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_colorant_table</span>
+
+        <span class="k">return</span> <span class="n">read_colorant_table</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">read_tag_raw</span><span class="p">(</span><span class="n">sig</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pcs</span><span class="p">),</span> <span class="n">legacy</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">version</span> <span class="o">&lt;</span> <span class="mi">4</span><span class="p">)</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">device_domain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Range of each data colour space channel in the float values `transform` takes.</span>
+
+<span class="sd">        The ``crsD`` ranges of a generated profile when it has them. Otherwise 0 to 1, except ink</span>
+<span class="sd">        spaces (CMY, CMYK, nCLR) at 0 to 100 percent (0 to 1 with ``normalized=True``), Lab at</span>
+<span class="sd">        L* 0 to 100 and a*, b* -128 to 127, and XYZ at 0 to 1.99997.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        list of tuple of float</span>
+<span class="sd">            One ``(lo, hi)`` pair per channel.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ICCParseError</span>
+<span class="sd">            If the ``crsD`` tag is malformed.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        lcms2.spaces.ColorSpace.device_domain : The same for color spaces.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; import lcms2</span>
+<span class="sd">        &gt;&gt;&gt; lcms2.Profile("sRGB").device_domain</span>
+<span class="sd">        [(0.0, 1.0), (0.0, 1.0), (0.0, 1.0)]</span>
+<span class="sd">        &gt;&gt;&gt; lcms2.Profile("Lab").device_domain[1]</span>
+<span class="sd">        (-128.0, 127.0)</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_tag</span><span class="p">(</span><span class="s2">"crsD"</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">unpack_device_domain</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">read_tag_raw</span><span class="p">(</span><span class="s2">"crsD"</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">channels</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">default_device_domain</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s2">"color_space"</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">channels</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">rendering_intent</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Intent</span> <span class="o">|</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Header rendering intent (settable)."""</span>
         <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s2">"rendering_intent"</span><span class="p">]</span>
@@ -939,7 +1049,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=70f82a29"></script>
+</div><script src="../../_static/documentation_options.js?v=d9b85e4f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

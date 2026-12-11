@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>lcms2.spaces._base - python-lcms2 0.5.0</title>
+        <title>lcms2.spaces._base - python-lcms2 0.5.1</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../index.html"><div class="brand">python-lcms2 0.5.0</div></a>
+      <a href="../../../index.html"><div class="brand">python-lcms2 0.5.1</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,10 +188,10 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../../index.html">
   
-  <span class="sidebar-brand-text">python-lcms2 0.5.0</span>
+  <span class="sidebar-brand-text">python-lcms2 0.5.1</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.5.0</span>
+  <span class="sidebar-versions-label">0.5.1</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
@@ -285,12 +285,13 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">DTypeLike</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_channel_names</span><span class="p">,</span> <span class="n">default_channel_names</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_color_text</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_circular_channels</span><span class="p">,</span> <span class="n">resolve_channels_and_domain</span>
 
@@ -352,6 +353,10 @@
 <span class="sd">        shared by every channel, or one pair per channel. Defaults to the</span>
 <span class="sd">        class attribute, ``(0.0, 1.0)``. Values outside it are clamped in a</span>
 <span class="sd">        saved profile. Each end must be finite and ``lo &lt; hi``.</span>
+<span class="sd">    channel_names : sequence of str, optional</span>
+<span class="sd">        One name per channel, unique ignoring case. Defaults to the class attribute, and to the</span>
+<span class="sd">        conventional names of the ICC data colour space (``"r"``, ``"g"``, ``"b"`` for RGB;</span>
+<span class="sd">        ``"ch1"`` to ``"chN"`` when there is none).</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -359,6 +364,9 @@
 <span class="sd">        Number of device channels.</span>
 <span class="sd">    device_domain : list of tuple</span>
 <span class="sd">        One ``(lo, hi)`` pair per channel, whichever form was given.</span>
+<span class="sd">    channel_names : tuple of str</span>
+<span class="sd">        One name per channel, in channel order; `lcms2.Profile.channel_names` is the profile</span>
+<span class="sd">        counterpart, and `lcms2.Profile.device_domain` the counterpart of `device_domain`.</span>
 <span class="sd">    circular_device_channels : frozenset of int</span>
 <span class="sd">        Device channels holding an angle; they wrap over their `device_domain` range (0..360 for degrees).</span>
 <span class="sd">    icc_colour_space_signature : bytes or None</span>
@@ -372,7 +380,8 @@
 <span class="sd">        `device_domain`.</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If `n_channels` disagrees with `device_domain`, a range is invalid, or</span>
-<span class="sd">        `circular_device_channels` names a channel the space does not have.</span>
+<span class="sd">        `circular_device_channels` names a channel the space does not have, or `channel_names`</span>
+<span class="sd">        has the wrong length, an empty name or two names equal ignoring case.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -393,6 +402,7 @@
     <span class="n">icc_colour_space_signature</span><span class="p">:</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">circular_device_channels</span><span class="p">:</span> <span class="nb">frozenset</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">()</span>
     <span class="n">device_domain</span><span class="p">:</span> <span class="nb">tuple</span> <span class="o">|</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+    <span class="n">channel_names</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">_registry_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -402,6 +412,7 @@
         <span class="n">from_xyz</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">device_domain</span><span class="p">:</span> <span class="nb">tuple</span> <span class="o">|</span> <span class="nb">list</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">channel_names</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Create a color space from callables, or as a configured subclass.</span>
 
@@ -422,6 +433,9 @@
 <span class="sd">            Device value range written to ICC profiles: one ``(lo, hi)`` pair</span>
 <span class="sd">            shared by every channel, or one pair per channel. Defaults to the</span>
 <span class="sd">            class attribute, ``(0.0, 1.0)``.</span>
+<span class="sd">        channel_names : sequence of str, optional</span>
+<span class="sd">            One name per channel, unique ignoring case. Defaults to the class attribute, and to the</span>
+<span class="sd">            conventional names of the ICC data colour space.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -430,7 +444,8 @@
 <span class="sd">            callable, or the channel count is neither declared nor implied by</span>
 <span class="sd">            `device_domain`.</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If `n_channels` disagrees with `device_domain` or a range is invalid.</span>
+<span class="sd">            If `n_channels` disagrees with `device_domain`, a range is invalid, or</span>
+<span class="sd">            `channel_names` is not one unique name per channel.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -454,6 +469,11 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">circular_device_channels</span> <span class="o">=</span> <span class="n">check_circular_channels</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">circular_device_channels</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_channels</span>
         <span class="p">)</span>
+
+        <span class="n">names</span> <span class="o">=</span> <span class="n">channel_names</span> <span class="k">if</span> <span class="n">channel_names</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel_names</span>
+        <span class="k">if</span> <span class="n">names</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="n">default_channel_names</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">icc_colour_space_signature</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_channels</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">channel_names</span> <span class="o">=</span> <span class="n">check_channel_names</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_channels</span><span class="p">)</span>
 
         <span class="k">for</span> <span class="n">direction</span><span class="p">,</span> <span class="n">given</span><span class="p">,</span> <span class="n">n_in</span><span class="p">,</span> <span class="n">n_out</span> <span class="ow">in</span> <span class="p">(</span>
             <span class="p">(</span><span class="s2">"to_xyz"</span><span class="p">,</span> <span class="n">to_xyz</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_channels</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
@@ -480,6 +500,8 @@
         <span class="n">key</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span>
         <span class="n">key</span> <span class="o">=</span> <span class="n">_key</span><span class="p">(</span><span class="n">key</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="bp">cls</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
         <span class="bp">cls</span><span class="o">.</span><span class="n">_registry_name</span> <span class="o">=</span> <span class="n">key</span>
+        <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">channel_names</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">cls</span><span class="o">.</span><span class="n">channel_names</span> <span class="o">=</span> <span class="n">check_channel_names</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">channel_names</span><span class="p">,</span> <span class="bp">cls</span><span class="o">.</span><span class="n">n_channels</span><span class="p">)</span>
         <span class="n">existing</span> <span class="o">=</span> <span class="n">_REGISTRY</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
         <span class="n">redefined</span> <span class="o">=</span> <span class="n">existing</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="n">existing</span><span class="o">.</span><span class="vm">__module__</span><span class="p">,</span> <span class="n">existing</span><span class="o">.</span><span class="vm">__qualname__</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span>
             <span class="bp">cls</span><span class="o">.</span><span class="vm">__module__</span><span class="p">,</span>
@@ -644,7 +666,7 @@
         <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
             <span class="s2">"ColorSpace.to(target, array) is deprecated and will be removed in 0.6; "</span>
             <span class="s2">"use ColorSpace.transform(array, target), passing a space object for the analytic path "</span>
-            <span class="s2">"(names such as </span><span class="se">\"</span><span class="s2">srgb</span><span class="se">\"</span><span class="s2"> there mean the built-in ICC profile)"</span><span class="p">,</span>
+            <span class="s1">'(names such as "srgb" there mean the built-in ICC profile)'</span><span class="p">,</span>
             <span class="ne">DeprecationWarning</span><span class="p">,</span>
             <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="p">)</span>
@@ -936,7 +958,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=70f82a29"></script>
+</div><script src="../../../_static/documentation_options.js?v=d9b85e4f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

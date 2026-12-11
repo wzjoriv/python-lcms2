@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Transforms" href="transforms.html"><link rel="prev" title="Examples" href="../start/examples.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Profiles - python-lcms2 0.5.0</title>
+        <title>Profiles - python-lcms2 0.5.1</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -168,7 +168,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">python-lcms2 0.5.0</div></a>
+      <a href="../index.html"><div class="brand">python-lcms2 0.5.1</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -189,10 +189,10 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">python-lcms2 0.5.0</span>
+  <span class="sidebar-brand-text">python-lcms2 0.5.1</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.5.0</span>
+  <span class="sidebar-versions-label">0.5.1</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../search.html" role="search">
@@ -360,6 +360,21 @@ Tags: <code class="docutils literal notranslate"><span class="pre">tags</span></
 <code class="docutils literal notranslate"><span class="pre">media_white_point</span></code>, <code class="docutils literal notranslate"><span class="pre">chromatic_adaptation</span></code>, <code class="docutils literal notranslate"><span class="pre">colorants</span></code>, <code class="docutils literal notranslate"><span class="pre">luminance</span></code>, <code class="docutils literal notranslate"><span class="pre">trc</span></code> (as <a class="reference internal" href="../reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve" title="lcms2.ToneCurve"><code class="xref py py-class docutils literal notranslate"><span class="pre">ToneCurve</span></code></a>).
 Capabilities: <code class="docutils literal notranslate"><span class="pre">is_matrix_shaper</span></code>, <code class="docutils literal notranslate"><span class="pre">is_clut(intent,</span> <span class="pre">direction)</span></code>, <code class="docutils literal notranslate"><span class="pre">is_intent_supported(intent)</span></code>,
 <code class="docutils literal notranslate"><span class="pre">supported_intents</span></code>, <code class="docutils literal notranslate"><span class="pre">black_point(intent)</span></code>, <code class="docutils literal notranslate"><span class="pre">tac</span></code> (total area coverage), <code class="docutils literal notranslate"><span class="pre">named_colors</span></code>.</p>
+<section id="channels">
+<h3>Channels<a class="headerlink" href="#channels" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">channel_names</span></code> gives one name per device channel: the names in the profile’s <code class="docutils literal notranslate"><span class="pre">clrt</span></code> colorant table, or the
+conventional ones of its color space (<code class="docutils literal notranslate"><span class="pre">r,</span> <span class="pre">g,</span> <span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">c,</span> <span class="pre">m,</span> <span class="pre">y,</span> <span class="pre">k</span></code>, <code class="docutils literal notranslate"><span class="pre">l,</span> <span class="pre">a,</span> <span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">gray</span></code>, <code class="docutils literal notranslate"><span class="pre">ch1</span></code> to <code class="docutils literal notranslate"><span class="pre">chN</span></code>).
+<code class="docutils literal notranslate"><span class="pre">colorant_table()</span></code> returns the <code class="docutils literal notranslate"><span class="pre">(name,</span> <span class="pre">pcs)</span></code> pairs (<code class="docutils literal notranslate"><span class="pre">output=True</span></code> reads the <code class="docutils literal notranslate"><span class="pre">clro</span></code> table of a device link), and
+<code class="docutils literal notranslate"><span class="pre">device_domain</span></code> the <code class="docutils literal notranslate"><span class="pre">(lo,</span> <span class="pre">hi)</span></code> range of each channel in the float values <code class="docutils literal notranslate"><span class="pre">transform</span></code> takes: 0 to 1, ink (CMY,
+CMYK, nCLR) 0 to 100, Lab L 0 to 100 and a, b -128 to 127, XYZ 0 to 1.99997, or the <code class="docutils literal notranslate"><span class="pre">crsD</span></code> ranges of a generated
+profile.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"FOGRA39L_coated.icc"</span><span class="p">)</span><span class="o">.</span><span class="n">channel_names</span>
+<span class="go">('c', 'm', 'y', 'k')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"Lab"</span><span class="p">)</span><span class="o">.</span><span class="n">device_domain</span>
+<span class="go">[(0.0, 100.0), (-128.0, 127.0), (-128.0, 127.0)]</span>
+</pre></div>
+</div>
+</section>
 </section>
 <section id="saving">
 <h2>Saving<a class="headerlink" href="#saving" title="Link to this heading">¶</a></h2>
@@ -459,7 +474,10 @@ intents work only from CMYK, so a transform takes <code class="docutils literal 
 <li><a class="reference internal" href="#creating-profiles">Creating profiles</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#inspecting">Inspecting</a></li>
+<li><a class="reference internal" href="#inspecting">Inspecting</a><ul>
+<li><a class="reference internal" href="#channels">Channels</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#saving">Saving</a></li>
 <li><a class="reference internal" href="#printing-in-cmyk">Printing in CMYK</a></li>
 </ul>
@@ -473,7 +491,7 @@ intents work only from CMYK, so a transform takes <code class="docutils literal 
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=70f82a29"></script>
+</div><script src="../_static/documentation_options.js?v=d9b85e4f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

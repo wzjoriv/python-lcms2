@@ -20,6 +20,7 @@
       ~Profile.builtin
       ~Profile.builtins
       ~Profile.cmyk
+      ~Profile.colorant_table
       ~Profile.compute_id
       ~Profile.from_bytes
       ~Profile.from_space
@@ -49,6 +50,7 @@
 
    .. autosummary::
    
+      ~Profile.channel_names
       ~Profile.channels
       ~Profile.chromatic_adaptation
       ~Profile.color_space
@@ -57,6 +59,7 @@
       ~Profile.creation_date
       ~Profile.description
       ~Profile.device_class
+      ~Profile.device_domain
       ~Profile.header
       ~Profile.is_matrix_shaper
       ~Profile.luminance
