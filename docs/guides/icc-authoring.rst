@@ -20,12 +20,29 @@ The result is verified by evaluating the written profile against your functions.
 
 .. code-block:: python
 
-   info = lcms2.spaces.oklab.to_icc_profile()
-   info.method, info.notes          # which representation was chosen, and why
+   result = lcms2.spaces.oklab.to_icc_profile()
+   result.method, result.notes          # which representation was chosen, and why
+   result.data                          # the profile bytes (also bytes(result))
+   result.sampled_error                 # measured error of sampled tables, None when exact
 
-When a function cannot be traced (Python ``if`` on array values, ``float(x)``, iteration, calls into other
-libraries), the writer falls back to a CLUT and says why in ``notes``. Pass ``strict=True`` to get an
-``ICCWriteError`` instead.
+``to_icc_profile`` returns an :class:`~lcms2.icc.ICCWriteResult`. Indexing it like the dict it used to be
+(``result["bytes"]``) still works in this release but issues a ``DeprecationWarning``.
+
+Writing traceable functions
+---------------------------
+
+Tracing never patches NumPy: the tracing array records the NumPy functions, ufuncs and operators applied
+to it, so other threads are unaffected. ``ColorSpace`` already passes ``float64`` arrays to ``to_xyz`` and
+``from_xyz``, so they need no conversion of their own. Anything that turns the input into a plain array
+stops the trace: ``np.asarray(x)``, ``np.array(x)``, ``np.vectorize``, ``float(x)``, Python ``if`` on
+array values, iteration, or calls into other libraries. Helpers that must accept lists as well can use
+:func:`lcms2.colorimetry.as_float_array`, which passes the tracing array through.
+
+When a function cannot be traced, the writer still finds per-channel curves and matrices by probing the
+function numerically (those profiles stay exact); anything else becomes denser sampled tables. Sampled
+tables written because of a tracing failure issue an :class:`lcms2.ICCWriteWarning` naming the operation,
+and ``result.sampled_error`` and ``notes`` give their measured XYZ error. Pass ``strict=True`` to get an
+``ICCWriteError`` instead whenever no exact representation is found.
 
 .. note::
 
@@ -50,6 +67,10 @@ The profile is written for the space's own ranges: ``device_domain`` (for exampl
 is mapped onto the 0 to 1 range ICC stores and recorded in a ``crsD`` tag, with hue channels flagged in a ``crsC``
 tag. ``Profile.transform`` and ``Transform`` read ``crsD`` and scale for you, so a profile generated from a
 space takes and returns real device values.
+
+The tables cover exactly ``device_domain`` and clamp values outside it. A space whose device values can be
+negative or above 1 (an extended-range RGB, say) must declare a wider range, for example
+``device_domain = (-0.5, 1.5)``, or those values are clipped in the profile.
 
 Versions
 --------

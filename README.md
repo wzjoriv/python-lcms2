@@ -98,9 +98,9 @@ M_inv = np.linalg.inv(M)
 class Gamma18(ColorSpace):
     n_channels = 3
     def to_xyz(self, rgb):
-        return np.asarray(rgb) ** 1.8 @ M.T
+        return rgb ** 1.8 @ M.T
     def from_xyz(self, xyz):
-        return np.clip(np.asarray(xyz) @ M_inv.T, 0, None) ** (1 / 1.8)
+        return np.clip(xyz @ M_inv.T, 0, None) ** (1 / 1.8)
 
 profile = lcms2.Profile(Gamma18())            # exact matrix/TRC profile, usable in any CMS
 profile.save("gamma18.icc")
