@@ -32,9 +32,10 @@ libraries), the writer falls back to a CLUT and says why in ``notes``. Pass ``st
    Spaces with a circular hue channel (HSV, HSL, HWB, LCh, OKLCh) are sampled into a CLUT in v2 and v4
    (``version=5`` writes them exactly as calculator elements). ICC interpolation is linear and does not
    wrap hue, so colours whose hue lies between the last grid point and 360° are interpolated through the
-   whole hue range. For LCh-like spaces (LCh, OKLCh) a v4 profile samples its PCS-to-device table on a
-   CIELab grid that puts the hue seam between grid nodes and crowds nodes near the neutral axis, which
-   keeps that error small; v2 tables and HSV-like spaces still show it near hue 0/360. Converting with the
+   whole hue range. For LCh-like spaces (LCh, OKLCh) the PCS-to-device table is sampled on a CIELab grid
+   that puts the hue seam between grid nodes and crowds nodes near the neutral axis, which keeps that
+   error small; v2 profiles of these spaces use a Lab PCS for this. HSV-like spaces still show it near
+   hue 0/360. Converting with the
    space itself (``lcms2.convert(x, "sRGB", "oklch")``) is exact, and so is a transform into
    ``space.profile``, which finishes with the space's own math.
 

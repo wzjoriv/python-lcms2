@@ -12,12 +12,12 @@ import numpy as np
 from ..._channels import default_channel_names
 from ..._device_range import INK_SIGNATURES, is_unit_domain, pack_circular_channels, pack_device_domain
 from ..._errors import ICCWriteError
-from ...colorimetry import D50
+from ...colorimetry import D50, xyz_to_lab
 from .._io import colorant_tags
 from .._io import tagtypes as tt
-from .._io.constants import CLASS_COLORSPACE, CLASS_DISPLAY, CLASS_INPUT, CS_GRAY, CS_RGB, CS_XYZ
+from .._io.constants import CLASS_COLORSPACE, CLASS_DISPLAY, CLASS_INPUT, CS_GRAY, CS_LAB, CS_RGB
 from .._io.profile import ICCProfile
-from .._pcs import encode_xyz_pcs
+from .._pcs import encode_lab_pcs, encode_xyz_pcs
 from .clut import write_clut
 from .context import Context
 from .lut import write_exact_lut
@@ -68,19 +68,18 @@ def _colour_space_signature(colorspace: ColorSpace) -> bytes:
     raise ICCWriteError(f"ICC supports at most 15 device channels, got {n}")
 
 
-def _write_colorant_table(
-    colorspace: ColorSpace, domain: Sequence[tuple[float, float]], tags: dict, notes: list
-) -> None:
-    """Store custom channel names of an ``nCLR`` space in a ``clrt`` tag, each colorant at its PCS XYZ."""
+def _write_colorant_table(colorspace: ColorSpace, ctx: Context, tags: dict, notes: list) -> None:
+    """Store custom channel names of an ``nCLR`` space in a ``clrt`` tag, each colorant at its PCS value."""
     signature = _colour_space_signature(colorspace)
     n = colorspace.n_channels
     names = tuple(colorspace.channel_names)
     if not signature.endswith(b"CLR") or names == default_channel_names(signature, n):
         return
-    lo, hi = np.asarray(domain, dtype=np.float64).T
+    lo, hi = np.asarray(ctx.domain, dtype=np.float64).T
     full = np.where(np.eye(n, dtype=bool), hi, lo)
     xyz = np.nan_to_num(colorspace.to_xyz(full))
-    codes = np.rint(encode_xyz_pcs(xyz) * 65535.0).astype(int)
+    pcs = encode_lab_pcs(xyz_to_lab(xyz), ctx.major == 2) if ctx.pcs == CS_LAB else encode_xyz_pcs(xyz)
+    codes = np.rint(pcs * 65535.0).astype(int)
     try:
         tags[b"clrt"] = colorant_tags.encode_colorant_table(zip(names, codes.tolist(), strict=True))
     except ValueError as e:
@@ -231,7 +230,7 @@ def write_icc_bytes(
         tags[b"crsC"] = pack_circular_channels(circular)
         notes.append(f"circular device channel(s) {circular} stored in a 'crsC' tag")
 
-    _write_colorant_table(colorspace, ctx.domain, tags, notes)
+    _write_colorant_table(colorspace, ctx, tags, notes)
 
     raw = ICCProfile.build_bytes(
         version=version,
@@ -243,7 +242,7 @@ def write_icc_bytes(
             else CLASS_COLORSPACE
         ),
         data_colour_space=_colour_space_signature(colorspace),
-        pcs=CS_XYZ,
+        pcs=ctx.pcs,
         rendering_intent=rendering_intent,
         pcs_illuminant=tuple(D50),
         tags=tags,

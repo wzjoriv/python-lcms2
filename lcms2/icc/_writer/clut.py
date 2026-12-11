@@ -10,11 +10,11 @@ from numpy.typing import ArrayLike
 from ...colorimetry import D50
 from .._interp import sample_clut
 from .._io import mpe
-from .._io.constants import CS_XYZ
+from .._io.constants import CS_LAB, CS_XYZ
 from .._reader import XYZ_U1F15_SCALE, LutStage
 from . import curves as cv
 from .context import Context
-from .hue import encodable, hue_b2a
+from .hue import encodable, hue_b2a, lab_pcs_tables
 from .lut import encode_lut_tag
 from .prefix import prefix_b2a
 from .sampling import sample_grid
@@ -113,6 +113,16 @@ def write_clut(ctx: Context, tags: dict, notes: list, a2b_only: bool = False) ->
     """Write sampled A2B0/B2A0 lookup tables for any space."""
     a2b_grid = ctx.grid_size or _A2B_GRID.get(ctx.n, _A2B_GRID_DEFAULT)
     b2a_grid = ctx.grid_size or _B2A_GRID
+    if ctx.major == 2 and not a2b_only:
+        tables = lab_pcs_tables(ctx, a2b_grid, b2a_grid)
+        if tables is not None:
+            tags[b"A2B0"], tags[b"B2A0"] = tables
+            ctx.pcs = CS_LAB
+            notes.append(
+                f"sampled onto a {a2b_grid}^{ctx.n} A2B0 grid and a {b2a_grid}^3 B2A0 grid over a Lab "
+                "PCS, with the hue seam between B2A0 nodes"
+            )
+            return
     linear = np.nan_to_num(sample_grid(ctx.fwd, [(0.0, 1.0)] * ctx.n, a2b_grid))
     shaped = cube_root(linear)
     probe = ctx.device_samples[: min(2048, len(ctx.device_samples))]

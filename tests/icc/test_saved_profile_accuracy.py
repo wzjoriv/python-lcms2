@@ -91,8 +91,11 @@ def _without_circular_tag(data):
     [(lch, 0.006, 0.02, 0.01), (oklch, 0.012, 0.04, 0.025)],
     ids=["lch", "oklch"],
 )
-def test_hue_seam_stays_between_grid_nodes(space, p99, worst, p99_plain):
-    data = Profile.from_space(space).to_bytes()
+@pytest.mark.parametrize("version", [2, 4])
+def test_hue_seam_stays_between_grid_nodes(space, p99, worst, p99_plain, version):
+    data = space.to_icc_profile(version=version)["bytes"]
+    if version == 2:
+        assert ICCProfile.from_bytes(data).header.pcs == b"Lab "
     chromatic = np.delete(np.arange(len(_rgb())), [6, 7])
     err = _errors(space, Profile.from_bytes(data))[chromatic]
     assert np.percentile(err, 99) < p99
