@@ -487,9 +487,6 @@ class ColorSpace:
             - ``'exact_calc'``: v5 calculator elements.
             - ``'clut_fallback'``: sampled lookup tables; `notes` says why.
 
-            Indexing it like the former dict (``result["bytes"]``) still works but is
-            deprecated.
-
         Warns
         -----
         ICCWriteWarning
