@@ -14,7 +14,9 @@ from numpy.typing import DTypeLike
 
 from . import _lcms2
 from ._builtins import builtin_names, create_builtin, lookup_builtin, resolve_white_point
+from ._channels import default_channel_names
 from ._constants import ColorSpaceSignature, DeviceClass, Intent
+from ._device_range import default_device_domain, unpack_device_domain
 from ._profile_builders import ProfileBuilders
 from ._profile_data import ProfileData
 
@@ -405,6 +407,111 @@ class Profile(ProfileBuilders, ProfileData):
     def channels(self) -> int:
         """Number of channels of the data colour space."""
         return self.header["channels"]
+
+    @property
+    def channel_names(self) -> tuple[str, ...]:
+        """Names of the data colour space channels, in channel order.
+
+        The names in the ``clrt`` colorant table when it lists one per channel, otherwise the
+        conventional lower-case names of `color_space`: ``r, g, b``, ``c, m, y, k``, ``l, a, b``,
+        ``gray`` and ``ch1`` to ``chN`` for multichannel spaces.
+
+        Returns
+        -------
+        tuple of str
+            One name per channel.
+
+        Raises
+        ------
+        ICCParseError
+            If the ``clrt`` tag is malformed.
+
+        See Also
+        --------
+        Profile.colorant_table : The table with its PCS values, and the ``clro`` table of links.
+        lcms2.spaces.ColorSpace.channel_names : The same for color spaces.
+
+        Examples
+        --------
+        >>> import lcms2
+        >>> lcms2.Profile("sRGB").channel_names
+        ('r', 'g', 'b')
+        """
+        table = self.colorant_table()
+        if table is not None and len(table) == self.channels:
+            return tuple(name for name, _ in table)
+        return default_channel_names(self.header["color_space"], self.channels)
+
+    def colorant_table(self, output: bool = False) -> list[tuple[str, np.ndarray]] | None:
+        """The colorant table of the device side, or of the output side of a device link.
+
+        Parameters
+        ----------
+        output : bool, optional
+            Read the ``clro`` table (the output colorants of a device link) instead of ``clrt``.
+            Defaults to False.
+
+        Returns
+        -------
+        list of tuple of (str, ndarray) or None
+            ``(name, pcs)`` per colorant, `pcs` being the colorant's L*a*b* or XYZ (this profile's
+            `pcs`, shape ``(3,)``), or None when the profile has no such table.
+
+        Raises
+        ------
+        ICCParseError
+            If the tag is malformed.
+
+        See Also
+        --------
+        Profile.channel_names : The names alone.
+
+        Examples
+        --------
+        >>> import lcms2
+        >>> lcms2.Profile("sRGB").colorant_table() is None
+        True
+        """
+        sig = "clro" if output else "clrt"
+        if not self.has_tag(sig):
+            return None
+        from .icc import read_colorant_table
+
+        return read_colorant_table(self.read_tag_raw(sig), str(self.pcs), legacy=self.version < 4)
+
+    @property
+    def device_domain(self) -> list[tuple[float, float]]:
+        """Range of each data colour space channel in the float values `transform` takes.
+
+        The ``crsD`` ranges of a generated profile when it has them. Otherwise 0 to 1, except ink
+        spaces (CMY, CMYK, nCLR) at 0 to 100 percent (0 to 1 with ``normalized=True``), Lab at
+        L* 0 to 100 and a*, b* -128 to 127, and XYZ at 0 to 1.99997.
+
+        Returns
+        -------
+        list of tuple of float
+            One ``(lo, hi)`` pair per channel.
+
+        Raises
+        ------
+        ICCParseError
+            If the ``crsD`` tag is malformed.
+
+        See Also
+        --------
+        lcms2.spaces.ColorSpace.device_domain : The same for color spaces.
+
+        Examples
+        --------
+        >>> import lcms2
+        >>> lcms2.Profile("sRGB").device_domain
+        [(0.0, 1.0), (0.0, 1.0), (0.0, 1.0)]
+        >>> lcms2.Profile("Lab").device_domain[1]
+        (-128.0, 127.0)
+        """
+        if self.has_tag("crsD"):
+            return unpack_device_domain(self.read_tag_raw("crsD"), self.channels)
+        return default_device_domain(self.header["color_space"], self.channels)
 
     @property
     def rendering_intent(self) -> Intent | int:

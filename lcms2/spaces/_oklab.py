@@ -47,6 +47,7 @@ class OKLabSpace(ColorSpace):
 
     name = "oklab"
     icc_colour_space_signature = b"3CLR"
+    channel_names = ("l", "a", "b")
     device_domain = [(0.0, 1.0), (-0.4, 0.4), (-0.4, 0.4)]
 
     def to_xyz(self, oklab: np.ndarray) -> np.ndarray:

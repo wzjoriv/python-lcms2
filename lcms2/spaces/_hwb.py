@@ -31,6 +31,7 @@ class HWBSpace(ColorSpace):
     name = "hwb"
     n_channels = 3
     icc_colour_space_signature = b"3CLR"
+    channel_names = ("h", "w", "b")
     circular_device_channels = frozenset({0})
     device_domain = [(0.0, 360.0), (0.0, 1.0), (0.0, 1.0)]
 
