@@ -10,16 +10,16 @@ from numpy.typing import ArrayLike
 from ...colorimetry import D50
 from .._interp import sample_clut
 from .._io import mpe
-from .._io.constants import CS_XYZ
+from .._io.constants import CS_LAB, CS_XYZ
 from .._reader import XYZ_U1F15_SCALE, LutStage
 from . import curves as cv
 from .context import Context
-from .hue import encodable, hue_b2a
-from .lut import encode_lut_tag
+from .hue import hue_b2a, lab_pcs_tables
+from .lut import encode_lut
 from .prefix import prefix_b2a
 from .sampling import sample_grid
 from .structure import identity
-from .verify import call
+from .verify import call, encodable
 
 
 def cube_root(t: ArrayLike) -> np.ndarray:
@@ -33,6 +33,12 @@ _A2B_GRID = {1: 255, 2: 65, 3: 33}
 _A2B_GRID_DEFAULT = 17
 
 _B2A_GRID = 33
+
+_A2B_GRID_DENSE = {1: 255, 2: 97, 3: 45}
+
+_A2B_GRID_DENSE_DEFAULT = 21
+
+_B2A_GRID_DENSE = 45
 
 
 def _neutral_axis(grid: int) -> tuple[np.ndarray, float]:
@@ -83,26 +89,16 @@ def cube(t: ArrayLike) -> np.ndarray:
     return np.asarray(t, dtype=np.float64) ** 3
 
 
-def _b2a_error(ctx: Context, raw: bytes) -> float:
+def _b2a_error(ctx: Context, raw: bytes, hue: bool = False) -> float:
     """99th-percentile XYZ error of a B2A tag over the space's gamut samples.
 
     Measured in XYZ, through `to_xyz`, so device values that are ill-defined (the inks of
-    near-black colours) do not count.
+    near-black colours) do not count. With `hue`, hue is blended along the circle (as
+    `~lcms2.Transform` does for profiles with a ``crsC`` tag) over the samples that PCS XYZ
+    can encode.
     """
-    stage = LutStage(raw, CS_XYZ, True, frozenset())
-    xyz = ctx.xyz_finite[:2048]
-    got = call(ctx.fwd, stage(stage.encode_pcs(xyz)))
-    expected = call(ctx.fwd, np.clip(np.nan_to_num(call(ctx.bwd, xyz)), 0.0, 1.0))
-    err = np.abs(got - expected)
-    return float(np.percentile(np.where(np.isfinite(err), err, np.inf), 99))
-
-
-def _b2a_hue_error(ctx: Context, raw: bytes) -> float:
-    """`_b2a_error` with hue blended along the circle (as `~lcms2.Transform` does for profiles
-    with a ``crsC`` tag), over the samples that PCS XYZ can encode.
-    """
-    stage = LutStage(raw, CS_XYZ, True, frozenset(ctx.periods))
-    xyz = encodable(ctx)[:2048]
+    stage = LutStage(raw, CS_XYZ, True, frozenset(ctx.periods) if hue else frozenset())
+    xyz = (encodable(ctx) if hue else ctx.xyz_finite)[:2048]
     got = call(ctx.fwd, stage(stage.encode_pcs(xyz)))
     expected = call(ctx.fwd, np.clip(np.nan_to_num(call(ctx.bwd, xyz)), 0.0, 1.0))
     err = np.abs(got - expected)
@@ -111,8 +107,22 @@ def _b2a_hue_error(ctx: Context, raw: bytes) -> float:
 
 def write_clut(ctx: Context, tags: dict, notes: list, a2b_only: bool = False) -> None:
     """Write sampled A2B0/B2A0 lookup tables for any space."""
-    a2b_grid = ctx.grid_size or _A2B_GRID.get(ctx.n, _A2B_GRID_DEFAULT)
-    b2a_grid = ctx.grid_size or _B2A_GRID
+    if ctx.dense:
+        a2b_grid = ctx.grid_size or _A2B_GRID_DENSE.get(ctx.n, _A2B_GRID_DENSE_DEFAULT)
+        b2a_grid = ctx.grid_size or _B2A_GRID_DENSE
+    else:
+        a2b_grid = ctx.grid_size or _A2B_GRID.get(ctx.n, _A2B_GRID_DEFAULT)
+        b2a_grid = ctx.grid_size or _B2A_GRID
+    if ctx.major == 2 and not a2b_only:
+        tables = lab_pcs_tables(ctx, a2b_grid, b2a_grid)
+        if tables is not None:
+            tags[b"A2B0"], tags[b"B2A0"] = tables
+            ctx.pcs = CS_LAB
+            notes.append(
+                f"sampled onto a {a2b_grid}^{ctx.n} A2B0 grid and a {b2a_grid}^3 B2A0 grid over a Lab "
+                "PCS, with the hue seam between B2A0 nodes"
+            )
+            return
     linear = np.nan_to_num(sample_grid(ctx.fwd, [(0.0, 1.0)] * ctx.n, a2b_grid))
     shaped = cube_root(linear)
     probe = ctx.device_samples[: min(2048, len(ctx.device_samples))]
@@ -168,17 +178,19 @@ def write_clut(ctx: Context, tags: dict, notes: list, a2b_only: bool = False) ->
         pcs_max = cube_root(XYZ_U1F15_SCALE) if use_shaping else XYZ_U1F15_SCALE
         a2b_enc = np.clip(a2b / pcs_max, 0.0, 1.0)
         b2a_enc = np.clip(np.nan_to_num(b2a), 0.0, 1.0)
-        tags[b"A2B0"] = encode_lut_tag(ctx, False, None, a2b_enc, [out_curve] * 3 if use_shaping else None)
+        tags[b"A2B0"] = encode_lut(
+            ctx.major, ctx.n, False, None, a2b_enc, [out_curve] * 3 if use_shaping else None
+        )
         if a2b_only:
             notes.append(f"sampled onto a {a2b_grid}^{ctx.n} A2B0 grid")
             return
-        tags[b"B2A0"] = encode_lut_tag(ctx, True, b_curves, b2a_enc, None)
+        tags[b"B2A0"] = encode_lut(ctx.major, ctx.n, True, b_curves, b2a_enc, None)
         shaper = prefix_b2a(ctx, b2a_grid)
         if shaper is not None and _b2a_error(ctx, shaper) <= _b2a_error(ctx, tags[b"B2A0"]):
             tags[b"B2A0"] = shaper
             notes.append("B2A0 holds the leading matrix/curve stage of from_xyz exactly before its CLUT")
         polar = hue_b2a(ctx, b2a_grid)
-        if polar is not None and _b2a_hue_error(ctx, polar) < _b2a_hue_error(ctx, tags[b"B2A0"]):
+        if polar is not None and _b2a_error(ctx, polar, True) < _b2a_error(ctx, tags[b"B2A0"], True):
             tags[b"B2A0"] = polar
             notes.append("B2A0 samples a CIELab grid with the hue seam between nodes")
     shaping = "cube-root-shaped " if use_shaping else ""

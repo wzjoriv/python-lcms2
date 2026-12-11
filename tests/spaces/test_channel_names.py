@@ -99,5 +99,5 @@ def test_subclass_names_survive_icc_round_trip():
             return x.repeat(2, -1)[..., :5] * 100.0
 
     result = Inks().to_icc_profile()
-    assert any("clrt" in n for n in result["notes"])
-    assert ICCSpace(result["bytes"]).channel_names == Inks.channel_names
+    assert any("clrt" in n for n in result.notes)
+    assert ICCSpace(result.data).channel_names == Inks.channel_names

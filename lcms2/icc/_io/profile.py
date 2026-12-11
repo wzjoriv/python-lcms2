@@ -80,7 +80,7 @@ class ICCProfile:
     Examples
     --------
     >>> from lcms2.spaces import srgb
-    >>> data = srgb.to_icc_profile()["bytes"]
+    >>> data = srgb.to_icc_profile().data
     >>> profile = ICCProfile.from_bytes(data)
     >>> profile.header.data_colour_space
     b'RGB '
@@ -101,7 +101,7 @@ class ICCProfile:
         Examples
         --------
         >>> from lcms2.spaces import srgb
-        >>> parsed = ICCProfile.from_bytes(srgb.to_icc_profile()["bytes"])
+        >>> parsed = ICCProfile.from_bytes(srgb.to_icc_profile().data)
         >>> ICCProfile(parsed.header, parsed.tags, parsed.raw).has_tag(b"wtpt")
         True
         """
@@ -137,7 +137,7 @@ class ICCProfile:
         Examples
         --------
         >>> from lcms2.spaces import srgb
-        >>> ICCProfile.load(srgb.to_icc_profile()["bytes"]).header.version[0]
+        >>> ICCProfile.load(srgb.to_icc_profile().data).header.version[0]
         4
         """
         if isinstance(path_or_bytes, (bytes, bytearray)):
@@ -175,7 +175,7 @@ class ICCProfile:
         Examples
         --------
         >>> from lcms2.spaces import srgb
-        >>> ICCProfile.from_bytes(srgb.to_icc_profile(version=2)["bytes"]).header.version_major
+        >>> ICCProfile.from_bytes(srgb.to_icc_profile(version=2).data).header.version_major
         2
         """
         if len(data) < HEADER_SIZE + 4:
@@ -271,7 +271,7 @@ class ICCProfile:
         Examples
         --------
         >>> from lcms2.spaces import srgb
-        >>> profile = ICCProfile.from_bytes(srgb.to_icc_profile()["bytes"])
+        >>> profile = ICCProfile.from_bytes(srgb.to_icc_profile().data)
         >>> profile.get_tag(b"nope") is None
         True
         """
@@ -297,7 +297,7 @@ class ICCProfile:
         Examples
         --------
         >>> from lcms2.spaces import srgb
-        >>> ICCProfile.from_bytes(srgb.to_icc_profile()["bytes"]).has_tag(b"wtpt")
+        >>> ICCProfile.from_bytes(srgb.to_icc_profile().data).has_tag(b"wtpt")
         True
         """
         return sig4 in self.tags

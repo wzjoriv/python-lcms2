@@ -57,9 +57,9 @@ def test_srgb_linear_matches_srgb_curve_at_endpoints():
 
 def test_srgb_linear_write_tier():
     sp = SRGBLinearSpace()
-    assert sp.to_icc_profile(version=2)["method"] == "exact_matrix_trc"
-    assert sp.to_icc_profile(version=4)["method"] == "exact_matrix_trc"
-    assert sp.to_icc_profile(version=5)["method"] == "exact_mpet"
+    assert sp.to_icc_profile(version=2).method == "exact_matrix_trc"
+    assert sp.to_icc_profile(version=4).method == "exact_matrix_trc"
+    assert sp.to_icc_profile(version=5).method == "exact_mpet"
 
 
 def test_p3_linear_roundtrip_single_and_batch():
@@ -78,9 +78,9 @@ def test_p3_linear_white_matches_p3_gamma_white():
 
 def test_p3_linear_write_tier():
     sp = DisplayP3LinearSpace()
-    assert sp.to_icc_profile(version=2)["method"] == "exact_matrix_trc"
-    assert sp.to_icc_profile(version=4)["method"] == "exact_matrix_trc"
-    assert sp.to_icc_profile(version=5)["method"] == "exact_mpet"
+    assert sp.to_icc_profile(version=2).method == "exact_matrix_trc"
+    assert sp.to_icc_profile(version=4).method == "exact_matrix_trc"
+    assert sp.to_icc_profile(version=5).method == "exact_mpet"
 
 
 def test_a98_roundtrip_single_and_batch():
@@ -111,9 +111,9 @@ def test_a98_gamma_exponent():
 
 def test_a98_write_tier():
     sp = A98RGBSpace()
-    assert sp.to_icc_profile(version=2)["method"] == "exact_matrix_trc"
-    assert sp.to_icc_profile(version=4)["method"] == "exact_matrix_trc"
-    assert sp.to_icc_profile(version=5)["method"] == "exact_mpet"
+    assert sp.to_icc_profile(version=2).method == "exact_matrix_trc"
+    assert sp.to_icc_profile(version=4).method == "exact_matrix_trc"
+    assert sp.to_icc_profile(version=5).method == "exact_mpet"
 
 
 def test_prophoto_roundtrip_single_and_batch():
@@ -147,9 +147,9 @@ def test_prophoto_white_is_d50_no_extra_adaptation():
 
 def test_prophoto_write_tier():
     sp = ProPhotoRGBSpace()
-    assert sp.to_icc_profile(version=2)["method"] == "exact_matrix_trc"
-    assert sp.to_icc_profile(version=4)["method"] == "exact_matrix_trc"
-    assert sp.to_icc_profile(version=5)["method"] == "exact_mpet"
+    assert sp.to_icc_profile(version=2).method == "exact_matrix_trc"
+    assert sp.to_icc_profile(version=4).method == "exact_matrix_trc"
+    assert sp.to_icc_profile(version=5).method == "exact_mpet"
 
 
 def test_rec2020_roundtrip_single_and_batch():
@@ -195,9 +195,9 @@ def test_rec2020_wider_gamut_than_srgb():
 
 def test_rec2020_write_tier():
     sp = Rec2020Space()
-    assert sp.to_icc_profile(version=2)["method"] == "exact_matrix_trc"
-    assert sp.to_icc_profile(version=4)["method"] == "exact_matrix_trc"
-    assert sp.to_icc_profile(version=5)["method"] == "exact_mpet"
+    assert sp.to_icc_profile(version=2).method == "exact_matrix_trc"
+    assert sp.to_icc_profile(version=4).method == "exact_matrix_trc"
+    assert sp.to_icc_profile(version=5).method == "exact_mpet"
 
 
 def test_xyz_d65_roundtrip_single_and_batch():
@@ -226,9 +226,9 @@ def test_xyz_d65_matches_srgb_white_adaptation():
 
 def test_xyz_d65_write_tier():
     sp = XYZD65Space()
-    assert sp.to_icc_profile(version=2)["method"] == "exact_matrix_trc"
-    assert sp.to_icc_profile(version=4)["method"] == "exact_matrix_trc"
-    assert sp.to_icc_profile(version=5)["method"] == "exact_mpet"
+    assert sp.to_icc_profile(version=2).method == "exact_matrix_trc"
+    assert sp.to_icc_profile(version=4).method == "exact_matrix_trc"
+    assert sp.to_icc_profile(version=5).method == "exact_mpet"
 
 
 def test_xyz_d50_is_identity():
@@ -249,9 +249,9 @@ def test_xyz_d50_white_is_d50():
 
 def test_xyz_d50_write_tier():
     sp = XYZD50Space()
-    assert sp.to_icc_profile(version=2)["method"] == "exact_matrix_trc"
-    assert sp.to_icc_profile(version=4)["method"] == "exact_matrix_trc"
-    assert sp.to_icc_profile(version=5)["method"] == "exact_mpet"
+    assert sp.to_icc_profile(version=2).method == "exact_matrix_trc"
+    assert sp.to_icc_profile(version=4).method == "exact_matrix_trc"
+    assert sp.to_icc_profile(version=5).method == "exact_mpet"
 
 
 def test_srgb_linear_through_to():

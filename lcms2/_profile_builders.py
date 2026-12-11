@@ -345,7 +345,7 @@ class ProfileBuilders:
         space = PrintCMYKSpace(
             condition, tac=tac, gcr=gcr, black_start=black_start, black_max=black_max, **model
         )
-        return cls.from_bytes(space.to_icc_profile(version=version)["bytes"])
+        return cls.from_bytes(space.to_icc_profile(version=version).data)
 
     @classmethod
     def linearization(cls, curves: Sequence[Any], color_space: str = "RGB") -> Profile:

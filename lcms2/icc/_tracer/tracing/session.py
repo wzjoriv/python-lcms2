@@ -1,106 +1,22 @@
 """
-Tracing a function on a placeholder, with NumPy temporarily patched.
+Tracing a function on a placeholder array.
+
+Nothing in NumPy is patched: the placeholder records what reaches it through ``__array_ufunc__``,
+``__array_function__`` and its operators, and aborts when it is turned into a plain array
+(``np.asarray``, ``np.array``, ``np.vectorize``, ``float()``). Random numbers are not detected
+here; the writer compares two calls numerically.
 """
 
 from __future__ import annotations
 
 import os
-import threading
 import traceback
 from collections.abc import Callable
 from typing import Any
 
-import numpy as np
-
-from .array import TracedArray, _check_float_dtype
+from .array import TracedArray
 from .functions import _stack
 from .graph import Node, TraceAbort, per_channel
-
-_TRACE_LOCK = threading.Lock()
-
-
-_RANDOM_FUNCTIONS = (
-    "rand",
-    "randn",
-    "random",
-    "random_sample",
-    "ranf",
-    "sample",
-    "randint",
-    "uniform",
-    "normal",
-    "standard_normal",
-    "choice",
-    "shuffle",
-    "permutation",
-    "poisson",
-    "binomial",
-    "exponential",
-    "beta",
-    "gamma",
-)
-
-
-_PYTHON_PER_ELEMENT = ("vectorize", "frompyfunc")
-
-
-def _forbidden_python_loop(name: str) -> Callable[..., Any]:
-    def forbidden(*args: Any, **kwargs: Any) -> Any:
-        raise TraceAbort(f"np.{name} calls a Python function for every element")
-
-    return forbidden
-
-
-def _forbidden_random(name: str) -> Callable[..., Any]:
-    def forbidden(*args: Any, **kwargs: Any) -> Any:
-        raise TraceAbort(f"np.random.{name}: random numbers make the transform non-deterministic")
-
-    return forbidden
-
-
-class _PatchArrayConstructors:
-    """Make ``np.asarray``/``np.array`` pass traced values through while tracing."""
-
-    def __enter__(self) -> _PatchArrayConstructors:
-        _TRACE_LOCK.acquire()
-        self._asarray, self._array = np.asarray, np.array
-        orig_asarray, orig_array = self._asarray, self._array
-
-        def asarray(a: Any, *args: Any, **kwargs: Any) -> Any:
-            if isinstance(a, TracedArray):
-                _check_float_dtype(kwargs.get("dtype", args[0] if args else None), "np.asarray")
-                return a
-            return orig_asarray(a, *args, **kwargs)
-
-        def array(a: Any, *args: Any, **kwargs: Any) -> Any:
-            if isinstance(a, TracedArray):
-                _check_float_dtype(kwargs.get("dtype", args[0] if args else None), "np.array")
-                return a if kwargs.get("copy") is False else TracedArray(a.node)
-            if isinstance(a, (list, tuple)) and any(isinstance(v, TracedArray) for v in a):
-                return _stack(a)
-            return orig_array(a, *args, **kwargs)
-
-        np.asarray, np.array = asarray, array
-        self._random = {}
-        for name in _RANDOM_FUNCTIONS:
-            original = getattr(np.random, name, None)
-            if original is not None:
-                self._random[name] = original
-                setattr(np.random, name, _forbidden_random(name))
-        for name in _PYTHON_PER_ELEMENT:
-            self._random[f"np.{name}"] = getattr(np, name)
-            setattr(np, name, _forbidden_python_loop(name))
-        return self
-
-    def __exit__(self, *exc: object) -> bool:
-        np.asarray, np.array = self._asarray, self._array
-        for name, original in self._random.items():
-            if name.startswith("np."):
-                setattr(np, name[3:], original)
-            else:
-                setattr(np.random, name, original)
-        _TRACE_LOCK.release()
-        return False
 
 
 def _numpy_frame(error: BaseException) -> str:
@@ -114,6 +30,13 @@ def _numpy_frame(error: BaseException) -> str:
 def trace_function(fn: Callable[[Any], Any], n_channels: int) -> tuple[Node, int]:
     """Trace ``fn`` on an `n_channels` placeholder.
 
+    Parameters
+    ----------
+    fn : callable
+        Function of a ``(..., n_channels)`` array.
+    n_channels : int
+        Number of input channels.
+
     Returns
     -------
     tuple
@@ -126,8 +49,7 @@ def trace_function(fn: Callable[[Any], Any], n_channels: int) -> tuple[Node, int
     """
     x = TracedArray.input(n_channels)
     try:
-        with _PatchArrayConstructors():
-            y = fn(x)
+        y = fn(x)
     except TraceAbort:
         raise
     except Exception as e:  # noqa: BLE001

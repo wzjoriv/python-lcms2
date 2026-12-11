@@ -9,6 +9,7 @@ from typing import Any
 import numpy as np
 
 from .._lcms2 import mat3 as _mat3
+from ..colorimetry import as_float_array
 from ._base import ColorSpace
 
 
@@ -93,7 +94,7 @@ class RGBSpace(ColorSpace):
         super().__init__(**kwargs)
 
     def to_xyz(self, rgb: np.ndarray) -> np.ndarray:
-        return mat3(self.matrix, self.decode(np.asarray(rgb, dtype=np.float64)))
+        return mat3(self.matrix, self.decode(as_float_array(rgb)))
 
     def from_xyz(self, xyz: np.ndarray) -> np.ndarray:
         return self.encode(mat3(self._inverse, xyz))

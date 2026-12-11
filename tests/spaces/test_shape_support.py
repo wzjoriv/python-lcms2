@@ -77,7 +77,7 @@ def test_bare_pixel_through_reloaded_icc_profile_v5_calc():
     with tempfile.TemporaryDirectory() as d:
         path = os.path.join(d, "hsv_v5.icc")
         r = cs.to_icc_profile(path, version=(5, 0, 0))
-        assert r["method"] == "exact_calc"
+        assert r.method == "exact_calc"
         reloaded = ICCSpace(path)
         x = _single_pixel(cs, seed=4)
         xyz = reloaded.to_xyz(x)

@@ -17,4 +17,8 @@ class ICCWriteError(CMSError):
     """Raised when a ColorSpace cannot be represented as a valid ICC profile."""
 
 
-__all__ = ["CMSError", "ICCParseError", "ICCWriteError"]
+class ICCWriteWarning(UserWarning):
+    """Issued when a ColorSpace is written as sampled lookup tables because it cannot be traced."""
+
+
+__all__ = ["CMSError", "ICCParseError", "ICCWriteError", "ICCWriteWarning"]

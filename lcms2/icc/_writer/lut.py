@@ -20,17 +20,6 @@ from .structure import chain_as_matrix_curves, chains
 from .verify import agrees, call
 
 
-def encode_lut_tag(
-    ctx: Context,
-    is_b2a: bool,
-    in_curves: Sequence[cv.CurveFn] | None,
-    clut: np.ndarray,
-    out_curves: Sequence[cv.CurveFn] | None,
-) -> bytes:
-    """Encode a v2 lut16 or v4 mAB/mBA tag from input curves, a CLUT and output curves."""
-    return encode_lut(ctx.major, ctx.n, is_b2a, in_curves, clut, out_curves)
-
-
 def encode_lut(
     major: int,
     n: int,
@@ -39,7 +28,7 @@ def encode_lut(
     clut: np.ndarray,
     out_curves: Sequence[cv.CurveFn] | None,
 ) -> bytes:
-    """`encode_lut_tag` for ICC version `major` and `n` device channels (PCS has three)."""
+    """A v2 lut16 or v4 mAB/mBA tag for ICC version `major` and `n` device channels (PCS has three)."""
     in_ch = 3 if is_b2a else n
     out_ch = n if is_b2a else 3
     if major == 2:

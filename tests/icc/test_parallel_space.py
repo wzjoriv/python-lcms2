@@ -14,7 +14,7 @@ def threads():
 
 
 def test_matrix_trc_space_in_threads_matches_single_thread(threads):
-    space = ICCSpace(SRGBSpace().to_icc_profile(version=(4, 4, 0))["bytes"])
+    space = ICCSpace(SRGBSpace().to_icc_profile(version=(4, 4, 0)).data)
     assert space.kind == "matrix_trc"
     rgb = np.random.default_rng(3).random((_MIN_ITEMS + 1000, 3))
     lcms2.set_threads(1)

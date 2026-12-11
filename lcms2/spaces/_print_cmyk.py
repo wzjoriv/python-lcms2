@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 
 from .._data import CMYK_SPACES
-from ..colorimetry import D50, xyz_to_lab
+from ..colorimetry import D50, as_float_array, xyz_to_lab
 from ._base import ColorSpace
 from ._press import INKS, PressModel
 
@@ -132,12 +132,12 @@ class PrintCMYKSpace(ColorSpace):
             self.name = condition
 
     def to_xyz(self, cmyk: np.ndarray) -> np.ndarray:
-        cmyk = np.asarray(cmyk, dtype=np.float64)
+        cmyk = as_float_array(cmyk)
         flat = cmyk.reshape(-1, 4) / 100.0
         return (self.model.reflectance(flat) * D50).reshape(cmyk.shape[:-1] + (3,))
 
     def from_xyz(self, xyz: np.ndarray) -> np.ndarray:
-        xyz = np.asarray(xyz, dtype=np.float64)
+        xyz = as_float_array(xyz)
         ink = self.model.separate(xyz_to_lab(xyz.reshape(-1, 3))) * 100.0
         return ink.reshape(xyz.shape[:-1] + (4,))
 
@@ -174,8 +174,8 @@ class PrintCMYKSpace(ColorSpace):
 
         Returns
         -------
-        dict
-            ``{'bytes': bytes, 'method': 'output_clut', 'notes': list of str}``.
+        ICCWriteResult
+            The profile, with method ``'output_clut'``.
 
         Raises
         ------
@@ -191,7 +191,7 @@ class PrintCMYKSpace(ColorSpace):
         Examples
         --------
         >>> from lcms2.spaces import PrintCMYKSpace
-        >>> PrintCMYKSpace().to_icc_profile(grid_size=9)["method"]
+        >>> PrintCMYKSpace().to_icc_profile(grid_size=9).method
         'output_clut'
         """
         from ..icc import ICCWriteError, normalize_icc_version, write_output_profile
@@ -211,7 +211,7 @@ class PrintCMYKSpace(ColorSpace):
         )
         if path is not None:
             with open(path, "wb") as f:
-                f.write(result["bytes"])
+                f.write(result.data)
         return result
 
 

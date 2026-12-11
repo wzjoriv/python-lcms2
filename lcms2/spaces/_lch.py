@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..colorimetry import D50, lab_to_lch, lab_to_xyz, lch_to_lab, xyz_to_lab
+from ..colorimetry import D50, as_float_array, lab_to_lch, lab_to_xyz, lch_to_lab, xyz_to_lab
 from ._base import ColorSpace
 
 
@@ -32,10 +32,10 @@ class LChSpace(ColorSpace):
     device_domain = [(0.0, 100.0), (0.0, 150.0), (0.0, 360.0)]
 
     def to_xyz(self, lch: np.ndarray) -> np.ndarray:
-        return lab_to_xyz(lch_to_lab(np.asarray(lch, dtype=np.float64)), white=D50)
+        return lab_to_xyz(lch_to_lab(as_float_array(lch)), white=D50)
 
     def from_xyz(self, xyz: np.ndarray) -> np.ndarray:
-        return lab_to_lch(xyz_to_lab(np.asarray(xyz, dtype=np.float64), white=D50))
+        return lab_to_lch(xyz_to_lab(as_float_array(xyz), white=D50))
 
 
 lch = LChSpace()

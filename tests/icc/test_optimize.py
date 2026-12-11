@@ -3,17 +3,15 @@
 import numpy as np
 import pytest
 
-from lcms2.colorimetry import D50
+from lcms2.colorimetry import D50, as_float_array
 from lcms2.icc._tracer.chain import decompose_chain
 from lcms2.icc._tracer.tracing import TracedArray, trace_function
-from lcms2.icc._tracer.tracing.session import _PatchArrayConstructors
 from lcms2.spaces import ColorSpace
 
 
 def _trace_unoptimized(fn, n_channels):
     x = TracedArray.input(n_channels)
-    with _PatchArrayConstructors():
-        y = fn(x)
+    y = fn(x)
     return y.node, y.n_channels
 
 
@@ -111,7 +109,7 @@ def test_optimizer_preserves_numeric_output_on_random_inputs(seed):
 
 
 def _messy_gray_to_xyz(gray):
-    gray = np.asarray(gray, dtype=np.float64)
+    gray = as_float_array(gray)
     g = gray[..., 0]
     h = gray[..., 0]
     y = np.power(np.clip((g + h) / 2.0, 0.0, 1.0), 2.2)
@@ -120,7 +118,7 @@ def _messy_gray_to_xyz(gray):
 
 
 def _messy_gray_from_xyz(xyz):
-    xyz = np.asarray(xyz, dtype=np.float64)
+    xyz = as_float_array(xyz)
     yv = np.clip(xyz[..., 1] / D50[1], 0.0, None)
     g = np.power(yv, 1.0 / 2.2) * 1.0 + 0.0
     return np.stack([g], axis=-1)
@@ -138,7 +136,7 @@ def test_messy_space_decomposes_only_with_optimizer():
 def test_messy_space_write_method_improves_with_optimizer():
     cs = ColorSpace(n_channels=1, to_xyz=_messy_gray_to_xyz, from_xyz=_messy_gray_from_xyz)
     result = cs.to_icc_profile()
-    assert result["method"] == "exact_gray_trc"
+    assert result.method == "exact_gray_trc"
 
     x = np.linspace(0.01, 1.0, 25).reshape(-1, 1)
     import os

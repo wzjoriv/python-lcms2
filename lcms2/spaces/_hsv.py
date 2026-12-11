@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..colorimetry import as_float_array
 from ._base import ColorSpace
 from ._srgb import srgb
 
@@ -65,7 +66,7 @@ class HSVSpace(ColorSpace):
     device_domain = [(0.0, 360.0), (0.0, 1.0), (0.0, 1.0)]
 
     def to_xyz(self, hsv: np.ndarray) -> np.ndarray:
-        return srgb.to_xyz(hsv_to_rgb(np.asarray(hsv, dtype=np.float64)))
+        return srgb.to_xyz(hsv_to_rgb(as_float_array(hsv)))
 
     def from_xyz(self, xyz: np.ndarray) -> np.ndarray:
         return rgb_to_hsv(srgb.from_xyz(xyz))

@@ -213,8 +213,9 @@ class Profile(ProfileBuilders, ProfileData):
         data = make(strict=True) if strict else make()
         if isinstance(data, Profile):
             return data
-        if isinstance(data, dict):  # ColorSpace.to_icc_profile() -> {"bytes", "method", "notes"}
+        if isinstance(data, dict):  # a third-party to_icc_profile() returning the former dict
             data = data["bytes"]
+        data = getattr(data, "data", data)
         profile = cls.from_bytes(data)
         profile._source_space = space
         return profile

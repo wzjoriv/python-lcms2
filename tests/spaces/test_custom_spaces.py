@@ -51,7 +51,7 @@ def test_self_roundtrip_all_spaces():
 def test_srgb_is_exact_never_clut(version, expect_method):
     cs = SRGBSpace()
     r = cs.to_icc_profile(version=version)
-    assert r["method"] == expect_method, r["notes"]
+    assert r.method == expect_method, r.notes
 
 
 @pytest.mark.parametrize(
@@ -64,20 +64,20 @@ def test_srgb_is_exact_never_clut(version, expect_method):
 def test_gray_is_exact_never_clut(version, expect_method):
     cs = GraySpace(2.2)
     r = cs.to_icc_profile(version=version)
-    assert r["method"] == expect_method, r["notes"]
+    assert r.method == expect_method, r.notes
 
 
 def test_oklab_is_exact_in_v5():
     cs = OKLabSpace()
     r = cs.to_icc_profile(version=(5, 0, 0))
-    assert r["method"] == "exact_mpet", r["notes"]
+    assert r.method == "exact_mpet", r.notes
 
 
 def test_oklab_is_exact_lut_in_v4_and_clut_in_v2(tmp_path):
     cs = OKLabSpace()
-    assert cs.to_icc_profile(version=2)["method"] == "clut_fallback"
+    assert cs.to_icc_profile(version=2).method == "clut_fallback"
     path = str(tmp_path / "oklab.icc")
-    assert cs.to_icc_profile(path, version=4)["method"] == "exact_lut"
+    assert cs.to_icc_profile(path, version=4).method == "exact_lut"
     from lcms2.spaces import srgb
 
     xyz = srgb.to_xyz(np.random.default_rng(0).random((500, 3)))
@@ -89,9 +89,9 @@ def test_oklab_is_exact_lut_in_v4_and_clut_in_v2(tmp_path):
 def test_hsv_is_clut_in_v4_but_exact_calc_in_v5():
     cs = HSVSpace()
     r_v4 = cs.to_icc_profile(version=(4, 4, 0))
-    assert r_v4["method"] == "clut_fallback"
+    assert r_v4.method == "clut_fallback"
     r_v5 = cs.to_icc_profile(version=(5, 0, 0))
-    assert r_v5["method"] == "exact_calc", r_v5["notes"]
+    assert r_v5.method == "exact_calc", r_v5.notes
 
 
 @pytest.mark.parametrize(
@@ -108,7 +108,7 @@ def test_hsv_is_clut_in_v4_but_exact_calc_in_v5():
 def test_exact_paths_reload_within_tight_tolerance(cs, version, atol, tmp_path):
     path = str(tmp_path / "space.icc")
     r = cs.to_icc_profile(path, version=version)
-    assert r["method"].startswith("exact")
+    assert r.method.startswith("exact")
     reloaded = ICCSpace(path)
     x = _sample(cs, 300, seed=1)
     xyz1, xyz2 = cs.to_xyz(x), reloaded.to_xyz(x)
@@ -121,7 +121,7 @@ def test_hsv_clut_forward_direction_is_accurate(tmp_path):
     cs = HSVSpace()
     path = str(tmp_path / "hsv.icc")
     r = cs.to_icc_profile(path, version=(4, 4, 0), grid_size=33)
-    assert r["method"] == "clut_fallback"
+    assert r.method == "clut_fallback"
     reloaded = ICCSpace(path)
     x = _sample(cs, 400, seed=2)
     xyz1, xyz2 = cs.to_xyz(x), reloaded.to_xyz(x)
@@ -147,11 +147,11 @@ def test_hsv_inverse_is_reasonable_away_from_singularities(tmp_path):
 
 def test_gray_and_loggray_are_exact():
     gray = GraySpace(2.2)
-    assert gray.to_icc_profile(version=(4, 2, 0))["method"] == "exact_gray_trc"
-    assert gray.to_icc_profile(version=(5, 0, 0))["method"] == "exact_mpet"
+    assert gray.to_icc_profile(version=(4, 2, 0)).method == "exact_gray_trc"
+    assert gray.to_icc_profile(version=(5, 0, 0)).method == "exact_mpet"
 
     loggray = LogGraySpace()
-    assert loggray.to_icc_profile(version=(5, 0, 0))["method"] == "exact_mpet"
+    assert loggray.to_icc_profile(version=(5, 0, 0)).method == "exact_mpet"
 
 
 def test_arbitrary_channel_reordering_traces_exactly_not_just_diagonal():
@@ -175,7 +175,7 @@ def test_arbitrary_channel_reordering_traces_exactly_not_just_diagonal():
 
     cs = ReorderedSpace()
     r = cs.to_icc_profile(version=(5, 0, 0))
-    assert r["method"] == "exact_mpet", r["notes"]
+    assert r.method == "exact_mpet", r.notes
 
     import os
     import tempfile
@@ -201,7 +201,7 @@ def test_two_channel_space_is_exact_lut_in_v2_v4(tmp_path, version):
     cs = TwoChannelChromaSpace()
     path = str(tmp_path / "twochan.icc")
     r = cs.to_icc_profile(path, version=version)
-    assert r["method"] == "exact_lut", r["notes"]
+    assert r.method == "exact_lut", r.notes
     reloaded = ICCSpace(path)
     x = _sample(cs, 100, seed=4)
     assert np.max(np.abs(cs.to_xyz(x) - reloaded.to_xyz(x))) < 1e-4
@@ -213,7 +213,7 @@ def test_two_channel_space_clut_fallback_in_v2_v4(tmp_path, version):
     cs = TwoChannelChromaSpace()
     path = str(tmp_path / "twochan.icc")
     r = cs.to_icc_profile(path, version=version, force_clut=True)
-    assert r["method"] == "clut_fallback"
+    assert r.method == "clut_fallback"
     reloaded = ICCSpace(path)
     x = _sample(cs, 100, seed=4)
     assert np.max(np.abs(cs.to_xyz(x) - reloaded.to_xyz(x))) < 1e-3
@@ -222,7 +222,7 @@ def test_two_channel_space_clut_fallback_in_v2_v4(tmp_path, version):
 def test_two_channel_space_is_exact_in_v5_not_a_needless_clut():
     cs = TwoChannelChromaSpace()
     r = cs.to_icc_profile(version=(5, 0, 0))
-    assert r["method"] == "exact_mpet", r["notes"]
+    assert r.method == "exact_mpet", r.notes
 
     import os
     import tempfile
@@ -266,7 +266,7 @@ def test_hsv_v5_calc_roundtrips_via_crs_reader_self_consistency_only():
     with tempfile.TemporaryDirectory() as d:
         path = os.path.join(d, "hsv_calc.icc")
         r = cs.to_icc_profile(path, version=(5, 0, 0))
-        assert r["method"] == "exact_calc", r["notes"]
+        assert r.method == "exact_calc", r.notes
         reloaded = ICCSpace(path)
         rng = np.random.default_rng(42)
         x = np.stack([rng.uniform(0, 1, 500) for _ in range(3)], axis=-1)
@@ -380,7 +380,7 @@ def test_hsv_v5_icc2_calc_matches_pure_numpy_across_many_samples():
     with tempfile.TemporaryDirectory() as d:
         path = os.path.join(d, "hsv_icc2.icc")
         r = cs.to_icc_profile(path, version=(5, 0, 0))
-        assert r["method"] == "exact_calc", r["notes"]
+        assert r.method == "exact_calc", r.notes
         reloaded = ICCSpace(path)
 
         rng = np.random.default_rng(123)
@@ -417,7 +417,7 @@ def test_non_unit_device_domain_stays_exact_in_v2_v4(version, tmp_path):
 
     cs = LogY()
     path = tmp_path / "logy.icc"
-    assert cs.to_icc_profile(str(path), version=version)["method"] == "exact_gray_trc"
+    assert cs.to_icc_profile(str(path), version=version).method == "exact_gray_trc"
     reloaded = ICCSpace(str(path))
     xyz = np.linspace(0.01, 1.0, 50)[:, None] * D50
     np.testing.assert_allclose(reloaded.from_xyz(xyz), cs.from_xyz(xyz), atol=0.05)

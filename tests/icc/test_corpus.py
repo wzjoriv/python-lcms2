@@ -64,7 +64,7 @@ def test_use_does_not_change_colors_and_rewrites_closely(path):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         result = space.to_icc_profile()
-    rewritten = Profile.from_bytes(result["bytes"])
+    rewritten = Profile.from_bytes(result.data)
     want = lcms2.colorimetry.xyz_to_lab(space.to_xyz(x))
-    limit = 5.0 if result["method"] == "clut_fallback" else 0.5
+    limit = 5.0 if result.method == "clut_fallback" else 0.5
     assert lcms2.delta_e(rewritten.transform(x, "Lab", intent="relative"), want, method="2000").max() < limit

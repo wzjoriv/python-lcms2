@@ -46,8 +46,8 @@ def _lcms_xyz_from_rgb(profile_bytes_or_path, rgb: np.ndarray) -> np.ndarray:
 def test_lcms_loads_crs_written_srgb_v4_profile():
     cs = SRGBSpace()
     result = cs.to_icc_profile(version=(4, 4, 0))
-    assert result["method"] == "exact_matrix_trc"
-    prof = ImageCms.ImageCmsProfile(io.BytesIO(result["bytes"]))
+    assert result.method == "exact_matrix_trc"
+    prof = ImageCms.ImageCmsProfile(io.BytesIO(result.data))
     name = ImageCms.getProfileName(prof)
     assert isinstance(name, str)
 
@@ -55,7 +55,7 @@ def test_lcms_loads_crs_written_srgb_v4_profile():
 def test_lcms_agrees_with_crs_on_srgb_white_and_primaries():
     cs = SRGBSpace()
     result = cs.to_icc_profile(version=(4, 4, 0))
-    assert result["method"] == "exact_matrix_trc"
+    assert result.method == "exact_matrix_trc"
 
     samples = np.array(
         [
@@ -67,7 +67,7 @@ def test_lcms_agrees_with_crs_on_srgb_white_and_primaries():
         ]
     )
     crs_xyz = cs.to_xyz(samples)
-    lcms_xyz = _lcms_xyz_from_rgb(result["bytes"], samples)
+    lcms_xyz = _lcms_xyz_from_rgb(result.data, samples)
 
     err = np.max(np.abs(crs_xyz - lcms_xyz), axis=-1)
     assert np.all(err < 0.02), f"ours vs lcms2 XYZ mismatch: {err}"
@@ -76,8 +76,8 @@ def test_lcms_agrees_with_crs_on_srgb_white_and_primaries():
 def test_lcms_loads_crs_written_gray_v4_profile():
     cs = GraySpace(gamma=2.2)
     result = cs.to_icc_profile(version=(4, 2, 0))
-    assert result["method"] == "exact_gray_trc"
-    prof = ImageCms.ImageCmsProfile(io.BytesIO(result["bytes"]))
+    assert result.method == "exact_gray_trc"
+    prof = ImageCms.ImageCmsProfile(io.BytesIO(result.data))
     assert isinstance(ImageCms.getProfileName(prof), str)
 
 
@@ -125,8 +125,8 @@ def test_lcms_reads_a_real_v2_and_v4_srgb_profile_the_same_way_crs_does():
 def test_pillow_can_apply_a_crs_written_profile_to_a_real_uint8_image():
     cs = SRGBSpace()
     result = cs.to_icc_profile(version=(4, 4, 0))
-    assert result["method"] == "exact_matrix_trc"
-    src_profile = ImageCms.ImageCmsProfile(io.BytesIO(result["bytes"]))
+    assert result.method == "exact_matrix_trc"
+    src_profile = ImageCms.ImageCmsProfile(io.BytesIO(result.data))
     dst_profile = ImageCms.createProfile("sRGB")
 
     width, height = 4, 3

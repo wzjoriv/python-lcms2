@@ -53,7 +53,7 @@ def test_bare_int_shorthand_still_works():
 def test_default_version_is_v4():
     space = SRGBSpace()
     result = space.to_icc_profile()
-    assert result["method"] == "exact_matrix_trc"
+    assert result.method == "exact_matrix_trc"
 
 
 def test_rejected_and_accepted_through_to_icc_profile():
@@ -61,4 +61,4 @@ def test_rejected_and_accepted_through_to_icc_profile():
     with pytest.raises(ICCWriteError):
         space.to_icc_profile(version=(4, 99, 99))
     result = space.to_icc_profile(version=(4, 2, 0))
-    assert result["method"] == "exact_matrix_trc"
+    assert result.method == "exact_matrix_trc"

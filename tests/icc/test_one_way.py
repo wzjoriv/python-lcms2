@@ -24,9 +24,9 @@ class ScannerSpace(ColorSpace):
 def test_input_profile_with_a2b_only():
     cs = ScannerSpace()
     result = cs.to_icc_profile()
-    assert result["method"] == "clut_fallback"
-    assert any("A2B0 only" in n for n in result["notes"])
-    p = Profile.from_bytes(result["bytes"])
+    assert result.method == "clut_fallback"
+    assert any("A2B0 only" in n for n in result.notes)
+    p = Profile.from_bytes(result.data)
     assert str(p.device_class) == "input" and p.has_tag("A2B0") and not p.has_tag("B2A0")
     x = np.random.default_rng(0).random((200, 3))
     want = lcms2.colorimetry.xyz_to_lab(cs.to_xyz(x))
