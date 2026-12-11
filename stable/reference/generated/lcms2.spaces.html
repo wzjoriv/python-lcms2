@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="lcms2.icc" href="lcms2.icc.html"><link rel="prev" title="lcms2.colorimetry" href="lcms2.colorimetry.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>lcms2.spaces - python-lcms2 0.5.1</title>
+        <title>lcms2.spaces - python-lcms2 0.6.0</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -168,7 +168,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">python-lcms2 0.5.1</div></a>
+      <a href="../../index.html"><div class="brand">python-lcms2 0.6.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -189,10 +189,10 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">python-lcms2 0.5.1</span>
+  <span class="sidebar-brand-text">python-lcms2 0.6.0</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.5.1</span>
+  <span class="sidebar-versions-label">0.6.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
@@ -237,9 +237,7 @@
 <li class="toctree-l2"><a class="reference internal" href="lcms2.parse_colors.html">lcms2.parse_colors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.to_hex.html">lcms2.to_hex</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.get_version.html">lcms2.get_version</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lcms2.set_alarm_codes.html">lcms2.set_alarm_codes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.supported_intents.html">lcms2.supported_intents</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lcms2.get_alarm_codes.html">lcms2.get_alarm_codes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">lcms2.spaces</a></li>
@@ -452,38 +450,6 @@ counterpart, and <cite>lcms2.Profile.device_domain</cite> the counterpart of <ci
 <span class="gp">&gt;&gt;&gt; </span><span class="n">oklab</span><span class="o">.</span><span class="n">transform</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="go">array([1., 1., 1.])</span>
 </pre></div>
-</div>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="lcms2.spaces.ColorSpace.to">
-<span class="sig-name descname"><span class="pre">to</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#lcms2.spaces.ColorSpace" title="lcms2.spaces._base.ColorSpace"><span class="pre">ColorSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../../_modules/lcms2/spaces/_base.html#ColorSpace.to"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.spaces.ColorSpace.to" title="Link to this definition">¶</a></dt>
-<dd><p>Convert values from this space into <cite>target</cite>.</p>
-<div class="deprecated">
-<p><span class="versionmodified deprecated">Deprecated since version 0.5: </span>Use <code class="docutils literal notranslate"><span class="pre">transform(array,</span> <span class="pre">target)</span></code> (note the argument order); <code class="docutils literal notranslate"><span class="pre">to</span></code> will be removed in
-0.6. Pass a colour space object to <cite>transform</cite> to stay analytic: names that are also
-built-in profiles (<code class="docutils literal notranslate"><span class="pre">&quot;srgb&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;display-p3&quot;</span></code>) resolve to the ICC profile there.</p>
-</div>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>target</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference internal" href="#lcms2.spaces.ColorSpace" title="lcms2.spaces.ColorSpace"><em>ColorSpace</em></a>) – A registered name (see <cite>ColorSpace.list</cite>) or a color space instance.</p></li>
-<li><p><strong>array</strong> (<em>array_like</em><em>, </em><em>shape</em><em> (</em><em>...</em><em>, </em><a class="reference internal" href="#lcms2.spaces.ColorSpace.n_channels" title="lcms2.spaces.ColorSpace.n_channels"><em>n_channels</em></a><em>)</em>) – Values in this space.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>ndarray, shape (…, target.n_channels)</em> – The converted values.</p>
-</dd>
-<dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <cite>target</cite> names a space that needs constructor arguments.</p>
-</dd>
-</dl>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<dl class="simple">
-<dt><a class="reference internal" href="#lcms2.spaces.ColorSpace.transform" title="lcms2.spaces.ColorSpace.transform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ColorSpace.transform</span></code></a></dt><dd><p>The replacement.</p>
-</dd>
-</dl>
 </div>
 </dd></dl>
 
@@ -2551,7 +2517,6 @@ Defaults to False.</p></li>
 <li><a class="reference internal" href="#lcms2.spaces.ColorSpace.channel_names"><code class="docutils literal notranslate"><span class="pre">ColorSpace.channel_names</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.spaces.ColorSpace.list"><code class="docutils literal notranslate"><span class="pre">ColorSpace.list()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.spaces.ColorSpace.transform"><code class="docutils literal notranslate"><span class="pre">ColorSpace.transform()</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.spaces.ColorSpace.to"><code class="docutils literal notranslate"><span class="pre">ColorSpace.to()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.spaces.ColorSpace.to_xyz"><code class="docutils literal notranslate"><span class="pre">ColorSpace.to_xyz()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.spaces.ColorSpace.from_xyz"><code class="docutils literal notranslate"><span class="pre">ColorSpace.from_xyz()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.spaces.ColorSpace.profile"><code class="docutils literal notranslate"><span class="pre">ColorSpace.profile</span></code></a></li>
@@ -2739,7 +2704,7 @@ Defaults to False.</p></li>
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=d9b85e4f"></script>
+</div><script src="../../_static/documentation_options.js?v=dda85ae5"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

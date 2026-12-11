@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>lcms2.spaces._base - python-lcms2 0.5.1</title>
+        <title>lcms2.spaces._base - python-lcms2 0.6.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../index.html"><div class="brand">python-lcms2 0.5.1</div></a>
+      <a href="../../../index.html"><div class="brand">python-lcms2 0.6.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,10 +188,10 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../../index.html">
   
-  <span class="sidebar-brand-text">python-lcms2 0.5.1</span>
+  <span class="sidebar-brand-text">python-lcms2 0.6.0</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.5.1</span>
+  <span class="sidebar-versions-label">0.6.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
@@ -236,9 +236,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_colors.html">lcms2.parse_colors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.to_hex.html">lcms2.to_hex</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.set_alarm_codes.html">lcms2.set_alarm_codes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.get_alarm_codes.html">lcms2.get_alarm_codes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
@@ -292,7 +290,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">DTypeLike</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_channel_names</span><span class="p">,</span> <span class="n">default_channel_names</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.._parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_color_text</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_circular_channels</span><span class="p">,</span> <span class="n">resolve_channels_and_domain</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
@@ -632,65 +629,6 @@
         <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="ColorSpace.to">
-<a class="viewcode-back" href="../../../reference/generated/lcms2.spaces.html#lcms2.spaces.ColorSpace.to">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">to</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">ColorSpace</span><span class="p">,</span> <span class="n">array</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Convert values from this space into `target`.</span>
-
-<span class="sd">        .. deprecated:: 0.5</span>
-<span class="sd">            Use ``transform(array, target)`` (note the argument order); ``to`` will be removed in</span>
-<span class="sd">            0.6. Pass a colour space object to `transform` to stay analytic: names that are also</span>
-<span class="sd">            built-in profiles (``"srgb"``, ``"display-p3"``) resolve to the ICC profile there.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        target : str or ColorSpace</span>
-<span class="sd">            A registered name (see `ColorSpace.list`) or a color space instance.</span>
-<span class="sd">        array : array_like, shape (..., n_channels)</span>
-<span class="sd">            Values in this space.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        ndarray, shape (..., target.n_channels)</span>
-<span class="sd">            The converted values.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        TypeError</span>
-<span class="sd">            If `target` names a space that needs constructor arguments.</span>
-
-<span class="sd">        See Also</span>
-<span class="sd">        --------</span>
-<span class="sd">        ColorSpace.transform : The replacement.</span>
-<span class="sd">        """</span>
-        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="s2">"ColorSpace.to(target, array) is deprecated and will be removed in 0.6; "</span>
-            <span class="s2">"use ColorSpace.transform(array, target), passing a space object for the analytic path "</span>
-            <span class="s1">'(names such as "srgb" there mean the built-in ICC profile)'</span><span class="p">,</span>
-            <span class="ne">DeprecationWarning</span><span class="p">,</span>
-            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="n">array</span> <span class="o">=</span> <span class="n">parse_color_text</span><span class="p">(</span><span class="n">array</span><span class="p">)</span>
-        <span class="k">if</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_key</span><span class="p">(</span><span class="n">target</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_REGISTRY</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span>
-            <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">ColorSpace</span><span class="p">))</span>
-        <span class="p">):</span>
-            <span class="kn">from</span><span class="w"> </span><span class="nn">.._convert</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert</span>
-
-            <span class="k">return</span> <span class="n">convert</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-            <span class="n">target_cls</span> <span class="o">=</span> <span class="n">_REGISTRY</span><span class="p">[</span><span class="n">_key</span><span class="p">(</span><span class="n">target</span><span class="p">)]</span>
-            <span class="k">try</span><span class="p">:</span>
-                <span class="n">target</span> <span class="o">=</span> <span class="n">get</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
-            <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">target_cls</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> needs constructor arguments; pass an instance"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
-        <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">array</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">target</span> <span class="ow">is</span> <span class="bp">self</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">.._convert</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert</span>
-
-        <span class="k">return</span> <span class="n">convert</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span></div>
-
-
 <div class="viewcode-block" id="ColorSpace.to_xyz">
 <a class="viewcode-back" href="../../../reference/generated/lcms2.spaces.html#lcms2.spaces.ColorSpace.to_xyz">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_xyz</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
@@ -958,7 +896,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=d9b85e4f"></script>
+</div><script src="../../../_static/documentation_options.js?v=dda85ae5"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
