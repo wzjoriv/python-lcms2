@@ -5,12 +5,13 @@ The `ColorSpace` base class and its registry.
 from __future__ import annotations
 
 import warnings
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from numpy.typing import DTypeLike
 
+from .._channels import check_channel_names, default_channel_names
 from .._parse import parse_color_text
 from ._domain import check_circular_channels, resolve_channels_and_domain
 
@@ -70,6 +71,10 @@ class ColorSpace:
         shared by every channel, or one pair per channel. Defaults to the
         class attribute, ``(0.0, 1.0)``. Values outside it are clamped in a
         saved profile. Each end must be finite and ``lo < hi``.
+    channel_names : sequence of str, optional
+        One name per channel, unique ignoring case. Defaults to the class attribute, and to the
+        conventional names of the ICC data colour space (``"r"``, ``"g"``, ``"b"`` for RGB;
+        ``"ch1"`` to ``"chN"`` when there is none).
 
     Attributes
     ----------
@@ -77,6 +82,9 @@ class ColorSpace:
         Number of device channels.
     device_domain : list of tuple
         One ``(lo, hi)`` pair per channel, whichever form was given.
+    channel_names : tuple of str
+        One name per channel, in channel order; `lcms2.Profile.channel_names` is the profile
+        counterpart, and `lcms2.Profile.device_domain` the counterpart of `device_domain`.
     circular_device_channels : frozenset of int
         Device channels holding an angle; they wrap over their `device_domain` range (0..360 for degrees).
     icc_colour_space_signature : bytes or None
@@ -90,7 +98,8 @@ class ColorSpace:
         `device_domain`.
     ValueError
         If `n_channels` disagrees with `device_domain`, a range is invalid, or
-        `circular_device_channels` names a channel the space does not have.
+        `circular_device_channels` names a channel the space does not have, or `channel_names`
+        has the wrong length, an empty name or two names equal ignoring case.
 
     Examples
     --------
@@ -111,6 +120,7 @@ class ColorSpace:
     icc_colour_space_signature: bytes | None = None
     circular_device_channels: frozenset = frozenset()
     device_domain: tuple | list = (0.0, 1.0)
+    channel_names: Sequence[str] | None = None
     _registry_name: str | None = None
 
     def __init__(
@@ -120,6 +130,7 @@ class ColorSpace:
         from_xyz: Callable | None = None,
         name: str | None = None,
         device_domain: tuple | list | None = None,
+        channel_names: Sequence[str] | None = None,
     ):
         """Create a color space from callables, or as a configured subclass.
 
@@ -140,6 +151,9 @@ class ColorSpace:
             Device value range written to ICC profiles: one ``(lo, hi)`` pair
             shared by every channel, or one pair per channel. Defaults to the
             class attribute, ``(0.0, 1.0)``.
+        channel_names : sequence of str, optional
+            One name per channel, unique ignoring case. Defaults to the class attribute, and to the
+            conventional names of the ICC data colour space.
 
         Raises
         ------
@@ -148,7 +162,8 @@ class ColorSpace:
             callable, or the channel count is neither declared nor implied by
             `device_domain`.
         ValueError
-            If `n_channels` disagrees with `device_domain` or a range is invalid.
+            If `n_channels` disagrees with `device_domain`, a range is invalid, or
+            `channel_names` is not one unique name per channel.
 
         Examples
         --------
@@ -172,6 +187,11 @@ class ColorSpace:
         self.circular_device_channels = check_circular_channels(
             self.circular_device_channels, self.n_channels
         )
+
+        names = channel_names if channel_names is not None else self.channel_names
+        if names is None:
+            names = default_channel_names(self.icc_colour_space_signature, self.n_channels)
+        self.channel_names = check_channel_names(names, self.n_channels)
 
         for direction, given, n_in, n_out in (
             ("to_xyz", to_xyz, self.n_channels, 3),
@@ -198,6 +218,8 @@ class ColorSpace:
         key = cls.__dict__.get("name")
         key = _key(key if isinstance(key, str) else cls.__name__)
         cls._registry_name = key
+        if cls.channel_names is not None:
+            cls.channel_names = check_channel_names(cls.channel_names, cls.n_channels)
         existing = _REGISTRY.get(key)
         redefined = existing is not None and (existing.__module__, existing.__qualname__) == (
             cls.__module__,
@@ -354,7 +376,7 @@ class ColorSpace:
         warnings.warn(
             "ColorSpace.to(target, array) is deprecated and will be removed in 0.6; "
             "use ColorSpace.transform(array, target), passing a space object for the analytic path "
-            "(names such as \"srgb\" there mean the built-in ICC profile)",
+            '(names such as "srgb" there mean the built-in ICC profile)',
             DeprecationWarning,
             stacklevel=2,
         )

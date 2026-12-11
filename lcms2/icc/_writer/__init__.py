@@ -9,12 +9,15 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from ..._channels import default_channel_names
 from ..._device_range import INK_SIGNATURES, is_unit_domain, pack_circular_channels, pack_device_domain
 from ..._errors import ICCWriteError
 from ...colorimetry import D50
+from .._io import colorant_tags
 from .._io import tagtypes as tt
 from .._io.constants import CLASS_COLORSPACE, CLASS_DISPLAY, CLASS_INPUT, CS_GRAY, CS_RGB, CS_XYZ
 from .._io.profile import ICCProfile
+from .._pcs import encode_xyz_pcs
 from .clut import write_clut
 from .context import Context
 from .lut import write_exact_lut
@@ -63,6 +66,27 @@ def _colour_space_signature(colorspace: ColorSpace) -> bytes:
     if n <= 15:
         return f"{n:X}CLR".encode("ascii")
     raise ICCWriteError(f"ICC supports at most 15 device channels, got {n}")
+
+
+def _write_colorant_table(
+    colorspace: ColorSpace, domain: Sequence[tuple[float, float]], tags: dict, notes: list
+) -> None:
+    """Store custom channel names of an ``nCLR`` space in a ``clrt`` tag, each colorant at its PCS XYZ."""
+    signature = _colour_space_signature(colorspace)
+    n = colorspace.n_channels
+    names = tuple(colorspace.channel_names)
+    if not signature.endswith(b"CLR") or names == default_channel_names(signature, n):
+        return
+    lo, hi = np.asarray(domain, dtype=np.float64).T
+    full = np.where(np.eye(n, dtype=bool), hi, lo)
+    xyz = np.nan_to_num(colorspace.to_xyz(full))
+    codes = np.rint(encode_xyz_pcs(xyz) * 65535.0).astype(int)
+    try:
+        tags[b"clrt"] = colorant_tags.encode_colorant_table(zip(names, codes.tolist(), strict=True))
+    except ValueError as e:
+        notes.append(f"channel_names not stored in a 'clrt' tag: {e}")
+        return
+    notes.append(f"channel_names {list(names)} stored in a 'clrt' tag")
 
 
 def _text_tags(description: str, copyright: str, version_major: int) -> dict:
@@ -215,6 +239,8 @@ def write_icc_bytes(
     if circular:
         tags[b"crsC"] = pack_circular_channels(circular)
         notes.append(f"circular device channel(s) {circular} stored in a 'crsC' tag")
+
+    _write_colorant_table(colorspace, ctx.domain, tags, notes)
 
     raw = ICCProfile.build_bytes(
         version=version,

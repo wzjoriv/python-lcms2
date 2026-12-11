@@ -28,6 +28,7 @@ class OKLChSpace(ColorSpace):
 
     name = "oklch"
     icc_colour_space_signature = b"3CLR"
+    channel_names = ("l", "c", "h")
     circular_device_channels = frozenset({2})
     device_domain = [(0.0, 1.0), (0.0, 0.5), (0.0, 360.0)]
 

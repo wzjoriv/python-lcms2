@@ -63,6 +63,23 @@ Tags: ``tags``, ``has_tag(sig)``, ``read_tag_raw(sig)``, ``write_tag_raw(sig, da
 Capabilities: ``is_matrix_shaper``, ``is_clut(intent, direction)``, ``is_intent_supported(intent)``,
 ``supported_intents``, ``black_point(intent)``, ``tac`` (total area coverage), ``named_colors``.
 
+Channels
+~~~~~~~~
+
+``channel_names`` gives one name per device channel: the names in the profile's ``clrt`` colorant table, or the
+conventional ones of its color space (``r, g, b``, ``c, m, y, k``, ``l, a, b``, ``gray``, ``ch1`` to ``chN``).
+``colorant_table()`` returns the ``(name, pcs)`` pairs (``output=True`` reads the ``clro`` table of a device link), and
+``device_domain`` the ``(lo, hi)`` range of each channel in the float values ``transform`` takes: 0 to 1, ink (CMY,
+CMYK, nCLR) 0 to 100, Lab L 0 to 100 and a, b -128 to 127, XYZ 0 to 1.99997, or the ``crsD`` ranges of a generated
+profile.
+
+.. code-block:: python
+
+   >>> lcms2.Profile("FOGRA39L_coated.icc").channel_names
+   ('c', 'm', 'y', 'k')
+   >>> lcms2.Profile("Lab").device_domain
+   [(0.0, 100.0), (-128.0, 127.0), (-128.0, 127.0)]
+
 Saving
 ------
 

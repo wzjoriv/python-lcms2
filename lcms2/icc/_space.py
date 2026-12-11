@@ -10,9 +10,11 @@ from typing import Any
 
 import numpy as np
 
+from .._channels import check_channel_names, default_channel_names
 from .._device_range import from_unit, is_ink_signature, split_domain, to_unit
 from .._errors import ICCParseError
 from ..spaces import ColorSpace
+from ._io import colorant_tags
 from ._io import tagtypes as tt
 from ._io.profile import ICCProfile
 from ._reader import build_transform, read_circular_channels, read_device_domain
@@ -37,6 +39,9 @@ class ICCSpace(ColorSpace):
         The profile's description text.
     kind : str
         ``'matrix_trc'``, ``'gray_trc'`` or ``'lut'``.
+    channel_names : tuple of str
+        The names in the profile's ``clrt`` colorant table, or the conventional names of its data
+        colour space when it has none or the table is not one unique name per channel.
 
     Raises
     ------
@@ -105,10 +110,22 @@ class ICCSpace(ColorSpace):
                 from_xyz=from_xyz,
                 name=self.description or header.data_colour_space.decode("ascii", errors="replace").strip(),
                 device_domain=domain,
+                channel_names=self._channel_names(built.n_channels),
             )
         except ValueError as e:
             raise ICCParseError(f"invalid device range or circular channels: {e}") from e
         self.icc_colour_space_signature = header.data_colour_space
+
+    def _channel_names(self, n_channels: int) -> tuple[str, ...]:
+        body = self.icc.get_tag(b"clrt")
+        if body is not None:
+            try:
+                return check_channel_names(
+                    [n for n, _ in colorant_tags.decode_colorant_table(body)], n_channels
+                )
+            except (ICCParseError, ValueError):
+                pass
+        return default_channel_names(self.icc.header.data_colour_space, n_channels)
 
     def _read_description(self) -> str | None:
         body = self.icc.get_tag(b"desc")

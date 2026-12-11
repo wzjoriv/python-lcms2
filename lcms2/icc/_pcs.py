@@ -6,7 +6,9 @@ from __future__ import annotations
 
 import numpy as np
 
-__all__ = ["decode_lab_pcs", "encode_lab_pcs"]
+from .._device_range import MAX_ENCODEABLE_XYZ
+
+__all__ = ["decode_lab_pcs", "decode_xyz_pcs", "encode_lab_pcs", "encode_xyz_pcs"]
 
 _LEGACY16_SCALE = 65535.0 / 65280.0
 
@@ -60,3 +62,43 @@ def encode_lab_pcs(lab: np.ndarray, legacy16: bool = False) -> np.ndarray:
     if legacy16:
         e = e / _LEGACY16_SCALE
     return np.clip(e, 0.0, 1.0)
+
+
+def decode_xyz_pcs(encoded01: np.ndarray) -> np.ndarray:
+    """Decode ICC XYZ PCS values stored in [0, 1] into real XYZ.
+
+    Parameters
+    ----------
+    encoded01 : ndarray, shape (..., 3)
+        Encoded (X, Y, Z) values in [0, 1], where 1 is 0xFFFF.
+
+    Returns
+    -------
+    ndarray, shape (..., 3)
+        X, Y, Z values, up to 1 + 32767/32768 (the encoding of 0xFFFF).
+
+    See Also
+    --------
+    encode_xyz_pcs : The inverse.
+    """
+    return np.asarray(encoded01, dtype=np.float64) * MAX_ENCODEABLE_XYZ
+
+
+def encode_xyz_pcs(xyz: np.ndarray) -> np.ndarray:
+    """Encode real XYZ values into ICC XYZ PCS values in [0, 1].
+
+    Parameters
+    ----------
+    xyz : ndarray, shape (..., 3)
+        X, Y, Z values.
+
+    Returns
+    -------
+    ndarray, shape (..., 3)
+        Encoded values, clipped to [0, 1].
+
+    See Also
+    --------
+    decode_xyz_pcs : The inverse.
+    """
+    return np.clip(np.asarray(xyz, dtype=np.float64) / MAX_ENCODEABLE_XYZ, 0.0, 1.0)
