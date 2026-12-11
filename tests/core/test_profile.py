@@ -193,3 +193,17 @@ def test_from_space_duck_typed():
     assert lcms2.Profile.from_space(FakeSpace()).color_space == "RGB"
     with pytest.raises(TypeError, match="to_icc_profile"):
         lcms2.Profile.from_space(object())
+
+
+def test_to_bytes_is_stable_after_use():
+    data = bytearray(lcms2.Profile("Coated CMYK").to_bytes()) + bytes(64)
+    data[0:4] = len(data).to_bytes(4, "big")
+    data = bytes(data)
+    p = lcms2.Profile.from_bytes(data)
+    p.transform(np.zeros((1, 4)), "sRGB")
+    p.colorant_table()
+    assert p.to_bytes() == data
+    assert lcms2.Profile(data).to_bytes() == data
+    assert lcms2.Profile(p).to_bytes() == data
+    p.description = "changed"
+    assert p.to_bytes() != data and lcms2.Profile.from_bytes(p.to_bytes()).description == "changed"
