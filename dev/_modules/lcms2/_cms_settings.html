@@ -240,9 +240,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.parse_colors.html">lcms2.parse_colors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.to_hex.html">lcms2.to_hex</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.set_alarm_codes.html">lcms2.set_alarm_codes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.get_alarm_codes.html">lcms2.get_alarm_codes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
@@ -283,12 +281,11 @@
         <article role="main" id="furo-main-content">
           <h1>Source code for lcms2._cms_settings</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""</span>
-<span class="sd">Process-wide Little CMS settings: alarm codes, adaptation state and the available intents.</span>
+<span class="sd">Process-wide Little CMS settings: adaptation state and the available intents.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
@@ -297,21 +294,18 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_lcms2</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorSpaceSignature</span><span class="p">,</span> <span class="n">Intent</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"get_alarm_codes"</span><span class="p">,</span> <span class="s2">"set_adaptation_state"</span><span class="p">,</span> <span class="s2">"set_alarm_codes"</span><span class="p">,</span> <span class="s2">"supported_intents"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"set_adaptation_state"</span><span class="p">,</span> <span class="s2">"supported_intents"</span><span class="p">]</span>
 
 <span class="n">_DEFAULT_ALARM</span> <span class="o">=</span> <span class="p">{</span>
     <span class="n">ColorSpaceSignature</span><span class="o">.</span><span class="n">RGB</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
     <span class="n">ColorSpaceSignature</span><span class="o">.</span><span class="n">CMY</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
     <span class="n">ColorSpaceSignature</span><span class="o">.</span><span class="n">CMYK</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
 <span class="p">}</span>
-<span class="n">_global_alarm_set</span> <span class="o">=</span> <span class="kc">False</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">alarm_codes</span><span class="p">(</span><span class="n">alarm</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">space</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""16-bit alarm codes for one transform; None keeps the codes from `set_alarm_codes`."""</span>
+<span class="w">    </span><span class="sd">"""16-bit alarm codes for one transform; None uses the default colour for the space."""</span>
     <span class="k">if</span> <span class="n">alarm</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">_global_alarm_set</span><span class="p">:</span>
-            <span class="k">return</span> <span class="kc">None</span>
         <span class="n">alarm</span> <span class="o">=</span> <span class="n">_DEFAULT_ALARM</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">space</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">alarm</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
@@ -351,75 +345,6 @@
         <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
             <span class="n">out</span><span class="p">[</span><span class="n">code</span><span class="p">]</span> <span class="o">=</span> <span class="n">desc</span>
     <span class="k">return</span> <span class="n">out</span></div>
-
-
-
-<div class="viewcode-block" id="get_alarm_codes">
-<a class="viewcode-back" href="../../reference/generated/lcms2.get_alarm_codes.html#lcms2.get_alarm_codes">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_alarm_codes</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""The 16 gamut-check alarm values (process-wide), in 16-bit output encoding.</span>
-
-<span class="sd">    .. deprecated:: 0.5</span>
-<span class="sd">        Pass ``alarm=`` to :class:`Transform` or :func:`convert` instead.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    tuple of int</span>
-<span class="sd">        The alarm value of each of the 16 output channels.</span>
-
-<span class="sd">    See Also</span>
-<span class="sd">    --------</span>
-<span class="sd">    set_alarm_codes : Change the alarm values.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; import lcms2</span>
-<span class="sd">    &gt;&gt;&gt; import warnings</span>
-<span class="sd">    &gt;&gt;&gt; with warnings.catch_warnings():</span>
-<span class="sd">    ...     warnings.simplefilter("ignore", DeprecationWarning)</span>
-<span class="sd">    ...     len(lcms2.get_alarm_codes())</span>
-<span class="sd">    16</span>
-<span class="sd">    """</span>
-    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-        <span class="s2">"get_alarm_codes() is deprecated; pass alarm= to Transform or convert"</span><span class="p">,</span>
-        <span class="ne">DeprecationWarning</span><span class="p">,</span>
-        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="k">return</span> <span class="n">_lcms2</span><span class="o">.</span><span class="n">get_alarm_codes</span><span class="p">()</span></div>
-
-
-
-<div class="viewcode-block" id="set_alarm_codes">
-<a class="viewcode-back" href="../../reference/generated/lcms2.set_alarm_codes.html#lcms2.set_alarm_codes">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">set_alarm_codes</span><span class="p">(</span><span class="n">codes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Set the gamut-check alarm values (process-wide) for transforms without their own ``alarm``.</span>
-
-<span class="sd">    .. deprecated:: 0.5</span>
-<span class="sd">        Pass ``alarm=`` to :class:`Transform` or :func:`convert` instead.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    codes : sequence of int</span>
-<span class="sd">        The alarm value of each output channel, in 16-bit encoding.</span>
-
-<span class="sd">    See Also</span>
-<span class="sd">    --------</span>
-<span class="sd">    get_alarm_codes : Read the current alarm values.</span>
-<span class="sd">    Transform : Its ``alarm`` keyword sets the colour per transform.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; import lcms2</span>
-<span class="sd">    &gt;&gt;&gt; proof = lcms2.Transform("Rec.2020", "Rec.2020", proof="sRGB", gamut_check=True, alarm=(1, 0, 1))</span>
-<span class="sd">    """</span>
-    <span class="k">global</span> <span class="n">_global_alarm_set</span>
-    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-        <span class="s2">"set_alarm_codes() is deprecated; pass alarm= to Transform or convert"</span><span class="p">,</span>
-        <span class="ne">DeprecationWarning</span><span class="p">,</span>
-        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">_lcms2</span><span class="o">.</span><span class="n">set_alarm_codes</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">codes</span><span class="p">))</span>
-    <span class="n">_global_alarm_set</span> <span class="o">=</span> <span class="kc">True</span></div>
 
 
 
