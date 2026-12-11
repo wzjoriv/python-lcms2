@@ -31,7 +31,7 @@ class Gamma18(ColorSpace):
     n_channels = 3
 
     def to_xyz(self, rgb):
-        return (rgb ** 1.8) @ M.T
+        return (rgb**1.8) @ M.T
 
     def from_xyz(self, xyz):
         return np.clip(xyz @ M_inv.T, 0, None) ** (1 / 1.8)
