@@ -14,6 +14,7 @@ from .._io.constants import CS_XYZ
 from .._reader import XYZ_U1F15_SCALE, LutStage
 from . import curves as cv
 from .context import Context
+from .hue import encodable, hue_b2a
 from .lut import encode_lut_tag
 from .prefix import prefix_b2a
 from .sampling import sample_grid
@@ -96,6 +97,18 @@ def _b2a_error(ctx: Context, raw: bytes) -> float:
     return float(np.percentile(np.where(np.isfinite(err), err, np.inf), 99))
 
 
+def _b2a_hue_error(ctx: Context, raw: bytes) -> float:
+    """`_b2a_error` with hue blended along the circle (as `~lcms2.Transform` does for profiles
+    with a ``crsC`` tag), over the samples that PCS XYZ can encode.
+    """
+    stage = LutStage(raw, CS_XYZ, True, frozenset(ctx.periods))
+    xyz = encodable(ctx)[:2048]
+    got = call(ctx.fwd, stage(stage.encode_pcs(xyz)))
+    expected = call(ctx.fwd, np.clip(np.nan_to_num(call(ctx.bwd, xyz)), 0.0, 1.0))
+    err = np.abs(got - expected)
+    return float(np.percentile(np.where(np.isfinite(err), err, np.inf), 99))
+
+
 def write_clut(ctx: Context, tags: dict, notes: list, a2b_only: bool = False) -> None:
     """Write sampled A2B0/B2A0 lookup tables for any space."""
     a2b_grid = ctx.grid_size or _A2B_GRID.get(ctx.n, _A2B_GRID_DEFAULT)
@@ -164,5 +177,9 @@ def write_clut(ctx: Context, tags: dict, notes: list, a2b_only: bool = False) ->
         if shaper is not None and _b2a_error(ctx, shaper) <= _b2a_error(ctx, tags[b"B2A0"]):
             tags[b"B2A0"] = shaper
             notes.append("B2A0 holds the leading matrix/curve stage of from_xyz exactly before its CLUT")
+        polar = hue_b2a(ctx, b2a_grid)
+        if polar is not None and _b2a_hue_error(ctx, polar) < _b2a_hue_error(ctx, tags[b"B2A0"]):
+            tags[b"B2A0"] = polar
+            notes.append("B2A0 samples a CIELab grid with the hue seam between nodes")
     shaping = "cube-root-shaped " if use_shaping else ""
     notes.append(f"sampled onto a {shaping}{a2b_grid}^{ctx.n} A2B0 grid and a {b2a_grid}^3 B2A0 grid")

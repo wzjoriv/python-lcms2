@@ -6,7 +6,8 @@ import numpy as np
 import pytest
 
 from lcms2 import Intent, Profile, Transform
-from lcms2.spaces import cmyk, hsv, oklab, srgb
+from lcms2.icc._io.profile import ICCProfile
+from lcms2.spaces import cmyk, hsv, lch, oklab, oklch, srgb
 
 
 def _rgb():
@@ -70,3 +71,31 @@ def test_perceptual_matches_colorimetric_from_srgb(space):
 def test_version2_cmyk_accuracy():
     data = cmyk.to_icc_profile(version=2)["bytes"]
     assert np.percentile(_errors(cmyk, Profile.from_bytes(data)), 99) < 0.004
+
+
+def _without_circular_tag(data):
+    parsed = ICCProfile.from_bytes(data)
+    h = parsed.header
+    return ICCProfile.build_bytes(
+        version=h.version,
+        device_class=h.device_class,
+        data_colour_space=h.data_colour_space,
+        pcs=h.pcs,
+        rendering_intent=h.rendering_intent,
+        tags={sig: body for sig, body in parsed.tags.items() if sig != b"crsC"},
+    )
+
+
+@pytest.mark.parametrize(
+    ("space", "p99", "worst", "p99_plain"),
+    [(lch, 0.006, 0.02, 0.01), (oklch, 0.012, 0.04, 0.025)],
+    ids=["lch", "oklch"],
+)
+def test_hue_seam_stays_between_grid_nodes(space, p99, worst, p99_plain):
+    data = Profile.from_space(space).to_bytes()
+    chromatic = np.delete(np.arange(len(_rgb())), [6, 7])
+    err = _errors(space, Profile.from_bytes(data))[chromatic]
+    assert np.percentile(err, 99) < p99
+    assert err.max() < worst
+    plain = _errors(space, Profile.from_bytes(_without_circular_tag(data)))
+    assert np.percentile(plain, 99) < p99_plain
