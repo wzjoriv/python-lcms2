@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..colorimetry import as_float_array
 from ._base import ColorSpace
 from ._srgb import srgb
 
@@ -33,7 +34,7 @@ class CMYKSpace(ColorSpace):
     device_domain = [(0.0, 100.0)] * 4
 
     def to_xyz(self, cmyk: np.ndarray) -> np.ndarray:
-        cmyk = np.asarray(cmyk, dtype=np.float64) / 100.0
+        cmyk = as_float_array(cmyk) / 100.0
         k = 1.0 - cmyk[..., 3]
         rgb = np.stack([(1.0 - cmyk[..., i]) * k for i in range(3)], axis=-1)
         return srgb.to_xyz(rgb)

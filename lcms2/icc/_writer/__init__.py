@@ -112,13 +112,6 @@ def _fallback_reasons(ctx: Context, forced: bool) -> list:
     ]
 
 
-def _require_traceable(ctx: Context) -> None:
-    """Raise `ICCWriteError` naming why `to_xyz`/`from_xyz` cannot be traced, if they cannot."""
-    ctx.fwd_root, ctx.bwd_root  # noqa: B018 - runs the tracer and records failures
-    if ctx.trace_failures:
-        raise ICCWriteError("cannot write an exact profile: " + "; ".join(ctx.trace_failures.values()))
-
-
 def _write_tables(ctx: Context, tags: dict, notes: list, force_clut: bool, strict: bool) -> str:
     """Write A2B0/B2A0 (or the matrix/TRC tags) for `ctx` and return the method name."""
     method = None
@@ -177,9 +170,9 @@ def write_icc_bytes(
     force_clut : bool, optional
         Always write sampled CLUTs. Defaults to False.
     strict : bool, optional
-        Require an exact profile built from traced functions: raise `ICCWriteError`, naming the
-        operation that could not be traced, instead of falling back to sampled CLUTs (or to
-        probing the functions numerically). Defaults to False.
+        Require an exact profile (traced, or found by probing the functions numerically and
+        verified): raise `ICCWriteError`, naming the operation that could not be traced,
+        instead of falling back to sampled CLUTs. Defaults to False.
 
     Returns
     -------
@@ -217,8 +210,6 @@ def write_icc_bytes(
         write_clut(ctx, tags, notes, a2b_only=True)
         notes.append(f"A2B0 only (an input profile): {ctx.one_way}")
         method = "clut_fallback"
-    elif strict and not force_clut:
-        _require_traceable(ctx)
     if method is None:
         method = _write_tables(ctx, tags, notes, force_clut, strict)
     if ctx.major == 4 and ctx.one_way is None and method not in ("exact_matrix_trc", "exact_gray_trc"):

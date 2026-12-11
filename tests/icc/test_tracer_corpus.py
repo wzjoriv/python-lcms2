@@ -1090,7 +1090,7 @@ UNTRACEABLE = [
     ("tolist_call", _tolist_call, _inverse, ".tolist()"),
     ("unpack_by_iteration", _unpack_by_iteration, _inverse, "iterating"),
     ("comprehension_over_array", _comprehension_over_array, _inverse, "iterating"),
-    ("random_module_function", _random_numbers, _inverse, "np.random.random"),
+    ("random_module_function", _random_numbers, _inverse, "different results"),
     ("random_generator_state", _random_generator, _inverse, "different results"),
     ("colorsys_library", _colorsys_library, _inverse, "branching"),
     ("boolean_mask_assignment", _mask_assignment, _inverse, "boolean-mask"),

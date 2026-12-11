@@ -83,6 +83,7 @@ class TracedArray:
     """Placeholder array whose last axis holds symbolic channels."""
 
     __array_priority__ = 1000
+    _lcms2_traced = True
 
     def __init__(self, node: Node, moved: bool = False):
         self.node = node
@@ -294,6 +295,12 @@ class TracedArray:
 
     def __invert__(self) -> TracedArray:
         return elementwise("logical_not", self)
+
+    def __array__(self, *args: Any, **kwargs: Any) -> NoReturn:
+        raise TraceAbort(
+            "np.asarray/np.array/np.vectorize turned a traced value into a plain array; "
+            "ColorSpace already passes float64 arrays to to_xyz/from_xyz, so drop the conversion"
+        )
 
     def __hash__(self) -> int:
         return id(self)

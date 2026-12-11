@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from ..colorimetry import D50
+from ..colorimetry import D50, as_float_array
 from ._base import ColorSpace
 
 
@@ -71,13 +71,13 @@ class GraySpace(ColorSpace):
         super().__init__(**kwargs)
 
     def to_xyz(self, gray: np.ndarray) -> np.ndarray:
-        gray = np.asarray(gray, dtype=np.float64)
+        gray = as_float_array(gray)
         with np.errstate(invalid="ignore"):
             y = np.power(gray[..., 0], self.gamma)
         return y[..., None] * self.white
 
     def from_xyz(self, xyz: np.ndarray) -> np.ndarray:
-        xyz = np.asarray(xyz, dtype=np.float64)
+        xyz = as_float_array(xyz)
         with np.errstate(invalid="ignore"):
             return np.power(xyz[..., 1:2] / self.white[1], 1.0 / self.gamma)
 

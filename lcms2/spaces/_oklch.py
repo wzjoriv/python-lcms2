@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..colorimetry import lab_to_lch, lch_to_lab
+from ..colorimetry import as_float_array, lab_to_lch, lch_to_lab
 from ._base import ColorSpace
 from ._oklab import oklab
 
@@ -33,7 +33,7 @@ class OKLChSpace(ColorSpace):
     device_domain = [(0.0, 1.0), (0.0, 0.5), (0.0, 360.0)]
 
     def to_xyz(self, oklch: np.ndarray) -> np.ndarray:
-        return oklab.to_xyz(lch_to_lab(np.asarray(oklch, dtype=np.float64)))
+        return oklab.to_xyz(lch_to_lab(as_float_array(oklch)))
 
     def from_xyz(self, xyz: np.ndarray) -> np.ndarray:
         return lab_to_lch(oklab.from_xyz(xyz))

@@ -277,3 +277,59 @@ def test_random_spaces_write_and_reload():
             if keep.any():
                 err = np.abs(expected[keep] - got[keep])
                 assert np.percentile(err, 95) <= 5e-3 * max(1.0, np.abs(expected[keep]).max())
+
+
+def test_tracing_leaves_numpy_untouched():
+    seen = {}
+
+    def fn(x):
+        seen["asarray"], seen["random"] = np.asarray, np.random.random
+        return x * 2.0
+
+    trace_function(fn, 3)
+    assert seen["asarray"] is np.asarray and seen["random"] is np.random.random
+
+
+def test_other_threads_use_numpy_freely_during_a_trace():
+    import threading
+
+    started, release, errors = threading.Event(), threading.Event(), []
+
+    def slow(x):
+        started.set()
+        release.wait(5)
+        return x * 2.0
+
+    def other():
+        started.wait(5)
+        try:
+            np.random.random(3), np.asarray([1.0]), np.vectorize(abs)([-1.0])
+        except Exception as e:  # noqa: BLE001
+            errors.append(e)
+        release.set()
+
+    thread = threading.Thread(target=other)
+    thread.start()
+    trace_function(slow, 3)
+    thread.join()
+    assert not errors
+
+
+@pytest.mark.parametrize(
+    "fn",
+    [
+        lambda x: np.asarray(x, dtype=np.float64) ** 2.2,
+        lambda x: np.array(x) ** 2.2,
+        lambda x: np.vectorize(lambda v: v)(x),
+    ],
+)
+def test_conversion_to_a_plain_array_aborts_with_advice(fn):
+    with pytest.raises(TraceAbort, match="plain array"):
+        trace_function(fn, 3)
+
+
+def test_as_float_array_passes_traced_values():
+    from lcms2.colorimetry import as_float_array
+
+    root, width = trace_function(lambda x: as_float_array(x) ** 2.0, 3)
+    assert width == 3

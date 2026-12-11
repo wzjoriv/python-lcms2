@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..colorimetry import as_float_array
 from ._base import ColorSpace
 from ._hsv import hsv_to_rgb, rgb_to_hsv
 from ._srgb import srgb
@@ -36,7 +37,7 @@ class HWBSpace(ColorSpace):
     device_domain = [(0.0, 360.0), (0.0, 1.0), (0.0, 1.0)]
 
     def to_xyz(self, hwb: np.ndarray) -> np.ndarray:
-        hwb = np.asarray(hwb, dtype=np.float64)
+        hwb = as_float_array(hwb)
         w, bl = hwb[..., 1], hwb[..., 2]
         total = w + bl
         norm = np.where(total > 1.0, total, 1.0)

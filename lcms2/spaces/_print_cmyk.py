@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 
 from .._data import CMYK_SPACES
-from ..colorimetry import D50, xyz_to_lab
+from ..colorimetry import D50, as_float_array, xyz_to_lab
 from ._base import ColorSpace
 from ._press import INKS, PressModel
 
@@ -132,12 +132,12 @@ class PrintCMYKSpace(ColorSpace):
             self.name = condition
 
     def to_xyz(self, cmyk: np.ndarray) -> np.ndarray:
-        cmyk = np.asarray(cmyk, dtype=np.float64)
+        cmyk = as_float_array(cmyk)
         flat = cmyk.reshape(-1, 4) / 100.0
         return (self.model.reflectance(flat) * D50).reshape(cmyk.shape[:-1] + (3,))
 
     def from_xyz(self, xyz: np.ndarray) -> np.ndarray:
-        xyz = np.asarray(xyz, dtype=np.float64)
+        xyz = as_float_array(xyz)
         ink = self.model.separate(xyz_to_lab(xyz.reshape(-1, 3))) * 100.0
         return ink.reshape(xyz.shape[:-1] + (4,))
 

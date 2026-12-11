@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from ..colorimetry import D50
+from ..colorimetry import D50, as_float_array
 from ._base import ColorSpace
 
 
@@ -71,12 +71,12 @@ class LogGraySpace(ColorSpace):
         super().__init__(**kwargs)
 
     def to_xyz(self, gray: np.ndarray) -> np.ndarray:
-        gray = np.asarray(gray, dtype=np.float64)
+        gray = as_float_array(gray)
         y = self.black * np.power(1.0 / self.black, gray[..., 0])
         return y[..., None] * self.white
 
     def from_xyz(self, xyz: np.ndarray) -> np.ndarray:
-        xyz = np.asarray(xyz, dtype=np.float64)
+        xyz = as_float_array(xyz)
         y = xyz[..., 1:2] / self.white[1]
         with np.errstate(invalid="ignore", divide="ignore"):
             return np.log(y / self.black) / np.log(1.0 / self.black)
