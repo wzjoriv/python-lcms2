@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="lcms2.spaces" href="lcms2.spaces.html"><link rel="prev" title="lcms2.set_adaptation_state" href="lcms2.set_adaptation_state.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>lcms2.colorimetry - python-lcms2 0.6.0</title>
+        <title>lcms2.colorimetry - python-lcms2 0.7.0</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -168,7 +168,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">python-lcms2 0.6.0</div></a>
+      <a href="../../index.html"><div class="brand">python-lcms2 0.7.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -189,10 +189,10 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">python-lcms2 0.6.0</span>
+  <span class="sidebar-brand-text">python-lcms2 0.7.0</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.6.0</span>
+  <span class="sidebar-versions-label">0.7.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
@@ -452,6 +452,27 @@ Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;a
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2.colorimetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">D50</span><span class="p">,</span> <span class="n">D65</span><span class="p">,</span> <span class="n">adaptation_matrix</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">adaptation_matrix</span><span class="p">(</span><span class="n">D65</span><span class="p">,</span> <span class="n">D50</span><span class="p">)</span> <span class="o">@</span> <span class="n">D65</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 <span class="go">[0.9642, 1.0, 0.8249]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="lcms2.colorimetry.as_float_array">
+<span class="sig-name descname"><span class="pre">as_float_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../../_modules/lcms2/colorimetry/_core.html#as_float_array"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.colorimetry.as_float_array" title="Link to this definition">¶</a></dt>
+<dd><p><cite>x</cite> as a float64 array, with traced placeholders passed through unchanged.</p>
+<p>Use it instead of <code class="docutils literal notranslate"><span class="pre">np.asarray(x,</span> <span class="pre">dtype=np.float64)</span></code> in <code class="docutils literal notranslate"><span class="pre">to_xyz</span></code>/<code class="docutils literal notranslate"><span class="pre">from_xyz</span></code> helpers so
+that ICC authoring can trace them into an exact profile.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (<em>array_like</em>) – Values to convert.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ndarray</em> – <cite>x</cite> as float64, or <cite>x</cite> itself when it is a placeholder being traced.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">as_float_array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span><span class="o">.</span><span class="n">dtype</span>
+<span class="go">dtype('float64')</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -798,6 +819,7 @@ Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;a
 </li>
 <li><a class="reference internal" href="#lcms2.colorimetry.adapt"><code class="docutils literal notranslate"><span class="pre">adapt()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.colorimetry.adaptation_matrix"><code class="docutils literal notranslate"><span class="pre">adaptation_matrix()</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.colorimetry.as_float_array"><code class="docutils literal notranslate"><span class="pre">as_float_array()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.colorimetry.delta_e"><code class="docutils literal notranslate"><span class="pre">delta_e()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.colorimetry.lab_to_lch"><code class="docutils literal notranslate"><span class="pre">lab_to_lch()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.colorimetry.lab_to_xyz"><code class="docutils literal notranslate"><span class="pre">lab_to_xyz()</span></code></a></li>
@@ -818,7 +840,7 @@ Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;a
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=dda85ae5"></script>
+</div><script src="../../_static/documentation_options.js?v=b9678aa1"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

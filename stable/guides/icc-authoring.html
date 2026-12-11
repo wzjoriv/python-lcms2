@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Colorimetry" href="colorimetry.html"><link rel="prev" title="Color spaces" href="spaces.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>ICC authoring - python-lcms2 0.6.0</title>
+        <title>ICC authoring - python-lcms2 0.7.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -168,7 +168,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">python-lcms2 0.6.0</div></a>
+      <a href="../index.html"><div class="brand">python-lcms2 0.7.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -189,10 +189,10 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">python-lcms2 0.6.0</span>
+  <span class="sidebar-brand-text">python-lcms2 0.7.0</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.6.0</span>
+  <span class="sidebar-versions-label">0.7.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../search.html" role="search">
@@ -302,21 +302,37 @@ recorded graph is then matched against ICC building blocks, in order of exactnes
 <li><p><strong>CLUT fallback</strong>: a sampled grid, used when nothing exact fits.</p></li>
 </ol>
 <p>The result is verified by evaluating the written profile against your functions.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">info</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">spaces</span><span class="o">.</span><span class="n">oklab</span><span class="o">.</span><span class="n">to_icc_profile</span><span class="p">()</span>
-<span class="n">info</span><span class="p">[</span><span class="s2">"method"</span><span class="p">],</span> <span class="n">info</span><span class="p">[</span><span class="s2">"notes"</span><span class="p">]</span>          <span class="c1"># which representation was chosen, and why</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">spaces</span><span class="o">.</span><span class="n">oklab</span><span class="o">.</span><span class="n">to_icc_profile</span><span class="p">()</span>
+<span class="n">result</span><span class="o">.</span><span class="n">method</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">notes</span>          <span class="c1"># which representation was chosen, and why</span>
+<span class="n">result</span><span class="o">.</span><span class="n">data</span>                          <span class="c1"># the profile bytes (also bytes(result))</span>
+<span class="n">result</span><span class="o">.</span><span class="n">sampled_error</span>                 <span class="c1"># measured error of sampled tables, None when exact</span>
 </pre></div>
 </div>
-<p>When a function cannot be traced (Python <code class="docutils literal notranslate"><span class="pre">if</span></code> on array values, <code class="docutils literal notranslate"><span class="pre">float(x)</span></code>, iteration, calls into other
-libraries), the writer falls back to a CLUT and says why in <code class="docutils literal notranslate"><span class="pre">notes</span></code>. Pass <code class="docutils literal notranslate"><span class="pre">strict=True</span></code> to get an
-<code class="docutils literal notranslate"><span class="pre">ICCWriteError</span></code> instead.</p>
+<p><code class="docutils literal notranslate"><span class="pre">to_icc_profile</span></code> returns an <a class="reference internal" href="../reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteResult" title="lcms2.icc.ICCWriteResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ICCWriteResult</span></code></a>. Indexing it like the dict it used to be
+(<code class="docutils literal notranslate"><span class="pre">result[&quot;bytes&quot;]</span></code>) still works in this release but issues a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>.</p>
+</section>
+<section id="writing-traceable-functions">
+<h2>Writing traceable functions<a class="headerlink" href="#writing-traceable-functions" title="Link to this heading">¶</a></h2>
+<p>Tracing never patches NumPy: the tracing array records the NumPy functions, ufuncs and operators applied
+to it, so other threads are unaffected. <code class="docutils literal notranslate"><span class="pre">ColorSpace</span></code> already passes <code class="docutils literal notranslate"><span class="pre">float64</span></code> arrays to <code class="docutils literal notranslate"><span class="pre">to_xyz</span></code> and
+<code class="docutils literal notranslate"><span class="pre">from_xyz</span></code>, so they need no conversion of their own. Anything that turns the input into a plain array
+stops the trace: <code class="docutils literal notranslate"><span class="pre">np.asarray(x)</span></code>, <code class="docutils literal notranslate"><span class="pre">np.array(x)</span></code>, <code class="docutils literal notranslate"><span class="pre">np.vectorize</span></code>, <code class="docutils literal notranslate"><span class="pre">float(x)</span></code>, Python <code class="docutils literal notranslate"><span class="pre">if</span></code> on
+array values, iteration, or calls into other libraries. Helpers that must accept lists as well can use
+<a class="reference internal" href="../reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.as_float_array" title="lcms2.colorimetry.as_float_array"><code class="xref py py-func docutils literal notranslate"><span class="pre">lcms2.colorimetry.as_float_array()</span></code></a>, which passes the tracing array through.</p>
+<p>When a function cannot be traced, the writer still finds per-channel curves and matrices by probing the
+function numerically (those profiles stay exact); anything else becomes denser sampled tables. Sampled
+tables written because of a tracing failure issue an <code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.ICCWriteWarning</span></code> naming the operation,
+and <code class="docutils literal notranslate"><span class="pre">result.sampled_error</span></code> and <code class="docutils literal notranslate"><span class="pre">notes</span></code> give their measured XYZ error. Pass <code class="docutils literal notranslate"><span class="pre">strict=True</span></code> to get an
+<code class="docutils literal notranslate"><span class="pre">ICCWriteError</span></code> instead whenever no exact representation is found.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Spaces with a circular hue channel (HSV, HSL, HWB, LCh, OKLCh) are sampled into a CLUT in v2 and v4
 (<code class="docutils literal notranslate"><span class="pre">version=5</span></code> writes them exactly as calculator elements). ICC interpolation is linear and does not
 wrap hue, so colours whose hue lies between the last grid point and 360° are interpolated through the
-whole hue range. For LCh-like spaces (LCh, OKLCh) a v4 profile samples its PCS-to-device table on a
-CIELab grid that puts the hue seam between grid nodes and crowds nodes near the neutral axis, which
-keeps that error small; v2 tables and HSV-like spaces still show it near hue 0/360. Converting with the
+whole hue range. For LCh-like spaces (LCh, OKLCh) the PCS-to-device table is sampled on a CIELab grid
+that puts the hue seam between grid nodes and crowds nodes near the neutral axis, which keeps that
+error small; v2 profiles of these spaces use a Lab PCS for this. HSV-like spaces still show it near
+hue 0/360. Converting with the
 space itself (<code class="docutils literal notranslate"><span class="pre">lcms2.convert(x,</span> <span class="pre">&quot;sRGB&quot;,</span> <span class="pre">&quot;oklch&quot;)</span></code>) is exact, and so is a transform into
 <code class="docutils literal notranslate"><span class="pre">space.profile</span></code>, which finishes with the space’s own math.</p>
 </div>
@@ -330,6 +346,9 @@ convert one way (no <code class="docutils literal notranslate"><span class="pre"
 is mapped onto the 0 to 1 range ICC stores and recorded in a <code class="docutils literal notranslate"><span class="pre">crsD</span></code> tag, with hue channels flagged in a <code class="docutils literal notranslate"><span class="pre">crsC</span></code>
 tag. <code class="docutils literal notranslate"><span class="pre">Profile.transform</span></code> and <code class="docutils literal notranslate"><span class="pre">Transform</span></code> read <code class="docutils literal notranslate"><span class="pre">crsD</span></code> and scale for you, so a profile generated from a
 space takes and returns real device values.</p>
+<p>The tables cover exactly <code class="docutils literal notranslate"><span class="pre">device_domain</span></code> and clamp values outside it. A space whose device values can be
+negative or above 1 (an extended-range RGB, say) must declare a wider range, for example
+<code class="docutils literal notranslate"><span class="pre">device_domain</span> <span class="pre">=</span> <span class="pre">(-0.5,</span> <span class="pre">1.5)</span></code>, or those values are clipped in the profile.</p>
 </section>
 <section id="versions">
 <h2>Versions<a class="headerlink" href="#versions" title="Link to this heading">¶</a></h2>
@@ -400,6 +419,7 @@ profile or for v5 elements LittleCMS does not implement.</p>
             <ul>
 <li><a class="reference internal" href="#">ICC authoring</a><ul>
 <li><a class="reference internal" href="#how-it-works">How it works</a></li>
+<li><a class="reference internal" href="#writing-traceable-functions">Writing traceable functions</a></li>
 <li><a class="reference internal" href="#device-values">Device values</a></li>
 <li><a class="reference internal" href="#versions">Versions</a></li>
 <li><a class="reference internal" href="#reading-back-without-littlecms">Reading back without LittleCMS</a></li>
@@ -414,7 +434,7 @@ profile or for v5 elements LittleCMS does not implement.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=dda85ae5"></script>
+</div><script src="../_static/documentation_options.js?v=b9678aa1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
