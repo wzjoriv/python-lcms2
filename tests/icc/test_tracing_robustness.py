@@ -366,12 +366,8 @@ def test_traceable_fallback_does_not_warn():
     assert result.method == "clut_fallback" and result.sampled_error is not None
 
 
-def test_result_dict_access_is_deprecated():
+def test_result_is_not_indexable():
     result = srgb.to_icc_profile()
     assert bytes(result) == result.data and result.exact and result.sampled_error is None
-    with pytest.warns(DeprecationWarning, match="result.data"):
-        assert result["bytes"] == result.data
-    with pytest.warns(DeprecationWarning):
-        assert result["notes"] == list(result.notes)
-    with pytest.raises(KeyError):
-        result["other"]
+    with pytest.raises(TypeError):
+        result["bytes"]

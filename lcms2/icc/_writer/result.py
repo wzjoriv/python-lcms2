@@ -4,11 +4,7 @@
 
 from __future__ import annotations
 
-import warnings
 from dataclasses import dataclass
-from typing import Any
-
-_DICT_KEYS = {"bytes": "data", "method": "method", "notes": "notes"}
 
 
 @dataclass(frozen=True)
@@ -74,15 +70,3 @@ class ICCWriteResult:
 
     def __bytes__(self) -> bytes:
         return self.data
-
-    def __getitem__(self, key: str) -> Any:
-        if key not in _DICT_KEYS:
-            raise KeyError(key)
-        attr = _DICT_KEYS[key]
-        warnings.warn(
-            f"result[{key!r}] is deprecated and will be removed in 0.8; use result.{attr}",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        value = getattr(self, attr)
-        return list(value) if key == "notes" else value
