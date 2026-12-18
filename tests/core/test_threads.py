@@ -53,7 +53,7 @@ def test_set_threads_validates(threads):
     with pytest.raises(ValueError, match="at least 1"):
         lcms2.set_threads(0)
     lcms2.set_threads(3)
-    assert lcms2.get_threads() == 3
+    assert lcms2.get_threads() == (1 if sys.platform == "emscripten" else 3)
     lcms2.set_threads(None)
     assert lcms2.get_threads() >= 1
 
