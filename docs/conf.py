@@ -32,7 +32,7 @@ extensions = [
 ]
 
 source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
-myst_enable_extensions = ["colon_fence"]
+
 
 autodoc_default_options = {
     "members": True,
