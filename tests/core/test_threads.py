@@ -68,3 +68,23 @@ def test_default_is_one_thread_under_pyodide(monkeypatch):
     finally:
         monkeypatch.undo()
         lcms2.set_threads(None)
+
+
+def test_falls_back_when_threads_cannot_start(monkeypatch):
+    from lcms2 import _parallel
+
+    class NoThreads:
+        def submit(self, *args):
+            raise RuntimeError("can't start new thread")
+
+    lcms2.set_threads(4)
+    monkeypatch.setattr(_parallel, "_pool", NoThreads())
+    data = np.random.default_rng(0).integers(0, 256, (600, 500, 3), dtype=np.uint8)
+    t = lcms2.Transform(lcms2.Profile("sRGB"), "RGB_8", lcms2.Profile("Display P3"), "RGB_8")
+    out = t.apply(data)
+    try:
+        assert lcms2.get_threads() == 1
+        lcms2.set_threads(1)
+        np.testing.assert_array_equal(out, t.apply(data))
+    finally:
+        lcms2.set_threads(None)

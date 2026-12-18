@@ -106,6 +106,21 @@ def run_chunks(n: int, work: Callable[[int, int], object]) -> None:
         if _pool is None:
             _pool = ThreadPoolExecutor(_threads, thread_name_prefix="lcms2")
         pool = _pool
-    jobs = [pool.submit(work, int(a), int(b)) for a, b in zip(bounds[:-1], bounds[1:], strict=True)]
+    ranges = [(int(a), int(b)) for a, b in zip(bounds[:-1], bounds[1:], strict=True)]
+    jobs = []
+    try:
+        for a, b in ranges:
+            jobs.append(pool.submit(work, a, b))
+    except RuntimeError:
+        _no_threads()
+        for a, b in ranges[len(jobs) :]:
+            work(a, b)
     for job in jobs:
         job.result()
+
+
+def _no_threads() -> None:
+    """Fall back to one thread for good where the platform cannot start threads."""
+    global _threads, _pool
+    with _pool_lock:
+        _threads, _pool = 1, None
