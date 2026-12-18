@@ -2,19 +2,11 @@
 # Profiles
 
 Open, inspect, edit, create and save ICC profiles.
-
-Run it with `python profiles.py`, or open `profiles.ipynb`.
 """
 
-import os
-import tempfile
 from pathlib import Path
 
-import numpy as np
-
 import lcms2
-
-out = Path(os.environ.get("LCMS2_EXAMPLES_OUT") or tempfile.mkdtemp())
 
 # %% [markdown]
 # `Profile(name)` opens a built-in profile. The header, tags, colorants and tone curves are properties.
@@ -34,7 +26,7 @@ print(srgb.trc["rTRC"]([0.0, 0.5, 1.0]).round(4))
 # %%
 custom = lcms2.Profile("Display P3")
 custom.description = "My display"
-path = out / "my_display.icc"
+path = Path("my_display.icc")
 custom.save(path)
 print(lcms2.Profile.open(path).description, path.stat().st_size, "bytes")
 print(lcms2.Profile.from_bytes(custom.to_bytes()).description)
@@ -46,11 +38,4 @@ print(lcms2.Profile.from_bytes(custom.to_bytes()).description)
 wide = lcms2.Profile.rgb("D65", ((0.708, 0.292), (0.170, 0.797), (0.131, 0.046)), 2.2, description="Wide RGB")
 gray = lcms2.Profile.gray("D65", 2.2)
 print(wide, gray)
-
-# %% [markdown]
-# `Profile.transform` converts pixels to another profile or color space name.
-
-# %%
-rgb = np.array([[255, 128, 0], [10, 200, 30]], np.uint8)
-print(wide.transform(rgb, "sRGB"))
-print(srgb.transform(rgb, "Lab").round(2))
+print(wide.transform([[255, 128, 0], [10, 200, 30]], "sRGB"))

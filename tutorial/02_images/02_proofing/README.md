@@ -2,8 +2,6 @@
 
 Preview colors as a printer would show them with `proof=`, and mark what it cannot show with `gamut_check`.
 
-Run it with `python proofing.py`, or open `proofing.ipynb`.
-
 ```python
 import matplotlib.pyplot as plt
 import numpy as np
@@ -46,8 +44,8 @@ print(lcms2.Transform("sRGB", press, preserve_black=True)(np.array([[0, 0, 0]], 
 [[  0   0   0 255]]
 ```
 
-`gamut_check=True` replaces out-of-gamut pixels with the alarm color (`alarm=`, magenta by default).
-On a saturated sweep read as Display P3, the soft proof shows an sRGB display and red marks what it cannot show.
+`gamut_check=True` replaces out-of-gamut pixels with the alarm color (`alarm=`, magenta by default). Read as
+Display P3, a saturated hue sweep leaves the sRGB gamut; the proof clips it and red marks the pixels outside.
 
 ```python
 hue, sat = np.meshgrid(np.linspace(0, 360, 96), np.linspace(0, 1, 48))
@@ -55,7 +53,7 @@ rgb = spaces.hsv.transform(np.stack([hue, sat, np.ones_like(hue)], axis=-1), spa
 photo = (rgb * 255).round().astype(np.uint8)
 preview = lcms2.Transform("Display P3", "Display P3", proof="sRGB")(photo)
 checked = lcms2.Transform("Display P3", "Display P3", proof="sRGB", gamut_check=True, alarm=(1, 0, 0))(photo)
-print("out of gamut:", (checked != photo).any(axis=-1).mean().round(3))
+print("out of gamut:", (checked == (255, 0, 0)).all(axis=-1).mean().round(3))
 fig, axes = plt.subplots(1, 3, figsize=(9, 2.2))
 for ax, image, title in zip(
     axes, (photo, preview, checked), ("Original", "Soft proof", "Out of gamut"), strict=True

@@ -132,9 +132,9 @@ cm.simulate("deuteranopia")                   # color-vision-deficiency preview
 plt.imshow(np.random.rand(64, 64), cmap=cm.to_matplotlib())
 ```
 
-## Examples
+## Tutorial
 
-[`tutorial/`](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial) is a short course in five chapters: basics, images, color spaces, ICC authoring and colormaps. Each lesson folder holds a runnable script, a notebook and a README that shows every step with its output; the same lessons form the [Tutorial](https://wzjoriv.github.io/python-lcms2/stable/tutorial/index.html) section of the docs. All figures below are drawn by the tutorial.
+[`tutorial/`](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial) is a short course in five chapters: basics, images, color spaces, ICC authoring and colormaps. Each lesson folder holds a runnable script, a notebook and a README that shows every step with its output. Figures from the tutorial:
 
 | | | |
 |:---:|:---:|:---:|

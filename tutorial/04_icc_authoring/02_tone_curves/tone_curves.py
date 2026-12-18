@@ -2,8 +2,6 @@
 # Tone curves
 
 Build, evaluate, invert and compose `ToneCurve` objects, and make profiles from them.
-
-Run it with `python tone_curves.py`, or open `tone_curves.ipynb`.
 """
 
 import matplotlib.pyplot as plt

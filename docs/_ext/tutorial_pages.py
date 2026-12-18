@@ -4,7 +4,8 @@ Sphinx extension: the ``tutorial/`` folder as the site's Tutorial section.
 The tutorial READMEs stay the source of truth. When the build starts, each one becomes an ``index.rst`` under
 ``docs/tutorial/`` (git-ignored) with its pictures. Links between lessons and chapters become page links, links
 to other files point at the repository, and a lesson page links its script and notebook. A file is rewritten only
-when its content changes, so unchanged lessons are not read again.
+when its content changes, so unchanged lessons are not read again. Link text must be plain: rst cannot nest code
+in a link, and a link whose target is missing is reported as a warning.
 """
 
 from __future__ import annotations
@@ -14,6 +15,11 @@ import re
 import shutil
 from pathlib import Path
 from typing import Any
+
+try:
+    from sphinx.util import logging
+except ImportError:
+    import logging
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "tutorial"
@@ -28,6 +34,7 @@ FENCE = re.compile(r"^```(\w*)\s*$")
 HEADING = re.compile(r"^(#+) (.+)$")
 NUMBER = re.compile(r"^(\d+)_")
 UNDERLINE = {1: "=", 2: "-", 3: "~"}
+LOGGER = logging.getLogger(__name__)
 SKIP = {"__pycache__", ".ipynb_checkpoints", "outputs"}
 
 
@@ -47,6 +54,7 @@ def _link(match: re.Match[str], folder: Path) -> str:
         return f":doc:`{text} <{page.as_posix()}>`"
     if path.exists():
         return f"`{text} <{_github(path)}>`__"
+    LOGGER.warning("tutorial link to a missing file: %s in %s", target, folder / "README.md")
     return text
 
 
@@ -70,7 +78,7 @@ def _number(folder: Path) -> str:
 
 def _files(folder: Path) -> list[str]:
     """Links to a lesson's script and notebook in the repository."""
-    files = sorted(path for path in folder.iterdir() if path.suffix in (".py", ".ipynb"))
+    files = sorted((path for path in folder.iterdir() if path.suffix in (".py", ".ipynb")), key=lambda path: path.suffix != ".py")
     links = " · ".join(f"`{path.name} <{_github(path)}>`__" for path in files)
     return [f"**Files:** {links}", ""] if files else []
 

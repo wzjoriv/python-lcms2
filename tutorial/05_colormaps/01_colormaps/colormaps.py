@@ -2,13 +2,7 @@
 # Colormaps
 
 Build perceptually uniform colormaps, look values up, check them, preview color blindness and save them.
-
-Run it with `python colormaps.py`, or open `colormaps.ipynb`.
 """
-
-import os
-import tempfile
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -16,20 +10,17 @@ import numpy as np
 import lcms2
 from lcms2 import Colormap
 
-out = Path(os.environ.get("LCMS2_EXAMPLES_OUT") or tempfile.mkdtemp())
-
 # %% [markdown]
 # `Colormap.from_colors` interpolates in OKLab, so equal steps in data look like equal steps in color.
-# `positions` spaces the colors unevenly.
 
 # %%
 cmap = Colormap.from_colors(["#0b1a3a", "#f08a24", "#fff6d5"], name="dusk")
 print(cmap, cmap.hex()[:3])
-print(Colormap.from_colors(["#0b1a3a", "#f08a24", "#fff6d5"], positions=[0, 0.25, 1], n=5).hex())
 
 # %% [markdown]
 # Built-ins come from `Colormap.get`, and `sequential`, `diverging`, `cyclic` and `qualitative` generate new
-# ones. Each can check its own lightness and step uniformity.
+# ones. Each checks its own lightness and step uniformity; a cyclic map returns to its start, so its
+# lightness is never monotonic.
 
 # %%
 names = lcms2.colormap.list()
@@ -56,24 +47,11 @@ print(cmap(np.array([[0, 5], [10, 20]]), vmin=0, vmax=10, bytes=True).shape)
 # `simulate` previews the map with a color vision deficiency.
 
 # %%
-views = {"normal": cmap} | {
-    kind: cmap.simulate(kind) for kind in ("deuteranopia", "protanopia", "tritanopia")
-}
-fig, axes = plt.subplots(len(views), 1, figsize=(6, 2), constrained_layout=True)
-for ax, (label, view) in zip(axes, views.items(), strict=True):
-    ax.imshow(view(np.linspace(0, 1, 256))[None], aspect="auto")
-    ax.set_ylabel(label, rotation=0, ha="right", va="center", fontsize=8)
-    ax.set_xticks([])
-    ax.set_yticks([])
-plt.show()
+print(cmap.simulate("deuteranopia")(0.5).round(3))
 
 # %% [markdown]
-# Save to PNG, CSV or JSON, load it back, or hand it to matplotlib.
+# Save to PNG, CSV or JSON, load it back, or hand it to matplotlib with `to_matplotlib`.
 
 # %%
-cmap.save(out / "dusk.json")
-print(Colormap.load(out / "dusk.json"))
-yy, xx = np.mgrid[-2:2:200j, -2:2:200j]
-fig, ax = plt.subplots(figsize=(4, 3.4))
-fig.colorbar(ax.imshow(np.exp(-(xx**2 + yy**2)) * np.cos(3 * xx), cmap=cmap.to_matplotlib()))
-plt.show()
+cmap.save("dusk.json")
+print(Colormap.load("dusk.json"), type(cmap.to_matplotlib()).__name__)

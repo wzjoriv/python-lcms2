@@ -2,8 +2,6 @@
 
 Convert single colors, CSS strings and arrays with one call to `lcms2.convert`.
 
-Run it with `python conversions.py`, or open `conversions.ipynb`.
-
 ```python
 import numpy as np
 
@@ -36,8 +34,8 @@ print(lcms2.convert(rgb, "sRGB", "Display P3").round(4))
 [0.3737 0.2103 0.5791]
 ```
 
-Arrays keep their shape, with channels on the last axis. The input dtype picks the pixel format and the
-output keeps it; `out_dtype` asks for another one.
+Arrays keep their shape, with channels on the last axis. The input dtype picks the pixel format: an ICC
+target keeps it, an analytic space such as `srgb-linear` returns floats, and `out_dtype` asks for another one.
 
 ```python
 img = np.random.default_rng(0).integers(0, 256, (2, 3, 3), dtype=np.uint8)

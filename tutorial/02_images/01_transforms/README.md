@@ -2,16 +2,15 @@
 
 Reuse a `Transform` on images of any dtype, carry alpha, pick intents and chain profiles.
 
-Run it with `python transforms.py`, or open `transforms.ipynb`.
-
 ```python
 import matplotlib.pyplot as plt
 import numpy as np
+from PIL import Image
 
 import lcms2
 ```
 
-A seeded gradient stands in for a photo: an (H, W, 3) uint8 sRGB array.
+A gradient stands in for a photo: an (H, W, 3) uint8 sRGB array.
 
 ```python
 ramp = np.linspace(0, 255, 64)
@@ -52,10 +51,11 @@ True
 ```
 
 `intent` takes a name or an `lcms2.Intent`, and `bpc=True` maps the source black point to the target's.
-Here a profile with black lifted to 5% shows the difference.
+Here a profile with black lifted to 5% shows the difference; [tone curves](../../04_icc_authoring/02_tone_curves/)
+covers `ToneCurve` and abstract profiles.
 
 ```python
-lifted = lcms2.Profile.rgb("D50", gamma=lcms2.ToneCurve.tabulated(np.linspace(0.05, 0.9, 32)))
+lifted = lcms2.Profile.rgb("D50", gamma=lcms2.ToneCurve.tabulated(np.linspace(0.05, 1.0, 32)))
 black = np.array([0, 0, 0], np.uint8)
 for bpc in (False, True):
     print("bpc", bpc, lcms2.convert(black, lifted, "sRGB", intent="relative", bpc=bpc))
@@ -82,17 +82,15 @@ plt.show()
 
 <p align="center"><img src="outputs/11-1.png" alt="Output of cell 11" width="480"></p>
 
-Large inputs are split over a thread pool; `set_threads(1)` turns it off and the result is the same.
+Real images carry their profile. Pillow keeps it in `info["icc_profile"]`, and `Profile.from_bytes` reads it.
 
 ```python
-big = np.tile(img, (64, 64, 1))
-default = lcms2.get_threads()
-many = to_p3(big)
-lcms2.set_threads(1)
-print(np.array_equal(many, to_p3(big)))
-lcms2.set_threads(default)
+Image.fromarray(img).save("photo.png", icc_profile=lcms2.Profile("Display P3").to_bytes())
+with Image.open("photo.png") as photo:
+    embedded = lcms2.Profile.from_bytes(photo.info["icc_profile"])
+    print(embedded.description, lcms2.convert(np.asarray(photo), embedded, "sRGB")[0, -1])
 ```
 
 ```text
-True
+Display P3 [255   0 128]
 ```
