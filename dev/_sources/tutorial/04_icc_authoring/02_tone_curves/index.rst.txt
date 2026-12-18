@@ -84,3 +84,6 @@ Curves come from a gamma, an ICC parametric formula, a table or a standard, and 
    :alt: Output of cell 8
    :width: 398px
    :align: center
+
+
+Next: :doc:`4.3 Device links and options <../03_device_links/index>`.

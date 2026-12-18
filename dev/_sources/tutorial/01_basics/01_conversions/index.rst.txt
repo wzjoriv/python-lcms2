@@ -74,3 +74,6 @@ Names are case-insensitive. ``Profile.builtins()`` lists the profiles and ``Colo
 
    ['sRGB', 'Lab', 'Lab v2', 'XYZ', 'NULL', 'Adobe RGB (1998)']
    ['a98-rgb', 'cmyk', 'display-p3', 'display-p3-linear', 'gray', 'hsv']
+
+
+Next: :doc:`1.2 Profiles <../02_profiles/index>`.

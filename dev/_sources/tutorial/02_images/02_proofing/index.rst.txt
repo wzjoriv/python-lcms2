@@ -83,3 +83,6 @@ Display P3, a saturated hue sweep leaves the sRGB gamut; the proof clips it and 
    :alt: Output of cell 7
    :width: 480px
    :align: center
+
+
+Next: :doc:`3.1 Spaces <../../03_color_spaces/01_spaces/index>`.

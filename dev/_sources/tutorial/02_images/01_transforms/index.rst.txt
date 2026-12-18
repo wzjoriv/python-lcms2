@@ -113,3 +113,6 @@ Real images carry their profile. Pillow keeps it in ``info["icc_profile"]``, and
 .. code-block:: text
 
    Display P3 [255   0 128]
+
+
+Next: :doc:`2.2 Soft proofing and gamut checks <../02_proofing/index>`.

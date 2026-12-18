@@ -87,3 +87,6 @@ The same pixel values read as sRGB and as Display P3 are different colors; the m
    :alt: Output of cell 9
    :width: 480px
    :align: center
+
+
+Next: :doc:`4.1 Custom spaces as ICC profiles <../../04_icc_authoring/01_custom_spaces/index>`.

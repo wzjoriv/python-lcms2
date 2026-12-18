@@ -49,3 +49,6 @@ Bake a transform into a device link, limit ink and adjust colors with abstract p
 
    [[ 33.3  33.3  33.3 100. ]
     [ 10.   20.   30.    0. ]] [200.  60.]
+
+
+Next: :doc:`5.1 Colormaps <../../05_colormaps/01_colormaps/index>`.

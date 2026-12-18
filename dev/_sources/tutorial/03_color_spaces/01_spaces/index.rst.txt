@@ -90,3 +90,6 @@ The space you mix in changes the result: one blue-to-yellow blend in sRGB, linea
    :alt: Output of cell 9
    :width: 480px
    :align: center
+
+
+Next: :doc:`3.2 Colorimetry <../02_colorimetry/index>`.
