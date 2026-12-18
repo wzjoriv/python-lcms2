@@ -1,7 +1,7 @@
 2.2 Soft proofing and gamut checks
 ==================================
 
-**Files:** `proofing.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/02_images/02_proofing/proofing.py>`__ · `proofing.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/02_images/02_proofing/proofing.ipynb>`__
+**Files:** `proofing.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/02_images/02_proofing/proofing.py>`__ · `proofing.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/02_images/02_proofing/proofing.ipynb>`__ · `the lesson folder <https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/02_images/02_proofing>`__
 
 
 Preview colors as a printer would show them with ``proof=``, and mark what it cannot show with ``gamut_check``.
@@ -80,7 +80,7 @@ Display P3, a saturated hue sweep leaves the sRGB gamut; the proof clips it and 
 
 
 .. image:: outputs/07-1.png
-   :alt: Output of cell 7
+   :alt: Figure 1 of Soft proofing and gamut checks
    :width: 480px
    :align: center
 

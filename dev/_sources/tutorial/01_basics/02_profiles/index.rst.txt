@@ -1,7 +1,7 @@
 1.2 Profiles
 ============
 
-**Files:** `profiles.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/01_basics/02_profiles/profiles.py>`__ · `profiles.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/01_basics/02_profiles/profiles.ipynb>`__
+**Files:** `profiles.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/01_basics/02_profiles/profiles.py>`__ · `profiles.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/01_basics/02_profiles/profiles.ipynb>`__ · `the lesson folder <https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/01_basics/02_profiles>`__
 
 
 Open, inspect, edit, create and save ICC profiles.

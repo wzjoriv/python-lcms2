@@ -1,7 +1,7 @@
 4.1 Custom spaces as ICC profiles
 =================================
 
-**Files:** `custom_spaces.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/01_custom_spaces/custom_spaces.py>`__ · `custom_spaces.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/01_custom_spaces/custom_spaces.ipynb>`__
+**Files:** `custom_spaces.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/01_custom_spaces/custom_spaces.py>`__ · `custom_spaces.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/01_custom_spaces/custom_spaces.ipynb>`__ · `the lesson folder <https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/04_icc_authoring/01_custom_spaces>`__
 
 
 Write a color space as two NumPy functions and turn it into an ICC profile of version 2, 4 or 5.

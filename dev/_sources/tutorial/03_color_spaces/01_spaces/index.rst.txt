@@ -1,7 +1,7 @@
 3.1 Spaces
 ==========
 
-**Files:** `spaces.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/03_color_spaces/01_spaces/spaces.py>`__ · `spaces.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/03_color_spaces/01_spaces/spaces.ipynb>`__
+**Files:** `spaces.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/03_color_spaces/01_spaces/spaces.py>`__ · `spaces.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/03_color_spaces/01_spaces/spaces.ipynb>`__ · `the lesson folder <https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/03_color_spaces/01_spaces>`__
 
 
 Convert between OKLab, OKLCh, HSV, Display P3, Rec.2100 and more with ``lcms2.spaces``, mixed with ICC profiles.
@@ -87,7 +87,7 @@ The space you mix in changes the result: one blue-to-yellow blend in sRGB, linea
 
 
 .. image:: outputs/09-1.png
-   :alt: Output of cell 9
+   :alt: Figure 1 of Spaces
    :width: 480px
    :align: center
 

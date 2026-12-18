@@ -1,7 +1,7 @@
 5.1 Colormaps
 =============
 
-**Files:** `colormaps.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/05_colormaps/01_colormaps/colormaps.py>`__ · `colormaps.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/05_colormaps/01_colormaps/colormaps.ipynb>`__
+**Files:** `colormaps.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/05_colormaps/01_colormaps/colormaps.py>`__ · `colormaps.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/05_colormaps/01_colormaps/colormaps.ipynb>`__ · `the lesson folder <https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/05_colormaps/01_colormaps>`__
 
 
 Build perceptually uniform colormaps, look values up, check them, preview color blindness and save them.
@@ -54,7 +54,7 @@ lightness is never monotonic.
 
 
 .. image:: outputs/05-1.png
-   :alt: Output of cell 5
+   :alt: Figure 1 of Colormaps
    :width: 480px
    :align: center
 

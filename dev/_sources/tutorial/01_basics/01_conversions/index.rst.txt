@@ -1,7 +1,7 @@
 1.1 Conversions
 ===============
 
-**Files:** `conversions.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/01_basics/01_conversions/conversions.py>`__ · `conversions.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/01_basics/01_conversions/conversions.ipynb>`__
+**Files:** `conversions.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/01_basics/01_conversions/conversions.py>`__ · `conversions.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/01_basics/01_conversions/conversions.ipynb>`__ · `the lesson folder <https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/01_basics/01_conversions>`__
 
 
 Convert single colors, CSS strings and arrays with one call to ``lcms2.convert``.

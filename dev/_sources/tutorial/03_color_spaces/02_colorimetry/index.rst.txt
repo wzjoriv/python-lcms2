@@ -1,7 +1,7 @@
 3.2 Colorimetry
 ===============
 
-**Files:** `colorimetry.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/03_color_spaces/02_colorimetry/colorimetry.py>`__ · `colorimetry.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/03_color_spaces/02_colorimetry/colorimetry.ipynb>`__
+**Files:** `colorimetry.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/03_color_spaces/02_colorimetry/colorimetry.py>`__ · `colorimetry.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/03_color_spaces/02_colorimetry/colorimetry.ipynb>`__ · `the lesson folder <https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/03_color_spaces/02_colorimetry>`__
 
 
 Color differences, Lab and LCh, white points, chromatic adaptation, and CIECAM02. Measurement files are covered in the
@@ -84,7 +84,7 @@ The same pixel values read as sRGB and as Display P3 are different colors; the m
 
 
 .. image:: outputs/09-1.png
-   :alt: Output of cell 9
+   :alt: Figure 1 of Colorimetry
    :width: 480px
    :align: center
 

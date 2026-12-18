@@ -1,7 +1,7 @@
 4.2 Tone curves
 ===============
 
-**Files:** `tone_curves.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/02_tone_curves/tone_curves.py>`__ · `tone_curves.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/02_tone_curves/tone_curves.ipynb>`__
+**Files:** `tone_curves.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/02_tone_curves/tone_curves.py>`__ · `tone_curves.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/02_tone_curves/tone_curves.ipynb>`__ · `the lesson folder <https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/04_icc_authoring/02_tone_curves>`__
 
 
 Build, evaluate, invert and compose ``ToneCurve`` objects, and make profiles from them.
@@ -81,7 +81,7 @@ Curves come from a gamma, an ICC parametric formula, a table or a standard, and 
 
 
 .. image:: outputs/08-1.png
-   :alt: Output of cell 8
+   :alt: Figure 1 of Tone curves
    :width: 398px
    :align: center
 

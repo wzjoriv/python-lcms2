@@ -1,7 +1,7 @@
 4.3 Device links and options
 ============================
 
-**Files:** `device_links.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/03_device_links/device_links.py>`__ · `device_links.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/03_device_links/device_links.ipynb>`__
+**Files:** `device_links.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/03_device_links/device_links.py>`__ · `device_links.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/03_device_links/device_links.ipynb>`__ · `the lesson folder <https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/04_icc_authoring/03_device_links>`__
 
 
 Bake a transform into a device link, limit ink and adjust colors with abstract profiles.

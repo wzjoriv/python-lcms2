@@ -1,7 +1,7 @@
 2.1 Transforms
 ==============
 
-**Files:** `transforms.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/02_images/01_transforms/transforms.py>`__ · `transforms.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/02_images/01_transforms/transforms.ipynb>`__
+**Files:** `transforms.py <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/02_images/01_transforms/transforms.py>`__ · `transforms.ipynb <https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/02_images/01_transforms/transforms.ipynb>`__ · `the lesson folder <https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/02_images/01_transforms>`__
 
 
 Reuse a ``Transform`` on images of any dtype, carry alpha, pick intents and chain profiles.
@@ -95,7 +95,7 @@ A list of profiles is one transform, here through an abstract profile that adds 
 
 
 .. image:: outputs/11-1.png
-   :alt: Output of cell 11
+   :alt: Figure 1 of Transforms
    :width: 480px
    :align: center
 
