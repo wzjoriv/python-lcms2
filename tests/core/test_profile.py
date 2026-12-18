@@ -207,3 +207,11 @@ def test_to_bytes_is_stable_after_use():
     assert lcms2.Profile(p).to_bytes() == data
     p.description = "changed"
     assert p.to_bytes() != data and lcms2.Profile.from_bytes(p.to_bytes()).description == "changed"
+
+
+@pytest.mark.parametrize("name", ["Coated CMYK", "Uncoated CMYK"])
+def test_cmyk_builtin_bytes_are_stable(name):
+    p = lcms2.Profile.builtin(name)
+    data = p.to_bytes()
+    lcms2.Transform(p, "sRGB").apply(np.array([[100.0, 0.0, 0.0, 100.0]]))
+    assert p.to_bytes() is data and p.description == name
