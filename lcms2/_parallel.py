@@ -5,6 +5,7 @@ Thread pool shared by the large-array operations (transforms, colour differences
 from __future__ import annotations
 
 import os
+import sys
 import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -15,7 +16,15 @@ __all__ = ["get_threads", "parallel_worthwhile", "run_chunks", "set_threads"]
 
 _MIN_ITEMS = 1 << 18
 _ITEMS_PER_TASK = 1 << 16
-_threads = min(os.cpu_count() or 1, 16)
+
+
+def _default_threads() -> int:
+    if sys.platform == "emscripten":
+        return 1
+    return min(os.cpu_count() or 1, 16)
+
+
+_threads = _default_threads()
 _pool: ThreadPoolExecutor | None = None
 _pool_lock = threading.Lock()
 
@@ -29,7 +38,8 @@ def set_threads(n: int | None) -> None:
     Parameters
     ----------
     n : int or None
-        Number of threads; ``None`` restores the default, ``min(os.cpu_count(), 16)``.
+        Number of threads; ``None`` restores the default, ``min(os.cpu_count(), 16)``
+        (1 under Pyodide, which has no threads).
 
     Raises
     ------
@@ -50,7 +60,7 @@ def set_threads(n: int | None) -> None:
     """
     global _threads, _pool
     if n is None:
-        n = min(os.cpu_count() or 1, 16)
+        n = _default_threads()
     if int(n) < 1:
         raise ValueError(f"threads must be at least 1, got {n}")
     with _pool_lock:
