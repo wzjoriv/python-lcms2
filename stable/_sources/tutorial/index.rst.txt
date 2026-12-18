@@ -1,0 +1,35 @@
+Tutorial
+========
+
+
+Color management with NumPy, one short lesson at a time.
+
+.. code-block:: text
+
+   pip install "python-lcms2[plot]" pillow
+
+
+Each lesson folder holds a script, a notebook of the same name and a README that shows every step with its
+output. Run a script from its folder, for example ``cd tutorial/01_basics/01_conversions && python conversions.py``. Lessons write their files to the current folder.
+
+Start with :doc:`1.1 Conversions <01_basics/01_conversions/index>`.
+
+Chapters
+--------
+
+
+1. :doc:`Basics <01_basics/index>`: conversions and ICC profiles
+2. :doc:`Images <02_images/index>`: transforms, soft proofing and gamut checks
+3. :doc:`Color spaces <03_color_spaces/index>`: analytic spaces and colorimetry
+4. :doc:`ICC authoring <04_icc_authoring/index>`: your own spaces, tone curves and device links
+5. :doc:`Colormaps <05_colormaps/index>`: perceptual colormaps
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   01_basics/index
+   02_images/index
+   03_color_spaces/index
+   04_icc_authoring/index
+   05_colormaps/index

@@ -20,8 +20,8 @@ Color management for NumPy, built on `LittleCMS 2 <https://github.com/mm2/Little
      - Read
    * - Install and convert a first image
      - :doc:`start/quickstart`
-   * - Follow runnable examples, step by step
-     - :doc:`start/examples`
+   * - Learn step by step in short lessons
+     - :doc:`tutorial/index`
    * - Open, inspect, edit and create ICC profiles
      - :doc:`guides/profiles`
    * - Control intents, proofing, chains and device links
@@ -45,7 +45,12 @@ Color management for NumPy, built on `LittleCMS 2 <https://github.com/mm2/Little
 
    start/installation
    start/quickstart
-   start/examples
+
+.. toctree::
+   :hidden:
+   :caption: Tutorial
+
+   tutorial/index
 
 .. toctree::
    :hidden:

@@ -1,0 +1,11 @@
+5 Colormaps
+===========
+
+
+- :doc:`5.1 Colormaps <01_colormaps/index>`: build, check, simulate and save perceptual colormaps
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   01_colormaps/index

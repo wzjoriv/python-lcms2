@@ -1,0 +1,15 @@
+1 Basics
+========
+
+
+- :doc:`1.1 Conversions <01_conversions/index>`: colors, CSS strings and arrays in one call
+- :doc:`1.2 Profiles <02_profiles/index>`: open, inspect, edit, create and save ICC profiles
+
+Next: :doc:`2 Images <../02_images/index>`.
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   01_conversions/index
+   02_profiles/index

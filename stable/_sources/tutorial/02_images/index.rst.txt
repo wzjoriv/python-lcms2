@@ -1,0 +1,15 @@
+2 Images
+========
+
+
+- :doc:`2.1 Transforms <01_transforms/index>`: reusable transforms, alpha, intents, chains and threads
+- :doc:`2.2 Soft proofing and gamut checks <02_proofing/index>`: preview print and mark what a device cannot show
+
+Next: :doc:`3 Color spaces <../03_color_spaces/index>`.
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   01_transforms/index
+   02_proofing/index

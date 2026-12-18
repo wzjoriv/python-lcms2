@@ -63,3 +63,5 @@ Next
 - :doc:`../guides/transforms`: intents, proofing, chains
 - :doc:`../guides/spaces`: OKLab, HSV, PQ and friends
 - :doc:`../guides/colormaps`: colormaps
+
+For a step-by-step course, follow the :doc:`../tutorial/index`.

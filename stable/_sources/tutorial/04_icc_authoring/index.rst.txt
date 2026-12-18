@@ -1,0 +1,17 @@
+4 ICC authoring
+===============
+
+
+- :doc:`4.1 Custom spaces as ICC profiles <01_custom_spaces/index>`: your own NumPy color math as a v2, v4 or v5 profile
+- :doc:`4.2 Tone curves <02_tone_curves/index>`: gamma, parametric and tabulated curves, and profiles from them
+- :doc:`4.3 Device links and options <03_device_links/index>`: device links, ink limits, flags and pickling
+
+Next: :doc:`5 Colormaps <../05_colormaps/index>`.
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   01_custom_spaces/index
+   02_tone_curves/index
+   03_device_links/index
