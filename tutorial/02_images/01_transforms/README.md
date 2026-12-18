@@ -80,7 +80,7 @@ for ax, image, title in zip(
 plt.show()
 ```
 
-<p align="center"><img src="outputs/11-1.png" alt="Output of cell 11" width="480"></p>
+<p align="center"><img src="outputs/11-1.png" alt="Figure 1 of Transforms" width="480"></p>
 
 Real images carry their profile. Pillow keeps it in `info["icc_profile"]`, and `Profile.from_bytes` reads it.
 

@@ -74,6 +74,6 @@ for ax, name in zip(axes, ("srgb", "srgb-linear", "oklab"), strict=True):
 plt.show()
 ```
 
-<p align="center"><img src="outputs/09-1.png" alt="Output of cell 9" width="480"></p>
+<p align="center"><img src="outputs/09-1.png" alt="Figure 1 of Spaces" width="480"></p>
 
 Next: [3.2 Colorimetry](../02_colorimetry/).
