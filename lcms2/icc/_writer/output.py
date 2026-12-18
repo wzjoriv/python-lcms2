@@ -27,6 +27,8 @@ if TYPE_CHECKING:
 CLASS_OUTPUT = b"prtr"
 
 _KNEE = 0.8
+_ANCHOR = 0.65
+_HUE_SLACK = 2
 _HUES = 72
 _LIGHTNESS = 41
 
@@ -89,9 +91,9 @@ class _GamutMap:
             lab = lch_to_lab(np.stack([ll, mid, hh], axis=-1))
             inside = np.linalg.norm(fwd(sep(lab)) - lab, axis=-1) < 1.5
             lo, hi = np.where(inside, mid, lo), np.where(inside, hi, mid)
-        self.cmax = np.concatenate(
-            [lo.reshape(_LIGHTNESS, _HUES), lo.reshape(_LIGHTNESS, _HUES)[:, :1]], axis=1
-        )
+        cmax = lo.reshape(_LIGHTNESS, _HUES)
+        cmax = np.max([np.roll(cmax, k, axis=1) for k in range(-_HUE_SLACK, _HUE_SLACK + 1)], axis=0)
+        self.cmax = np.concatenate([cmax, cmax[:, :1]], axis=1)
         self.cusp = lightness[np.argmax(self.cmax, axis=0)]
 
     def boundary(self, lightness: np.ndarray, hue: np.ndarray) -> np.ndarray:
@@ -112,10 +114,10 @@ class _GamutMap:
         return np.interp(hue % 360.0, np.arange(_HUES + 1) * (360.0 / _HUES), self.cusp)
 
     def __call__(self, lab: np.ndarray) -> np.ndarray:
-        """Compress toward the grey at the hue's cusp lightness, so saturated colours keep chroma."""
+        """Compress toward a grey below the cusp, within a boundary that lets hue drift a few degrees."""
         lch = lab_to_lch(lab)
         lightness, chroma, hue = self.to_device_lightness(lch[..., 0]), lch[..., 1], lch[..., 2]
-        anchor = self.cusp_lightness(hue)
+        anchor = _ANCHOR * self.cusp_lightness(hue)
         lo, hi = np.zeros_like(chroma), np.full_like(chroma, 4.0)
         for _ in range(24):
             mid = 0.5 * (lo + hi)
