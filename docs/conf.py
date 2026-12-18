@@ -26,9 +26,13 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinx.ext.napoleon",
     "sphinx.ext.viewcode",
+    "myst_parser",
     "sphinx_design",
     "tutorial_pages",
 ]
+
+source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
+
 
 autodoc_default_options = {
     "members": True,
@@ -55,7 +59,7 @@ intersphinx_mapping = (
 )
 
 html_theme = "furo"
-html_title = f"python-lcms2 {release}"
+html_title = project
 html_static_path = ["_static"]
 templates_path = ["_templates"]
 html_css_files = ["custom.css"]

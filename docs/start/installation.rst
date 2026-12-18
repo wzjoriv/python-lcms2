@@ -35,6 +35,12 @@ Wheels are published for Windows, Linux and macOS on x86-64 and ARM64: CPython 3
 free-threaded 3.14t and 3.15t builds) and PyPy 3.11. NumPy (2.0+) is the only runtime dependency. LittleCMS is compiled into the extension; nothing else needs to be installed.
 python-lcms2 is released under the MIT license, like the LittleCMS it bundles.
 
+.. note::
+
+   On Windows, close every Python process that has ``lcms2`` loaded (scripts, notebooks, REPLs) before
+   upgrading with pip: Windows locks the loaded extension. If an upgrade fails half-way, run
+   ``pip install --force-reinstall python-lcms2``.
+
 Check what you got:
 
 .. code-block:: python

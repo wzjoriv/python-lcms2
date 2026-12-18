@@ -1,11 +1,11 @@
 """
 Sphinx extension: the ``tutorial/`` folder as the site's Tutorial section.
 
-The tutorial READMEs stay the source of truth. When the build starts, each one becomes an ``index.rst`` under
-``docs/tutorial/`` (git-ignored) with its pictures. Links between lessons and chapters become page links, links
-to other files point at the repository, and a lesson page links its script and notebook. A file is rewritten only
-when its content changes, so unchanged lessons are not read again. Link text must be plain: rst cannot nest code
-in a link, and a link whose target is missing is reported as a warning.
+The tutorial READMEs stay the source of truth. When the build starts, each one is copied to ``docs/tutorial/``
+(git-ignored) as an ``index.md`` for MyST, with its pictures. Links between lessons and chapters become page
+links, links to other files point at the repository, and a lesson page links its script and notebook. A file is
+rewritten only when its content changes, so unchanged lessons are not read again. A link whose target is
+missing is reported as a warning.
 """
 
 from __future__ import annotations
@@ -29,11 +29,8 @@ BRANCH = "main"
 OVERVIEW_TITLE = "Tutorial"
 PICTURE = re.compile(r'<p align="center">\s*<img src="([^"]+)" alt="([^"]*)"(?: width="(\d+)")?\s*/?>\s*</p>')
 LINK = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)\)")
-CODE = re.compile(r"(?<!`)`([^`]+)`(?!`)")
-FENCE = re.compile(r"^```(\w*)\s*$")
-HEADING = re.compile(r"^(#+) (.+)$")
+HEADING = re.compile(r"(?m)^# (.+)$")
 NUMBER = re.compile(r"^(\d+)_")
-UNDERLINE = {1: "=", 2: "-", 3: "~"}
 LOGGER = logging.getLogger(__name__)
 SKIP = {"__pycache__", ".ipynb_checkpoints", "outputs"}
 
@@ -46,28 +43,26 @@ def _github(path: Path) -> str:
 
 def _link(match: re.Match[str], folder: Path) -> str:
     text, target = match[1], match[2]
-    if re.match(r"^[a-z]+:", target):
-        return f"`{text} <{target}>`__"
-    path = (folder / target.partition("#")[0]).resolve()
+    if re.match(r"^[a-z]+:|^#", target):
+        return match[0]
+    path_part, _, anchor = target.partition("#")
+    path = (folder / path_part).resolve()
+    suffix = f"#{anchor}" if anchor else ""
     if path.is_dir() and (path / "README.md").exists() and path.is_relative_to(SOURCE):
-        page = Path(os.path.relpath(path, folder)) / "index"
-        return f":doc:`{text} <{page.as_posix()}>`"
+        page = Path(os.path.relpath(path, folder)) / "index.md"
+        return f"[{text}]({page.as_posix()}{suffix})"
     if path.exists():
-        return f"`{text} <{_github(path)}>`__"
+        return f"[{text}]({_github(path)}{suffix})"
     LOGGER.warning("tutorial link to a missing file: %s in %s", target, folder / "README.md")
     return text
 
 
-def _inline(line: str, folder: Path) -> str:
-    """Markdown inline code and links as reStructuredText."""
-    parts = re.split(r"(`[^`]+`)", line)
-    out = []
-    for part in parts:
-        if CODE.fullmatch(part):
-            out.append(f"`{part}`")
-        else:
-            out.append(LINK.sub(lambda match: _link(match, folder), part))
-    return "".join(out)
+def _picture(match: re.Match[str]) -> str:
+    src, alt, width = match[1], match[2], match[3]
+    lines = [f"```{{image}} {src}", f":alt: {alt}"]
+    if width:
+        lines.append(f":width: {width}px")
+    return "\n".join([*lines, ":align: center", "```"])
 
 
 def _number(folder: Path) -> str:
@@ -76,69 +71,31 @@ def _number(folder: Path) -> str:
     return ".".join(str(int(found[1])) for found in parts if found)
 
 
-def _files(folder: Path) -> list[str]:
+def _files_line(folder: Path) -> str:
     """Links to a lesson's script and notebook in the repository."""
     files = sorted((path for path in folder.iterdir() if path.suffix in (".py", ".ipynb")), key=lambda path: path.suffix != ".py")
-    links = " · ".join(f"`{path.name} <{_github(path)}>`__" for path in files)
-    return [f"**Files:** {links} · `the lesson folder <{_github(folder)}>`__", ""] if files else []
-
-
-def _picture(match: re.Match[str]) -> list[str]:
-    src, alt, width = match[1], match[2], match[3]
-    lines = [f".. image:: {src}", f"   :alt: {alt}", "   :align: center"]
-    if width:
-        lines.insert(2, f"   :width: {width}px")
-    return [*lines, ""]
-
-
-def _title(text: str, folder: Path) -> str:
-    if folder == SOURCE:
-        return OVERVIEW_TITLE
-    if folder.parent == SOURCE:
-        return text
-    return f"{_number(folder)} {text}"
+    if not files:
+        return ""
+    links = " · ".join(f"[`{path.name}`]({_github(path)})" for path in files)
+    return f"\n**Files:** {links} · [the lesson folder]({_github(folder)})\n"
 
 
 def page(folder: Path) -> str:
-    """The reStructuredText page of the README in *folder*."""
-    lines = (folder / "README.md").read_text(encoding="utf-8").splitlines()
-    out: list[str] = []
-    fence: str | None = None
-    titled = False
-    for line in lines:
-        opened = FENCE.match(line)
-        if fence is not None:
-            if line.startswith("```"):
-                fence = None
-                out.append("")
-            else:
-                out.append(f"   {line}" if line.strip() else "")
-            continue
-        if opened:
-            fence = opened[1] or "text"
-            out += [f".. code-block:: {fence}", ""]
-            continue
-        heading = HEADING.match(line)
-        if heading:
-            level = len(heading[1])
-            text = _inline(heading[2], folder)
-            if level == 1 and not titled:
-                text = _title(heading[2], folder)
-                titled = True
-            out += [text, UNDERLINE.get(level, "~") * len(text), ""]
-            if level == 1 and folder.parent != SOURCE and folder != SOURCE:
-                out += _files(folder)
-            continue
-        picture = PICTURE.fullmatch(line.strip())
-        if picture:
-            out += _picture(picture)
-            continue
-        out.append(_inline(line, folder))
+    """The site page of the README in *folder*."""
+    text = (folder / "README.md").read_text(encoding="utf-8")
+    text = PICTURE.sub(_picture, text)
+    text = LINK.sub(lambda match: _link(match, folder), text)
+    if folder == SOURCE:
+        text = HEADING.sub(f"# {OVERVIEW_TITLE}", text, count=1)
+    elif folder.parent != SOURCE:
+        text = HEADING.sub(lambda found: f"# {_number(folder)} {found[1]}", text, count=1)
+        head, _, rest = text.partition("\n")
+        text = f"{head}\n{_files_line(folder)}{rest}"
     children = sorted(path for path in folder.iterdir() if path.is_dir() and (path / "README.md").exists())
     if children:
-        entries = [f"   {child.name}/index" for child in children]
-        out += ["", ".. toctree::", "   :hidden:", "   :maxdepth: 1", "", *entries]
-    return "\n".join(out).rstrip() + "\n"
+        entries = "\n".join(f"{child.name}/index" for child in children)
+        text = text.rstrip() + f"\n\n```{{toctree}}\n:hidden:\n:maxdepth: 1\n\n{entries}\n```\n"
+    return text
 
 
 def _write(path: Path, data: bytes) -> None:
@@ -155,8 +112,8 @@ def generate(out: Path) -> list[Path]:
         if SKIP & set(folder.relative_to(SOURCE).parts):
             continue
         target = out / folder.relative_to(SOURCE)
-        _write(target / "index.rst", page(folder).encode("utf-8"))
-        written.append(target / "index.rst")
+        _write(target / "index.md", page(folder).encode("utf-8"))
+        written.append(target / "index.md")
         pictures = folder / "outputs"
         if pictures.is_dir():
             for picture in pictures.iterdir():

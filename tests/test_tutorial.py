@@ -66,8 +66,24 @@ def test_tutorial_pages_render():
         {path.parent for path in SCRIPTS} | {path.parent.parent for path in SCRIPTS} | {ROOT / "tutorial"}
     )
     for folder in folders:
-        prose = [line for line in tutorial_pages.page(folder).splitlines() if not line.startswith(" ")]
-        assert not [line for line in prose if "](" in line or "<img" in line], folder
+        text = tutorial_pages.page(folder)
+        assert "<img" not in text, folder
+        assert not re.findall(r"\]\([^)\s]*(?:/|README\.md)\)", text), folder
+
+
+def test_lesson_page_has_title_files_and_next():
+    folder = ROOT / "tutorial" / "01_basics" / "01_conversions"
+    lines = tutorial_pages.page(folder).splitlines()
+    assert lines[0].startswith("# 1.1 ")
+    assert any(line.startswith("**Files:** [`conversions.py`](https://github.com/") for line in lines)
+    assert "](../02_profiles/index.md)" in "\n".join(lines)
+
+
+def test_overview_and_chapters_have_toctrees():
+    overview = tutorial_pages.page(ROOT / "tutorial")
+    assert overview.startswith("# Tutorial\n")
+    assert "```{toctree}\n:hidden:" in overview and "01_basics/index" in overview
+    assert "01_conversions/index" in tutorial_pages.page(ROOT / "tutorial" / "01_basics")
 
 
 def test_tutorial_pages_are_stable(tmp_path):
