@@ -72,3 +72,5 @@ plt.show()
 ```
 
 <p align="center"><img src="outputs/09-1.png" alt="Output of cell 9" width="480"></p>
+
+Next: [4.1 Custom spaces as ICC profiles](../../04_icc_authoring/01_custom_spaces/).

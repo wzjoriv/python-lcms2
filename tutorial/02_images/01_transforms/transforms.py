@@ -69,3 +69,6 @@ Image.fromarray(img).save("photo.png", icc_profile=lcms2.Profile("Display P3").t
 with Image.open("photo.png") as photo:
     embedded = lcms2.Profile.from_bytes(photo.info["icc_profile"])
     print(embedded.description, lcms2.convert(np.asarray(photo), embedded, "sRGB")[0, -1])
+
+# %% [markdown]
+# Next: [2.2 Soft proofing and gamut checks](../02_proofing/proofing.py).

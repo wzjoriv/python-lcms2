@@ -39,3 +39,6 @@ wide = lcms2.Profile.rgb("D65", ((0.708, 0.292), (0.170, 0.797), (0.131, 0.046))
 gray = lcms2.Profile.gray("D65", 2.2)
 print(wide, gray)
 print(wide.transform([[255, 128, 0], [10, 200, 30]], "sRGB"))
+
+# %% [markdown]
+# Next: [2.1 Transforms](../../02_images/01_transforms/transforms.py).

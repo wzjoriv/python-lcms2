@@ -54,3 +54,6 @@ profile.save("gamma18.icc")
 print(lcms2.convert(rgb, profile, "sRGB").round(5))
 print(ICCSpace(Path("gamma18.icc").read_bytes()).transform(rgb, lcms2.spaces.srgb).round(5))
 print(ICCSpace(gamma18.to_icc_profile(version=5).data).transform(rgb, lcms2.spaces.srgb).round(5))
+
+# %% [markdown]
+# Next: [4.2 Tone curves](../02_tone_curves/tone_curves.py).

@@ -83,3 +83,5 @@ print(Colormap.load("dusk.json"), type(cmap.to_matplotlib()).__name__)
 ```text
 Colormap('dusk', n=256, space='oklab', #0b1a3a -> #fff6d5) ListedColormap
 ```
+
+That's the tutorial. The [guides](https://wzjoriv.github.io/python-lcms2/dev/guides/index.html) go deeper on each topic.

@@ -53,3 +53,6 @@ heat = axes[1].imshow(diff, cmap="magma")
 axes[1].axis("off")
 fig.colorbar(heat, ax=axes[1], label="CIEDE2000")
 plt.show()
+
+# %% [markdown]
+# Next: [4.1 Custom spaces as ICC profiles](../../04_icc_authoring/01_custom_spaces/custom_spaces.py).

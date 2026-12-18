@@ -60,3 +60,5 @@ print(wide.transform([[255, 128, 0], [10, 200, 30]], "sRGB"))
 [[255  99   0]
  [  0 213   0]]
 ```
+
+Next: [2.1 Transforms](../../02_images/01_transforms/).

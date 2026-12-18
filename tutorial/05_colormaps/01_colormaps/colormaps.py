@@ -55,3 +55,6 @@ print(cmap.simulate("deuteranopia")(0.5).round(3))
 # %%
 cmap.save("dusk.json")
 print(Colormap.load("dusk.json"), type(cmap.to_matplotlib()).__name__)
+
+# %% [markdown]
+# That's the tutorial. The [guides](https://wzjoriv.github.io/python-lcms2/dev/guides/index.html) go deeper on each topic.

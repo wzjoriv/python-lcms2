@@ -41,3 +41,5 @@ print(limited.round(1), limited.sum(axis=-1).round(1))
 [[ 33.3  33.3  33.3 100. ]
  [ 10.   20.   30.    0. ]] [200.  60.]
 ```
+
+Next: [5.1 Colormaps](../../05_colormaps/01_colormaps/).

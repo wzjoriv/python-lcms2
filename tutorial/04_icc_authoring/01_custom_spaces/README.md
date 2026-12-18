@@ -74,3 +74,5 @@ print(ICCSpace(gamma18.to_icc_profile(version=5).data).transform(rgb, lcms2.spac
 [[0.26052 0.57231 0.83742]
  [0.91984 0.13261 0.37265]]
 ```
+
+Next: [4.2 Tone curves](../02_tone_curves/).

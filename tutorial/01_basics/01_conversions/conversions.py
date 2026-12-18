@@ -41,3 +41,6 @@ print(lcms2.convert(img.astype(np.uint16) * 257, "sRGB", "srgb-linear")[0, 0].ro
 # %%
 print(lcms2.Profile.builtins()[:6])
 print(lcms2.spaces.ColorSpace.list()[:6])
+
+# %% [markdown]
+# Next: [1.2 Profiles](../02_profiles/profiles.py).
