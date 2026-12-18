@@ -103,4 +103,4 @@ Save to PNG, CSV or JSON, load it back, or hand it to matplotlib with ``to_matpl
    Colormap('dusk', n=256, space='oklab', #0b1a3a -> #fff6d5) ListedColormap
 
 
-That's the tutorial. The `guides <https://wzjoriv.github.io/python-lcms2/dev/guides/index.html>`__ go deeper on each topic.
+That's the tutorial. The `guides in the docs <https://wzjoriv.github.io/python-lcms2/stable/index.html>`__ go deeper on each topic.
