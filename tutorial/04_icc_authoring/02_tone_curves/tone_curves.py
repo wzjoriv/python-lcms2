@@ -50,3 +50,6 @@ for label, curve in {"gamma 2.2": gamma, "sRGB": srgb, "gamma 2.2 inverse": gamm
 ax.set_aspect("equal")
 ax.legend()
 plt.show()
+
+# %% [markdown]
+# Next: [4.3 Device links and options](../03_device_links/device_links.py).

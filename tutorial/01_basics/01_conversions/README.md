@@ -62,3 +62,5 @@ print(lcms2.spaces.ColorSpace.list()[:6])
 ['sRGB', 'Lab', 'Lab v2', 'XYZ', 'NULL', 'Adobe RGB (1998)']
 ['a98-rgb', 'cmyk', 'display-p3', 'display-p3-linear', 'gray', 'hsv']
 ```
+
+Next: [1.2 Profiles](../02_profiles/).

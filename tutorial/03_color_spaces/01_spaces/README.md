@@ -75,3 +75,5 @@ plt.show()
 ```
 
 <p align="center"><img src="outputs/09-1.png" alt="Output of cell 9" width="480"></p>
+
+Next: [3.2 Colorimetry](../02_colorimetry/).

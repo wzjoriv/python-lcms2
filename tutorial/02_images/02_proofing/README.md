@@ -69,3 +69,5 @@ out of gamut: 0.738
 ```
 
 <p align="center"><img src="outputs/07-1.png" alt="Output of cell 7" width="480"></p>
+
+Next: [3.1 Spaces](../../03_color_spaces/01_spaces/).

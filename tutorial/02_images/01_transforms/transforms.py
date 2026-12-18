@@ -38,7 +38,7 @@ print(np.array_equal(buffer, to_p3(img)))
 
 # %% [markdown]
 # `intent` takes a name or an `lcms2.Intent`, and `bpc=True` maps the source black point to the target's.
-# Here a profile with black lifted to 5% shows the difference; [tone curves](../../04_icc_authoring/02_tone_curves/)
+# Here a profile with black lifted to 5% shows the difference; [tone curves](../../04_icc_authoring/02_tone_curves/tone_curves.py)
 # covers `ToneCurve` and abstract profiles.
 
 # %%
@@ -69,3 +69,6 @@ Image.fromarray(img).save("photo.png", icc_profile=lcms2.Profile("Display P3").t
 with Image.open("photo.png") as photo:
     embedded = lcms2.Profile.from_bytes(photo.info["icc_profile"])
     print(embedded.description, lcms2.convert(np.asarray(photo), embedded, "sRGB")[0, -1])
+
+# %% [markdown]
+# Next: [2.2 Soft proofing and gamut checks](../02_proofing/proofing.py).

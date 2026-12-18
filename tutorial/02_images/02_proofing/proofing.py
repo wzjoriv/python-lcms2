@@ -48,3 +48,6 @@ for ax, image, title in zip(
     ax.set_title(title)
     ax.axis("off")
 plt.show()
+
+# %% [markdown]
+# Next: [3.1 Spaces](../../03_color_spaces/01_spaces/spaces.py).

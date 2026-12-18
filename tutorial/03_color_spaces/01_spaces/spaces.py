@@ -55,3 +55,6 @@ for ax, name in zip(axes, ("srgb", "srgb-linear", "oklab"), strict=True):
     ax.set_title(f"Mixed in {name}", fontsize=9, loc="left")
     ax.axis("off")
 plt.show()
+
+# %% [markdown]
+# Next: [3.2 Colorimetry](../02_colorimetry/colorimetry.py).

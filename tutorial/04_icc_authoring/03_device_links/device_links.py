@@ -28,3 +28,6 @@ limited = lcms2.Transform([lcms2.Profile.ink_limiting(200)])(
     np.array([[100.0, 100, 100, 100], [10, 20, 30, 0]])
 )
 print(limited.round(1), limited.sum(axis=-1).round(1))
+
+# %% [markdown]
+# Next: [5.1 Colormaps](../../05_colormaps/01_colormaps/colormaps.py).

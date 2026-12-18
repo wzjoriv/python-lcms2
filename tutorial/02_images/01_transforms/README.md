@@ -94,3 +94,5 @@ with Image.open("photo.png") as photo:
 ```text
 Display P3 [255   0 128]
 ```
+
+Next: [2.2 Soft proofing and gamut checks](../02_proofing/).
