@@ -1,0 +1,59 @@
+"""
+# Color spaces
+
+Convert between OKLab, OKLCh, HSV, Display P3, Rec.2100 and more with `lcms2.spaces`, mixed with ICC profiles.
+
+Run it with `python spaces.py`, or open `spaces.ipynb`.
+"""
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+import lcms2
+from lcms2 import spaces
+
+# %% [markdown]
+# `lcms2.spaces` holds color spaces written as NumPy functions. `spaces.get(name)` returns one and
+# `space.transform(values, target)` converts. Hue channels are in degrees, as in CSS.
+
+# %%
+print(spaces.ColorSpace.list())
+orange = np.array([1.0, 0.5, 0.0])
+for name in ("hsv", "oklab", "oklch", "display-p3", "rec2100-pq"):
+    print(f"{name:11s}", spaces.srgb.transform(orange, spaces.get(name)).round(4))
+
+# %% [markdown]
+# Spaces and ICC profiles mix freely. `space.profile` is an ICC profile of a space and `profile.space` a
+# space that evaluates a profile.
+
+# %%
+print(lcms2.convert([0.7, 0.1, 0.05], "oklab", "Display P3").round(4))
+print(spaces.oklch.transform([0.7, 0.15, 0.3], "Adobe RGB (1998)").round(4))
+print(spaces.oklab.profile, lcms2.Profile("Display P3").space)
+
+# %% [markdown]
+# `RGBSpace` is the shortcut for RGB spaces: set a `matrix` and optional `decode`/`encode` curves.
+# Subclasses register under their name.
+
+
+# %%
+class Linear709(spaces.RGBSpace):
+    matrix = spaces.srgb.matrix
+
+
+print(Linear709().transform([0.5, 0.5, 0.5], spaces.srgb).round(4), "linear709" in spaces.ColorSpace.list())
+
+# %% [markdown]
+# The space you mix in changes the result: one blue-to-yellow blend in sRGB, linear light and OKLab.
+
+# %%
+ends = np.array([[0.1, 0.2, 0.9], [0.95, 0.85, 0.1]])
+t = np.linspace(0, 1, 256)[:, None]
+fig, axes = plt.subplots(3, 1, figsize=(9, 3.2), constrained_layout=True)
+for ax, name in zip(axes, ("srgb", "srgb-linear", "oklab"), strict=True):
+    a, b = spaces.srgb.transform(ends, spaces.get(name))
+    strip = spaces.get(name).transform(a + (b - a) * t, spaces.srgb)
+    ax.imshow(strip.clip(0, 1)[None], aspect="auto")
+    ax.set_title(f"Mixed in {name}", fontsize=9, loc="left")
+    ax.axis("off")
+plt.show()

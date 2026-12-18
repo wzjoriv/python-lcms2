@@ -1,0 +1,54 @@
+"""
+# Tone curves
+
+Build, evaluate, invert and compose `ToneCurve` objects, and make profiles from them.
+
+Run it with `python tone_curves.py`, or open `tone_curves.ipynb`.
+"""
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+import lcms2
+from lcms2 import ToneCurve
+
+x = np.linspace(0, 1, 5)
+
+# %% [markdown]
+# Curves come from a gamma, an ICC parametric formula, a table or a standard, and are called on 0..1 floats.
+
+# %%
+gamma = ToneCurve.gamma(2.2)
+srgb = ToneCurve.srgb()
+formula = ToneCurve.parametric(4, [2.4, 1 / 1.055, 0.055 / 1.055, 1 / 12.92, 0.04045])
+table = ToneCurve.tabulated([0, 0.1, 0.5, 1])
+print(gamma(x).round(4), srgb(x).round(4))
+print(np.abs(formula(x) - srgb(x)).max().round(6), table(x).round(4))
+
+# %% [markdown]
+# `inverse()` undoes a curve and `a.then(b)` computes `b(a(x))`, sampled at 4096 points.
+
+# %%
+print(gamma.inverse()(gamma(x)).round(4))
+print(ToneCurve.gamma(2).then(ToneCurve.gamma(1.5))(x).round(4))
+print(round(srgb.estimate_gamma(precision=0.5), 3))
+
+# %% [markdown]
+# `gamma=` on `Profile.rgb` and `Profile.gray` takes a number, a curve or one per channel.
+# `Profile.linearization` makes a device link of per-channel curves.
+
+# %%
+rgb = lcms2.Profile.rgb("D65", gamma=srgb, description="Curve RGB")
+print(lcms2.convert([0.5, 0.5, 0.5], rgb, "srgb-linear").round(4))
+link = lcms2.Profile.linearization([gamma] * 3, color_space="RGB")
+print(lcms2.Transform([link])(np.array([[0.0, 0.5, 1.0]])).round(4))
+
+# %%
+fine = np.linspace(0, 1, 256)
+fig, ax = plt.subplots(figsize=(4.5, 4.5))
+ax.plot(fine, fine, color="lightgray", linestyle="--")
+for label, curve in {"gamma 2.2": gamma, "sRGB": srgb, "gamma 2.2 inverse": gamma.inverse()}.items():
+    ax.plot(fine, curve(fine), label=label)
+ax.set_aspect("equal")
+ax.legend()
+plt.show()

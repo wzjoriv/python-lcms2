@@ -179,6 +179,7 @@ docstring_args = ["lcms2/_lcms2.pyi"]
 
 [tool.devkit.notebooks]
 source = "tutorial"
+pattern = "*/*/*.py"
 readme = true
 readme_index = true
 drop = ["text/html"]
