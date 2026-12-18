@@ -346,7 +346,7 @@ class ColorSpace:
             normalized=normalized,
         )
 
-    def to_xyz(self, values: Any) -> np.ndarray:
+    def to_xyz(self, values: Any, /) -> np.ndarray:
         """Convert device values to CIE XYZ (D50).
 
         Parameters
@@ -377,7 +377,7 @@ class ColorSpace:
         """
         raise NotImplementedError
 
-    def from_xyz(self, xyz: Any) -> np.ndarray:
+    def from_xyz(self, xyz: Any, /) -> np.ndarray:
         """Convert CIE XYZ (D50) to device values.
 
         Parameters
