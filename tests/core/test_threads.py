@@ -70,12 +70,16 @@ def test_default_is_one_thread_under_pyodide(monkeypatch):
         lcms2.set_threads(None)
 
 
+@pytest.mark.skipif(sys.platform == "emscripten", reason="Pyodide never starts a pool")
 def test_falls_back_when_threads_cannot_start(monkeypatch):
     from lcms2 import _parallel
 
     class NoThreads:
         def submit(self, *args):
             raise RuntimeError("can't start new thread")
+
+        def shutdown(self, *args, **kwargs):
+            pass
 
     lcms2.set_threads(4)
     monkeypatch.setattr(_parallel, "_pool", NoThreads())
