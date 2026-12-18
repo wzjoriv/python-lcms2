@@ -63,6 +63,8 @@ def test_default_is_one_thread_under_pyodide(monkeypatch):
     lcms2.set_threads(None)
     try:
         assert lcms2.get_threads() == 1
+        lcms2.set_threads(4)
+        assert lcms2.get_threads() == 1
     finally:
         monkeypatch.undo()
         lcms2.set_threads(None)
