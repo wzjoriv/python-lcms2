@@ -44,7 +44,7 @@ diverging       monotonic L: False spread: 0.045
 cyclic          monotonic L: True  spread: 0.000
 ```
 
-<p align="center"><img src="outputs/05-1.png" alt="Output of cell 5" width="480"></p>
+<p align="center"><img src="outputs/05-1.png" alt="Figure 1 of Colormaps" width="480"></p>
 
 Calling a map looks values up in an array of any shape, scaled by `vmin` and `vmax`. `bytes=True` gives
 uint8 and `nan_color` replaces NaN.

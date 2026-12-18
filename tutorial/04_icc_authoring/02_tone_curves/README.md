@@ -68,6 +68,6 @@ ax.legend()
 plt.show()
 ```
 
-<p align="center"><img src="outputs/08-1.png" alt="Output of cell 8" width="398"></p>
+<p align="center"><img src="outputs/08-1.png" alt="Figure 1 of Tone curves" width="398"></p>
 
 Next: [4.3 Device links and options](../03_device_links/).

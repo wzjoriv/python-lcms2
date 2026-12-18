@@ -1,11 +1,12 @@
 """
-Notebooks tool: build Jupyter notebooks (with outputs) from plain .py examples split at ``# %%`` markers.
+Notebooks tool: build Jupyter notebooks (with outputs) from plain .py lessons split at ``# %%`` markers.
 """
 
 from __future__ import annotations
 
 import ast
 import base64
+import html
 import importlib
 import json
 import os
@@ -15,6 +16,7 @@ import tempfile
 from pathlib import Path
 from collections.abc import Callable
 from typing import Annotated, Any
+from urllib.parse import unquote
 
 import typer
 
@@ -32,7 +34,7 @@ MISSING = "pip install nbformat nbclient ipykernel (add them to your dev extra)"
 
 MARKER = "# %%"
 MARKDOWN_TAG = "[markdown]"
-DEFAULT_SOURCE = "examples"
+DEFAULT_SOURCE = "tutorial"
 DEFAULT_PATTERN = "*.py"
 DEFAULT_TIMEOUT = 600
 DEFAULT_KERNEL = "python3"
@@ -44,6 +46,29 @@ IMAGE_TYPES: tuple[tuple[str, str], ...] = (
     ("image/svg+xml", "svg"), ("image/png", "png"), ("image/gif", "gif"), ("image/jpeg", "jpg"))
 NBFORMAT = 4
 NBFORMAT_MINOR = 5
+TITLES = "application/x-devkit-titles+json"
+_CAPTURE = f"""
+from IPython import get_ipython as _get
+
+
+def _devkit_titles(*_):
+    import sys
+    pyplot = sys.modules.get("matplotlib.pyplot")
+    if pyplot is None:
+        return
+    found = []
+    for number in pyplot.get_fignums():
+        fig = pyplot.figure(number)
+        title = next((ax.get_title() for ax in fig.axes if ax.get_title()), "")
+        suptitle = getattr(fig, "_suptitle", None)
+        found.append(title or (suptitle.get_text() if suptitle is not None else ""))
+    if found:
+        from IPython.display import display
+        display({{{TITLES!r}: found}}, raw=True)
+
+
+_get().events.register("post_execute", _devkit_titles)
+"""
 _HELP = {"help_option_names": ["-h", "--help"]}
 
 
@@ -193,11 +218,18 @@ def _execute(notebook: dict[str, Any], workdir: Path, timeout: int, kernel: str,
     except ImportError as exc:
         typer.echo(MISSING, err=True)
         raise typer.Exit(2) from exc
-    node = nbformat.from_dict(notebook)
+    setup = {"cell_type": "code", "id": "devkit-setup", "metadata": {}, "source": _CAPTURE,
+             "execution_count": None, "outputs": []}
+    node = nbformat.from_dict({**notebook, "cells": [setup, *notebook["cells"]]})
     NotebookClient(node, timeout=timeout, kernel_name=kernel, resources={"metadata": {"path": str(workdir)}}).execute()
     result = json.loads(nbformat.writes(node))
+    result["cells"].pop(0)
     for cell in result["cells"]:
         cell.get("metadata", {}).pop("execution", None)
+        titles = [item for output in cell.get("outputs", []) for item in output.get("data", {}).get(TITLES, [])]
+        cell["outputs"] = [o for o in cell.get("outputs", []) if TITLES not in o.get("data", {})]
+        if titles:
+            cell["metadata"]["devkit_titles"] = titles
         if hook is not None:
             for output in cell.get("outputs", []):
                 if output.get("data"):
@@ -207,14 +239,18 @@ def _execute(notebook: dict[str, Any], workdir: Path, timeout: int, kernel: str,
     return result
 
 
-def _heading(text: str) -> str:
-    """The first Markdown ``#`` heading of a script's cells (without the hashes), or an empty string."""
-    for kind, source in cells_of(text):
+def _first_heading(cells: list[tuple[str, str]]) -> str:
+    for kind, source in cells:
         if kind == "markdown":
             for line in source.splitlines():
                 if line.startswith("#"):
                     return line.lstrip("#").strip()
     return ""
+
+
+def _heading(text: str) -> str:
+    """The first Markdown ``#`` heading of a script's cells (without the hashes), or an empty string."""
+    return _first_heading(cells_of(text))
 
 
 def _text(value: Any) -> str:
@@ -263,7 +299,8 @@ def readme_of(notebook: dict[str, Any], assets: str = DEFAULT_ASSETS, width: int
 
     Markdown cells are kept as written, code cells become ``python`` blocks, text outputs ``text`` blocks
     (cut after *max_lines*) and each picture output a file ``<assets>/<cell>-<n>.<ext>`` shown centred through
-    a relative ``<img>``. *files* maps those relative paths to their bytes. A picture is never shown wider
+    a relative ``<img>``. Its alt text is the figure's title when the build recorded one, else
+    ``Figure N of <lesson title>``. *files* maps those relative paths to their bytes. A picture is never shown wider
     than *width* pixels (0 leaves the size alone) nor wider than it really is. The result is deterministic.
 
     Examples
@@ -275,6 +312,8 @@ def readme_of(notebook: dict[str, Any], assets: str = DEFAULT_ASSETS, width: int
     """
     parts: list[str] = []
     files: dict[str, bytes] = {}
+    lesson = _first_heading([(c.get("cell_type", ""), _text(c.get("source", ""))) for c in notebook.get("cells", [])])
+    figures = 0
     for index, cell in enumerate(notebook.get("cells", [])):
         source = _text(cell.get("source", ""))
         if cell.get("cell_type") == "markdown":
@@ -289,12 +328,16 @@ def readme_of(notebook: dict[str, Any], assets: str = DEFAULT_ASSETS, width: int
             if picture is not None:
                 extension, payload = picture
                 shown_images += 1
+                figures += 1
+                titles = cell.get("metadata", {}).get("devkit_titles", [])
+                label = titles[shown_images - 1] if shown_images <= len(titles) else ""
+                alt = label or (f"Figure {figures} of {lesson}" if lesson else f"Figure {figures}")
                 name = f"{assets}/{index:02d}-{shown_images}.{extension}"
                 files[name] = payload
                 natural = _natural_width(extension, payload)
                 size = min(width, natural) if width and natural else (width or natural)
                 attr = f' width="{size}"' if size else ""
-                parts.append(f'<p align="center"><img src="{name}" alt="Output of cell {index}"{attr}></p>')
+                parts.append(f'<p align="center"><img src="{name}" alt="{html.escape(alt)}"{attr}></p>')
                 continue
             text = _text(output["text"]) if output.get("output_type") == "stream" else (
                 _text(data["text/plain"]) if data and "text/plain" in data else "")
@@ -319,6 +362,7 @@ def register(app: typer.Typer, cfg: dict[str, Any]) -> None:
     drop = typed(cfg, "drop", list, [], WHERE)
     hook_spec = typed(cfg, "outputs", str, "", WHERE)
     link_notebooks = typed(cfg, "link_notebooks", bool, True, WHERE)
+    next_links = typed(cfg, "next_links", bool, False, WHERE)
     readme = typed(cfg, "readme", bool, False, WHERE)
     readme_index = typed(cfg, "readme_index", bool, False, WHERE)
     readme_title = typed(cfg, "readme_title", str, "", WHERE)
@@ -329,7 +373,7 @@ def register(app: typer.Typer, cfg: dict[str, Any]) -> None:
         raise ConfigError(f"[{WHERE}] exclude must be a list of file names")
     if not all(isinstance(kind, str) for kind in drop):
         raise ConfigError(f"[{WHERE}] drop must be a list of mimetypes such as 'image/png'")
-    group = typer.Typer(help="Build Jupyter notebooks from the .py examples (cells split at '# %%').",
+    group = typer.Typer(help="Build Jupyter notebooks from the .py lessons (cells split at '# %%').",
                         no_args_is_help=True, add_completion=False, context_settings=_HELP)
 
     def scripts(names: list[str] | None) -> list[Path]:
@@ -342,18 +386,51 @@ def register(app: typer.Typer, cfg: dict[str, Any]) -> None:
         """Beside the script when notebooks go to the source folder (one folder per example), else in *out*."""
         return script.with_suffix(".ipynb") if out == source else out / f"{script.stem}.ipynb"
 
+    def lesson_of(script: Path, link: str) -> Path | None:
+        """The lesson script a relative *link* from *script* names: the script, or a folder holding only one."""
+        known = {p.resolve() for p in scripts(None)}
+        linked = (script.parent / unquote(link)).resolve()
+        if linked in known:
+            return linked
+        inside = [p for p in known if p.parent == linked] if linked.is_dir() else []
+        return inside[0] if len(inside) == 1 else None
+
+    def broken(script: Path) -> list[str]:
+        """Relative link targets in the markdown cells of *script* that do not exist on disk."""
+        missing: list[str] = []
+
+        def look(link: str) -> None:
+            if not (script.parent / unquote(link)).exists():
+                missing.append(link)
+
+        for kind, source in cells_of(script.read_text(encoding="utf-8")):
+            if kind == "markdown":
+                relinked(source, look)
+        return missing
+
+    def with_next(built: dict[str, Any], script: Path, resolve: Callable[[str], str | None]) -> dict[str, Any]:
+        """*built* plus a last cell ``Next: [title](link)`` to the following lesson, when ``next_links`` is on."""
+        order = scripts(None)
+        if not next_links or script not in order or script == order[-1]:
+            return built
+        following = order[order.index(script) + 1]
+        title = _heading(following.read_text(encoding="utf-8")) or following.stem
+        link = Path(os.path.relpath(following, script.parent)).as_posix()
+        source = relinked(f"Next: [{title}]({link})", resolve)
+        built["cells"].append({"cell_type": "markdown", "id": f"cell-{len(built['cells'])}", "metadata": {},
+                               "source": source})
+        return built
+
     def notebook(script: Path) -> dict[str, Any]:
         """The cells of *script*; with ``link_notebooks``, links to sibling scripts point at their notebooks."""
-        known = {p.resolve() for p in scripts(None)}
-
         def resolve(link: str) -> str | None:
-            linked = (script.parent / link).resolve()
-            if linked not in known:
+            linked = lesson_of(script, link)
+            if linked is None:
                 return None
-            here = target(script).parent
-            return Path(os.path.relpath(target(linked), here)).as_posix()
+            return Path(os.path.relpath(target(linked), target(script).parent)).as_posix()
 
-        return notebook_of(script.read_text(encoding="utf-8"), kernel, resolve if link_notebooks else None)
+        built = notebook_of(script.read_text(encoding="utf-8"), kernel, resolve if link_notebooks else None)
+        return with_next(built, script, resolve)
 
     def readme_path(script: Path) -> Path:
         """``README.md`` in the lesson's own folder, or ``<stem>.md`` when lessons share the source folder."""
@@ -362,11 +439,10 @@ def register(app: typer.Typer, cfg: dict[str, Any]) -> None:
 
     def readme_link(script: Path) -> Callable[[str], str | None]:
         """Resolver sending a link to a sibling script to that lesson's folder (or its ``.md`` when flat)."""
-        known = {p.resolve() for p in scripts(None)}
 
         def resolve(link: str) -> str | None:
-            linked = (script.parent / link).resolve()
-            if linked not in known:
+            linked = lesson_of(script, link)
+            if linked is None:
                 return None
             there = readme_path(linked)
             relative = Path(os.path.relpath(there, readme_path(script).parent)).as_posix()
@@ -376,7 +452,9 @@ def register(app: typer.Typer, cfg: dict[str, Any]) -> None:
 
     def write_readme(script: Path, built: dict[str, Any]) -> Path:
         """Write the lesson README and its picture files, replacing the pictures of an earlier build."""
-        linked = notebook_of(script.read_text(encoding="utf-8"), kernel, readme_link(script) if link_notebooks else None)
+        resolver = readme_link(script)
+        linked = notebook_of(script.read_text(encoding="utf-8"), kernel, resolver if link_notebooks else None)
+        with_next(linked, script, resolver)
         for cell, fresh in zip(built["cells"], linked["cells"]):
             if cell["cell_type"] == "markdown":
                 cell["source"] = fresh["source"]
@@ -432,6 +510,8 @@ def register(app: typer.Typer, cfg: dict[str, Any]) -> None:
         chosen = scripts(names)
         out.mkdir(parents=True, exist_ok=True)
         for script in chosen:
+            for link in broken(script):
+                typer.echo(f"warning: {shown(script)}: link target not found: {link}", err=True)
             built = notebook(script)
             if execute and not no_run:
                 with tempfile.TemporaryDirectory(prefix="devkit-nb-") as work:
@@ -451,7 +531,11 @@ def register(app: typer.Typer, cfg: dict[str, Any]) -> None:
     def check() -> None:
         """Exit 1 when a notebook is missing or its cells differ from its script (outputs are not compared)."""
         stale = []
+        missing = 0
         for script in scripts(None):
+            for link in broken(script):
+                missing += 1
+                typer.echo(f"broken link: {shown(script)}: {link}", err=True)
             written = target(script)
             want = _sources(notebook(script))
             have = _sources(json.loads(written.read_text(encoding="utf-8"))) if written.is_file() else None
@@ -460,6 +544,7 @@ def register(app: typer.Typer, cfg: dict[str, Any]) -> None:
                 typer.echo(f"stale: {shown(written)}", err=True)
         if stale:
             typer.echo(f"{len(stale)} notebook(s) out of date: run `notebooks build`", err=True)
+        if stale or missing:
             raise typer.Exit(1)
         typer.echo("notebooks up to date")
 
