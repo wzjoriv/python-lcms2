@@ -2,7 +2,6 @@
 Low-level LittleCMS2 bindings (lcms2._lcms2). Use the lcms2 package instead.
 """
 
-from collections.abc import Sequence
 from typing import Any
 
 from numpy.typing import NDArray
@@ -79,7 +78,7 @@ def profile_set_header(profile: Any, **fields: Any) -> None:
 def profile_compute_id(profile: Any, /) -> bytes:
     """Compute the MD5 profile ID, store it in the header, return it."""
 
-def profile_get_info(profile: Any, info: int, language: str = "en", country: str = "US") -> str:
+def profile_get_info(profile: Any, info: int, language: str | None = None, country: str | None = None) -> str:
     """Text of info 0=description, 1=manufacturer, 2=model, 3=copyright."""
 
 def profile_set_info(profile: Any, info: int, text: str, language: str = "en", country: str = "US") -> None:
@@ -171,12 +170,6 @@ def transform_apply(transform: Any, src: NDArray[Any], dst: NDArray[Any]) -> Non
 
 def transform_to_device_link(transform: Any, version: float, flags: int) -> Handle:
     """Device link profile of a transform."""
-
-def get_alarm_codes() -> tuple[int, ...]:
-    """Gamut-check alarm codes (16 values, global)."""
-
-def set_alarm_codes(codes: Sequence[int], /) -> None:
-    """Set the gamut-check alarm codes (global)."""
 
 def set_adaptation_state(state: float, /) -> float:
     """Set the global adaptation state; returns the previous one (negative = query only)."""
