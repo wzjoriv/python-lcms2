@@ -57,4 +57,4 @@ cmap.save("dusk.json")
 print(Colormap.load("dusk.json"), type(cmap.to_matplotlib()).__name__)
 
 # %% [markdown]
-# That's the tutorial. The [guides](https://wzjoriv.github.io/python-lcms2/dev/guides/index.html) go deeper on each topic.
+# That's the tutorial. The [guides in the docs](https://wzjoriv.github.io/python-lcms2/stable/index.html) go deeper on each topic.
