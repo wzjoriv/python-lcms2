@@ -21,7 +21,7 @@ from .._io.profile import ICCProfile
 from .._pcs import encode_lab_pcs, encode_xyz_pcs
 from .clut import write_clut
 from .context import Context
-from .lut import write_exact_lut
+from .lut import pcs_overflow, write_exact_lut
 from .result import ICCWriteResult
 from .trc import write_gray_trc, write_matrix_trc
 from .v5 import write_calc, write_mpet
@@ -100,6 +100,13 @@ def _text_tags(description: str, copyright: str, version_major: int) -> dict:
     }
 
 
+def _clip_reason(ctx: Context) -> str:
+    return (
+        f"to_xyz leaves the v2/v4 XYZ range 0..1.99997 for {pcs_overflow(ctx):.0%} of the device range, "
+        "so the lookup tables clip it (version=5 holds any XYZ)"
+    )
+
+
 def _fallback_reasons(ctx: Context, forced: bool) -> list:
     """Why no exact representation was written."""
     if forced:
@@ -131,12 +138,14 @@ def _write_tables(
             elif ctx.n == 1 and write_gray_trc(ctx, tags, notes):
                 method = "exact_gray_trc"
             elif write_exact_lut(ctx, tags, notes):
-                method = "exact_lut"
+                method = "clipped_lut" if pcs_overflow(ctx) else "exact_lut"
         else:
             if write_mpet(ctx, tags, notes):
                 method = "exact_mpet"
             elif write_calc(ctx, tags, notes):
                 method = "exact_calc"
+    if method == "clipped_lut" and strict:
+        raise ICCWriteError("no exact ICC representation: " + _clip_reason(ctx))
     if method is None:
         reasons = _fallback_reasons(ctx, force_clut)
         if strict and not force_clut:
@@ -264,6 +273,9 @@ def write_icc_bytes(
                 ICCWriteWarning,
                 stacklevel=3,
             )
+    if method == "clipped_lut":
+        notes.append(_clip_reason(ctx))
+        warnings.warn(f"{colorspace.name!r}: {_clip_reason(ctx)}", ICCWriteWarning, stacklevel=3)
     if ctx.major == 4 and ctx.one_way is None and method not in ("exact_matrix_trc", "exact_gray_trc"):
         perceptual = Context(_PerceptualMedium(colorspace), ctx.major, grid_size)
         ptags: dict = {}

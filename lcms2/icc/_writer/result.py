@@ -43,8 +43,9 @@ class ICCWriteResult:
         The profile. ``bytes(result)`` gives the same.
     method : str
         The representation written: ``'exact_matrix_trc'``, ``'exact_gray_trc'``,
-        ``'exact_lut'``, ``'exact_mpet'``, ``'exact_calc'``, ``'clut_fallback'``,
-        ``'output_clut'`` or ``'verbatim_tags'``.
+        ``'exact_lut'``, ``'exact_mpet'``, ``'exact_calc'``, ``'clipped_lut'`` (exact tables
+        whose XYZ leaves the v2/v4 PCS range), ``'clut_fallback'``, ``'output_clut'`` or
+        ``'verbatim_tags'``.
     notes : tuple of str
         How the profile was built and, for sampled tables, why.
     sampled_error : SampledError or None
