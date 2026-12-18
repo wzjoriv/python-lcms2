@@ -1,3 +1,5 @@
+import sys
+
 import numpy as np
 import pytest
 
@@ -54,3 +56,13 @@ def test_set_threads_validates(threads):
     assert lcms2.get_threads() == 3
     lcms2.set_threads(None)
     assert lcms2.get_threads() >= 1
+
+
+def test_default_is_one_thread_under_pyodide(monkeypatch):
+    monkeypatch.setattr(sys, "platform", "emscripten")
+    lcms2.set_threads(None)
+    try:
+        assert lcms2.get_threads() == 1
+    finally:
+        monkeypatch.undo()
+        lcms2.set_threads(None)
