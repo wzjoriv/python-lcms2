@@ -39,7 +39,7 @@ def set_threads(n: int | None) -> None:
     ----------
     n : int or None
         Number of threads; ``None`` restores the default, ``min(os.cpu_count(), 16)``
-        (1 under Pyodide, which has no threads).
+        Pyodide has no threads, so there it is always 1.
 
     Raises
     ------
@@ -63,6 +63,8 @@ def set_threads(n: int | None) -> None:
         n = _default_threads()
     if int(n) < 1:
         raise ValueError(f"threads must be at least 1, got {n}")
+    if sys.platform == "emscripten":
+        n = 1
     with _pool_lock:
         _threads = int(n)
         if _pool is not None:
