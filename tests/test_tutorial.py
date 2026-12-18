@@ -7,6 +7,7 @@ from __future__ import annotations
 import contextlib
 import io
 import os
+import re
 import runpy
 import sys
 from pathlib import Path
@@ -77,3 +78,16 @@ def test_tutorial_pages_are_stable(tmp_path):
     assert all(
         path.read_bytes() == first[path] and path.stat().st_mtime_ns == stamps[path] for path in second
     )
+
+
+def test_next_links_follow_lesson_order():
+    for script, following in zip(SCRIPTS[:-1], SCRIPTS[1:], strict=True):
+        found = re.findall(r"Next: \[[^\]]*\]\(([^)]+)\)", script.read_text(encoding="utf-8"))
+        assert [(script.parent / link).resolve() for link in found] == [following.resolve()], script
+
+
+def test_course_table_lists_every_chapter():
+    table = (ROOT / "docs" / "start" / "tutorial.rst").read_text(encoding="utf-8")
+    listed = re.findall(r":doc:`\.\./tutorial/(\d\d_[a-z_]+)/index`", table)
+    chapters = sorted(path.name for path in (ROOT / "tutorial").glob("[0-9][0-9]_*") if path.is_dir())
+    assert listed == chapters
