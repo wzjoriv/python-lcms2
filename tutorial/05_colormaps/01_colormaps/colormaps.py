@@ -1,0 +1,57 @@
+"""
+# Colormaps
+
+Build perceptually uniform colormaps, look values up, check them, preview color blindness and save them.
+"""
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+import lcms2
+from lcms2 import Colormap
+
+# %% [markdown]
+# `Colormap.from_colors` interpolates in OKLab, so equal steps in data look like equal steps in color.
+
+# %%
+cmap = Colormap.from_colors(["#0b1a3a", "#f08a24", "#fff6d5"], name="dusk")
+print(cmap, cmap.hex()[:3])
+
+# %% [markdown]
+# Built-ins come from `Colormap.get`, and `sequential`, `diverging`, `cyclic` and `qualitative` generate new
+# ones. Each checks its own lightness and step uniformity; a cyclic map returns to its start, so its
+# lightness is never monotonic.
+
+# %%
+names = lcms2.colormap.list()
+for m in (Colormap.get("glacier"), Colormap.diverging("#2b5fb4", "#b4352b"), Colormap.cyclic()):
+    print(f"{m.name:15s} monotonic L: {m.is_lightness_monotonic()!s:5s} spread: {m.uniformity():.3f}")
+fig, axes = plt.subplots(len(names), 1, figsize=(6, 0.35 * len(names)), constrained_layout=True)
+for ax, name in zip(axes, names, strict=True):
+    ax.imshow(Colormap.get(name)(np.linspace(0, 1, 256))[None], aspect="auto")
+    ax.set_ylabel(name, rotation=0, ha="right", va="center", fontsize=8)
+    ax.set_xticks([])
+    ax.set_yticks([])
+plt.show()
+
+# %% [markdown]
+# Calling a map looks values up in an array of any shape, scaled by `vmin` and `vmax`. `bytes=True` gives
+# uint8 and `nan_color` replaces NaN.
+
+# %%
+values = np.array([0.0, 0.5, 1.0, np.nan])
+print(cmap(values, nan_color="#ff00ff").round(3))
+print(cmap(np.array([[0, 5], [10, 20]]), vmin=0, vmax=10, bytes=True).shape)
+
+# %% [markdown]
+# `simulate` previews the map with a color vision deficiency.
+
+# %%
+print(cmap.simulate("deuteranopia")(0.5).round(3))
+
+# %% [markdown]
+# Save to PNG, CSV or JSON, load it back, or hand it to matplotlib with `to_matplotlib`.
+
+# %%
+cmap.save("dusk.json")
+print(Colormap.load("dusk.json"), type(cmap.to_matplotlib()).__name__)

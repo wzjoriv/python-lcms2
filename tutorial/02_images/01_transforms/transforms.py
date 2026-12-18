@@ -1,0 +1,71 @@
+"""
+# Transforms
+
+Reuse a `Transform` on images of any dtype, carry alpha, pick intents and chain profiles.
+"""
+
+import matplotlib.pyplot as plt
+import numpy as np
+from PIL import Image
+
+import lcms2
+
+# %% [markdown]
+# A gradient stands in for a photo: an (H, W, 3) uint8 sRGB array.
+
+# %%
+ramp = np.linspace(0, 255, 64)
+img = np.stack(np.broadcast_arrays(ramp[None, :], ramp[:, None], 128.0), axis=-1).astype(np.uint8)
+print(img.shape, img.dtype)
+
+# %% [markdown]
+# A `Transform` is built once and called many times. It takes uint8, uint16 and float arrays alike.
+
+# %%
+to_p3 = lcms2.Transform("sRGB", "Display P3")
+print(to_p3(img)[0, -1], to_p3(img.astype(np.uint16) * 257)[0, -1])
+print(to_p3(img.astype(np.float32) / 255)[0, -1].round(4))
+
+# %% [markdown]
+# An extra last channel is alpha and is copied through. `out=` writes into an array you own.
+
+# %%
+rgba = np.concatenate([img, np.full(img.shape[:2] + (1,), 200, np.uint8)], axis=-1)
+print(to_p3(rgba)[0, 0])
+buffer = np.empty_like(img)
+to_p3(img, out=buffer)
+print(np.array_equal(buffer, to_p3(img)))
+
+# %% [markdown]
+# `intent` takes a name or an `lcms2.Intent`, and `bpc=True` maps the source black point to the target's.
+# Here a profile with black lifted to 5% shows the difference; [tone curves](../../04_icc_authoring/02_tone_curves/)
+# covers `ToneCurve` and abstract profiles.
+
+# %%
+lifted = lcms2.Profile.rgb("D50", gamma=lcms2.ToneCurve.tabulated(np.linspace(0.05, 1.0, 32)))
+black = np.array([0, 0, 0], np.uint8)
+for bpc in (False, True):
+    print("bpc", bpc, lcms2.convert(black, lifted, "sRGB", intent="relative", bpc=bpc))
+
+# %% [markdown]
+# A list of profiles is one transform, here through an abstract profile that adds contrast.
+
+# %%
+chain = lcms2.Transform(["sRGB", lcms2.Profile.abstract(contrast=1.3), "Display P3"])
+fig, axes = plt.subplots(1, 3, figsize=(9, 3))
+for ax, image, title in zip(
+    axes, (img, to_p3(img), chain(img)), ("sRGB", "Display P3", "With contrast"), strict=True
+):
+    ax.imshow(image)
+    ax.set_title(title)
+    ax.axis("off")
+plt.show()
+
+# %% [markdown]
+# Real images carry their profile. Pillow keeps it in `info["icc_profile"]`, and `Profile.from_bytes` reads it.
+
+# %%
+Image.fromarray(img).save("photo.png", icc_profile=lcms2.Profile("Display P3").to_bytes())
+with Image.open("photo.png") as photo:
+    embedded = lcms2.Profile.from_bytes(photo.info["icc_profile"])
+    print(embedded.description, lcms2.convert(np.asarray(photo), embedded, "sRGB")[0, -1])
