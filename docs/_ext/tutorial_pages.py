@@ -80,7 +80,7 @@ def _files(folder: Path) -> list[str]:
     """Links to a lesson's script and notebook in the repository."""
     files = sorted((path for path in folder.iterdir() if path.suffix in (".py", ".ipynb")), key=lambda path: path.suffix != ".py")
     links = " · ".join(f"`{path.name} <{_github(path)}>`__" for path in files)
-    return [f"**Files:** {links}", ""] if files else []
+    return [f"**Files:** {links} · `the lesson folder <{_github(folder)}>`__", ""] if files else []
 
 
 def _picture(match: re.Match[str]) -> list[str]:
