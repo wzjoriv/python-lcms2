@@ -9,7 +9,7 @@ all backed by [LittleCMS 2](https://github.com/mm2/Little-CMS).
 [![Python](https://img.shields.io/pypi/pyversions/python-lcms2)](https://pypi.org/project/python-lcms2/)
 [![Free-threaded](https://img.shields.io/badge/free--threaded-3.14t%20%7C%203.15t-blue)](https://pypi.org/project/python-lcms2/#files)
 [![PyPy](https://img.shields.io/badge/PyPy-3.11-blue)](https://pypi.org/project/python-lcms2/#files)
-[![Pyodide](https://img.shields.io/badge/Pyodide-3.12%20%7C%203.13%20%7C%203.14-blue)](https://pypi.org/project/python-lcms2/#files)
+[![Pyodide](https://img.shields.io/badge/Pyodide-314%2B%20(Python%203.14)-blue)](https://pypi.org/project/python-lcms2/#files)
 [![LittleCMS 2.20](https://img.shields.io/badge/LittleCMS-2.20-blue)](https://github.com/mm2/Little-CMS)
 [![Linux · Windows · macOS](https://img.shields.io/badge/OS-Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-blue)](https://pypi.org/project/python-lcms2/#files)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/wzjoriv/python-lcms2/blob/main/LICENSE)
@@ -31,7 +31,7 @@ all backed by [LittleCMS 2](https://github.com/mm2/Little-CMS).
 | Colormaps | Perceptually uniform colormaps in OKLab, gamut-mapped, color-vision-deficiency simulation, matplotlib export. |
 | Measurement data | Read and write CGATS / IT8 files. |
 
-Wheels for Windows, Linux and macOS (x86-64 and ARM64) on Python 3.10 and later, including free-threaded 3.14t and 3.15t, and PyPy 3.11; Pyodide wheels on PyPI. NumPy is the only dependency.
+Wheels for Windows, Linux and macOS (x86-64 and ARM64) on Python 3.10 and later, including free-threaded 3.14t and 3.15t, and PyPy 3.11; Pyodide 314+ wheels on PyPI. NumPy is the only dependency.
 
 ## Install
 

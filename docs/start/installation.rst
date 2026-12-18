@@ -28,7 +28,8 @@ Installation
          import micropip
          await micropip.install("python-lcms2")
 
-      The Pyodide wheel comes from PyPI; it is also attached to each
+      This needs Pyodide 314 or newer (Python 3.14); older versions cannot read the wheel's
+      ``pyemscripten`` platform tag. The wheel comes from PyPI and is also attached to each
       `GitHub release <https://github.com/wzjoriv/python-lcms2/releases>`_.
 
 Wheels are published for Windows, Linux and macOS on x86-64 and ARM64: CPython 3.10 and later (including the

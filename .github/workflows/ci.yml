@@ -103,7 +103,7 @@ jobs:
       - name: Build and test the Pyodide wheel
         run: python -m cibuildwheel --platform pyodide --output-dir wheelhouse
         env:
-          CIBW_BUILD: "cp313-*"
+          CIBW_BUILD: "cp314-*"
           CIBW_TEST_SOURCES: "tests"
           CIBW_TEST_COMMAND: "python -m pytest -q -p no:cacheprovider tests/test_browser_api.py tests/core/test_threads.py tests/core/test_profile.py"
 

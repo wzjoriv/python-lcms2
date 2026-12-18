@@ -84,8 +84,7 @@ jobs:
       - name: Build Pyodide wheels
         run: python -m cibuildwheel --platform pyodide --output-dir wheelhouse
         env:
-          CIBW_BUILD: "cp312-* cp313-* cp314-*"
-          CIBW_ENABLE: "pyodide-eol"
+          CIBW_BUILD: "cp314-*"
 
       - uses: actions/upload-artifact@v7
         with:
