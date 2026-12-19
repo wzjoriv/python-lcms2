@@ -387,8 +387,9 @@
 <span class="sd">        The profile. ``bytes(result)`` gives the same.</span>
 <span class="sd">    method : str</span>
 <span class="sd">        The representation written: ``'exact_matrix_trc'``, ``'exact_gray_trc'``,</span>
-<span class="sd">        ``'exact_lut'``, ``'exact_mpet'``, ``'exact_calc'``, ``'clut_fallback'``,</span>
-<span class="sd">        ``'output_clut'`` or ``'verbatim_tags'``.</span>
+<span class="sd">        ``'exact_lut'``, ``'exact_mpet'``, ``'exact_calc'``, ``'clipped_lut'`` (exact tables</span>
+<span class="sd">        whose XYZ leaves the v2/v4 PCS range), ``'clut_fallback'``, ``'output_clut'`` or</span>
+<span class="sd">        ``'verbatim_tags'``.</span>
 <span class="sd">    notes : tuple of str</span>
 <span class="sd">        How the profile was built and, for sampled tables, why.</span>
 <span class="sd">    sampled_error : SampledError or None</span>

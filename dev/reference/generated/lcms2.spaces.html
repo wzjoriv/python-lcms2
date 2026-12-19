@@ -631,13 +631,16 @@ is the representation written:</p>
 curves and linear map exactly.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">'exact_mpet'</span></code>: v5 chain of matrix and curve elements.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">'exact_calc'</span></code>: v5 calculator elements.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">'clipped_lut'</span></code>: the <code class="docutils literal notranslate"><span class="pre">'exact_lut'</span></code> tables, but <cite>to_xyz</cite> leaves the
+v2/v4 XYZ range 0..1.99997 somewhere, so those colours are clipped.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">'clut_fallback'</span></code>: sampled lookup tables; <cite>notes</cite> says why.</p></li>
 </ul>
 </p>
 </dd>
 <dt class="field-odd">Warns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>ICCWriteWarning</strong> – When <cite>to_xyz</cite> or <cite>from_xyz</cite> cannot be traced (for example <code class="docutils literal notranslate"><span class="pre">np.asarray</span></code> on the
-input, <code class="docutils literal notranslate"><span class="pre">float()</span></code>, Python branches on values) and sampled tables are written.</p>
+input, <code class="docutils literal notranslate"><span class="pre">float()</span></code>, Python branches on values) and sampled tables are written,
+and when <code class="docutils literal notranslate"><span class="pre">'clipped_lut'</span></code> tables are written.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="lcms2.icc.html#lcms2.icc.ICCWriteError" title="lcms2.icc.ICCWriteError"><strong>ICCWriteError</strong></a> – If the version or <cite>device_domain</cite> is invalid, if <cite>to_xyz</cite> or <cite>from_xyz</cite>

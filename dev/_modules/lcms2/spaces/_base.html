@@ -840,13 +840,16 @@
 <span class="sd">              curves and linear map exactly.</span>
 <span class="sd">            - ``'exact_mpet'``: v5 chain of matrix and curve elements.</span>
 <span class="sd">            - ``'exact_calc'``: v5 calculator elements.</span>
+<span class="sd">            - ``'clipped_lut'``: the ``'exact_lut'`` tables, but `to_xyz` leaves the</span>
+<span class="sd">              v2/v4 XYZ range 0..1.99997 somewhere, so those colours are clipped.</span>
 <span class="sd">            - ``'clut_fallback'``: sampled lookup tables; `notes` says why.</span>
 
 <span class="sd">        Warns</span>
 <span class="sd">        -----</span>
 <span class="sd">        ICCWriteWarning</span>
 <span class="sd">            When `to_xyz` or `from_xyz` cannot be traced (for example ``np.asarray`` on the</span>
-<span class="sd">            input, ``float()``, Python branches on values) and sampled tables are written.</span>
+<span class="sd">            input, ``float()``, Python branches on values) and sampled tables are written,</span>
+<span class="sd">            and when ``'clipped_lut'`` tables are written.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
