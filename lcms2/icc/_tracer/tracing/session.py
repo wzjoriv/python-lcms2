@@ -55,7 +55,7 @@ def trace_function(fn: Callable[[Any], Any], n_channels: int) -> tuple[Node, int
     except Exception as e:  # noqa: BLE001
         raise TraceAbort(f"exception while tracing: {e!r}{_numpy_frame(e)}") from e
     if isinstance(y, (list, tuple)):
-        y = _stack(y)
+        y = _stack(y, axis=-1)
     if not isinstance(y, TracedArray):
         raise TraceAbort("traced function did not return an array expression")
     from ..optimize import optimize_node

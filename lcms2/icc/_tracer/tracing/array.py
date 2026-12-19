@@ -26,6 +26,10 @@ def _operand(x: Operand) -> Node:
             raise TraceAbort(
                 "a channel-first view (np.moveaxis / .T) can only be unpacked, not used in arithmetic"
             )
+        if x.column:
+            raise TraceAbort(
+                "a column vector x[..., None] can only be multiplied by a matrix or indexed with [..., 0]"
+            )
         return x.node
     if isinstance(x, Node):
         return x
@@ -85,10 +89,12 @@ class TracedArray:
     __array_priority__ = 1000
     _lcms2_traced = True
 
-    def __init__(self, node: Node, moved: bool = False):
+    def __init__(self, node: Node, moved: bool = False, column: bool = False):
         self.node = node
         #: True for a channel-first view (``np.moveaxis(x, -1, 0)``, ``x.T``) that may be unpacked
         self.moved = moved
+        #: True for a column vector ``x[..., None]`` that a matrix may multiply from the left
+        self.column = column
 
     @property
     def n_channels(self) -> int:
@@ -150,14 +156,16 @@ class TracedArray:
             if isinstance(item, (int, np.integer)):
                 return self.channel(int(item))
             raise TraceAbort("a channel-first view can only be indexed by channel number")
+        if self.column:
+            if isinstance(item, tuple) and item[-1] in (0, -1) and self._key_indices(item[:-1]):
+                return TracedArray(self.node)
+            raise TraceAbort("a column vector x[..., None] can only be indexed with [..., 0]")
         _reject_mask_key(item)
         key = item[-1] if isinstance(item, tuple) and item else item
         if key is None:
             if isinstance(item, tuple) and len(item) > 1 and item[-2] is not Ellipsis:
                 return self[item[:-1]][..., None]
-            if self.n_channels != 1:
-                raise TraceAbort("x[..., None] is only traceable on a 1-channel value")
-            return self
+            return self if self.n_channels == 1 else TracedArray(self.node, column=True)
         if isinstance(key, (int, np.integer)):
             return self.channel(int(key))
         indices = self._key_indices(item)
@@ -321,6 +329,8 @@ class TracedArray:
         raise TraceAbort("a traced value was used as an index or size")
 
     def __len__(self) -> int:
+        if self.moved:
+            return self.n_channels
         raise TraceAbort("len() on a traced value; use x.shape[-1] or iterate over channels")
 
     def __iter__(self) -> Iterator[TracedArray]:
@@ -359,14 +369,14 @@ class TracedArray:
         return TracedArray(self.node)
 
     def squeeze(self, *args: Any, **kwargs: Any) -> TracedArray:
-        return TracedArray(self.node)
+        return TracedArray(self.node, moved=self.moved)
 
     def conj(self) -> TracedArray:
         return TracedArray(self.node)
 
     @property
     def T(self) -> TracedArray:
-        return TracedArray(self.node, moved=True)
+        return TracedArray(self.node, moved=not self.moved)
 
     def sqrt(self) -> TracedArray:
         return elementwise("sqrt", self)
@@ -449,5 +459,7 @@ def _matmul_any(a: Operand, b: Operand) -> TracedArray:
         return matmul(a.node, b)
     if isinstance(b, TracedArray):
         m = np.asarray(a, dtype=np.float64)
+        if (b.moved or b.column) and m.ndim == 2:
+            return TracedArray(matmul(b.node, m.T).node, moved=b.moved, column=b.column)
         return matmul(b.node, m.T if m.ndim == 2 else m)
     raise TraceAbort("matmul without a traced operand")

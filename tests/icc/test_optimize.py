@@ -124,9 +124,9 @@ def _messy_gray_from_xyz(xyz):
     return np.stack([g], axis=-1)
 
 
-def test_messy_space_decomposes_only_with_optimizer():
+def test_messy_space_decomposes_with_and_without_optimizer():
     node_raw, n_out = _trace_unoptimized(_messy_gray_to_xyz, 1)
-    assert decompose_chain(node_raw, 1, n_out) is None
+    assert decompose_chain(node_raw, 1, n_out) is not None
 
     node_opt, n_out2 = trace_function(_messy_gray_to_xyz, 1)
     chain = decompose_chain(node_opt, 1, n_out2)
