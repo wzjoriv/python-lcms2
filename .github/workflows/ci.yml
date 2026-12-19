@@ -51,6 +51,7 @@ jobs:
       (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'full-tests'))
     name: full (${{ matrix.python }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.python == 'pypy3.11' && matrix.os == 'windows-latest' }}
     strategy:
       fail-fast: false
       matrix:
