@@ -4,7 +4,6 @@
 Open, inspect, edit, create and save ICC profiles.
 """
 
-
 import lcms2
 
 # %% [markdown]

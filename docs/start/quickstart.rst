@@ -64,4 +64,4 @@ Next
 - :doc:`../guides/spaces`: OKLab, HSV, PQ and friends
 - :doc:`../guides/colormaps`: colormaps
 
-For a step-by-step course, follow the :doc:`../tutorial/index`.
+For a step-by-step course, follow the :doc:`tutorial <../tutorial/index>`.

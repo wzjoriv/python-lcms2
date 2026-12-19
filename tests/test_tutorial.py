@@ -81,7 +81,7 @@ def test_lesson_page_has_title_files_and_next():
 
 def test_chapters_have_toctrees_and_overview_does_not():
     overview = tutorial_pages.page(ROOT / "tutorial")
-    assert overview.startswith("# Tutorial\n")
+    assert overview.startswith("# Course overview\n")
     assert "{toctree}" not in overview
     assert "01_conversions/index" in tutorial_pages.page(ROOT / "tutorial" / "01_basics")
 

@@ -26,7 +26,7 @@ SOURCE = ROOT / "tutorial"
 TARGET = "tutorial"
 REPO = "https://github.com/wzjoriv/python-lcms2"
 BRANCH = "main"
-OVERVIEW_TITLE = "Tutorial"
+OVERVIEW_TITLE = "Course overview"
 PICTURE = re.compile(r'<p align="center">\s*<img src="([^"]+)" alt="([^"]*)"(?: width="(\d+)")?\s*/?>\s*</p>')
 LINK = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)\)")
 HEADING = re.compile(r"(?m)^# (.+)$")
