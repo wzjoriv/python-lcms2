@@ -107,3 +107,10 @@ def test_course_table_lists_every_chapter():
     listed = re.findall(r":doc:`\.\./tutorial/(\d\d_[a-z_]+)/index`", table)
     chapters = sorted(path.name for path in (ROOT / "tutorial").glob("[0-9][0-9]_*") if path.is_dir())
     assert listed == chapters
+
+
+def test_readme_images_exist():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    paths = re.findall(r"raw\.githubusercontent\.com/wzjoriv/python-lcms2/main/([^)\s]+\.(?:png|jpg))", readme)
+    assert paths
+    assert [path for path in paths if not (ROOT / path).is_file()] == []
