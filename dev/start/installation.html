@@ -373,7 +373,8 @@ Pyodide</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
 <span class="k">await</span> <span class="n">micropip</span><span class="o">.</span><span class="n">install</span><span class="p">(</span><span class="s2">"python-lcms2"</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The Pyodide wheel comes from PyPI; it is also attached to each
+<p>This needs Pyodide 314 or newer (Python 3.14); older versions cannot read the wheel’s
+<code class="docutils literal notranslate"><span class="pre">pyemscripten</span></code> platform tag. The wheel comes from PyPI and is also attached to each
 <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/releases">GitHub release</a>.</p>
 </div>
 </div>
