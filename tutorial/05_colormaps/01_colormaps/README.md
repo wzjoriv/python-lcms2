@@ -67,11 +67,22 @@ print(cmap(np.array([[0, 5], [10, 20]]), vmin=0, vmax=10, bytes=True).shape)
 
 ```python
 print(cmap.simulate("deuteranopia")(0.5).round(3))
+
+y, x = np.mgrid[-3:3:200j, -3:3:200j]
+field = np.sin(x) * np.cos(y) + 0.5 * np.exp(-(x**2 + y**2))
+fig, axes = plt.subplots(1, 3, figsize=(8, 2.8), constrained_layout=True)
+for ax, kind in zip(axes, [None, "deuteranopia", "protanopia"], strict=True):
+    ax.imshow(field, cmap=(cmap.simulate(kind) if kind else cmap).to_matplotlib())
+    ax.set_title(kind or "dusk")
+    ax.set_axis_off()
+plt.show()
 ```
 
 ```text
 [0.757 0.676 0.146]
 ```
+
+<p align="center"><img src="outputs/09-1.png" alt="Figure 2 of Colormaps" width="480"></p>
 
 Save to PNG, CSV or JSON, load it back, or hand it to matplotlib with `to_matplotlib`.
 

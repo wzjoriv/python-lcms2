@@ -26,7 +26,7 @@ SOURCE = ROOT / "tutorial"
 TARGET = "tutorial"
 REPO = "https://github.com/wzjoriv/python-lcms2"
 BRANCH = "main"
-OVERVIEW_TITLE = "Tutorial"
+OVERVIEW_TITLE = "Course overview"
 PICTURE = re.compile(r'<p align="center">\s*<img src="([^"]+)" alt="([^"]*)"(?: width="(\d+)")?\s*/?>\s*</p>')
 LINK = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)\)")
 HEADING = re.compile(r"(?m)^# (.+)$")
@@ -92,7 +92,7 @@ def page(folder: Path) -> str:
         head, _, rest = text.partition("\n")
         text = f"{head}\n{_files_line(folder)}{rest}"
     children = sorted(path for path in folder.iterdir() if path.is_dir() and (path / "README.md").exists())
-    if children:
+    if children and folder != SOURCE:
         entries = "\n".join(f"{child.name}/index" for child in children)
         text = text.rstrip() + f"\n\n```{{toctree}}\n:hidden:\n:maxdepth: 1\n\n{entries}\n```\n"
     return text

@@ -79,10 +79,10 @@ def test_lesson_page_has_title_files_and_next():
     assert "](../02_profiles/index.md)" in "\n".join(lines)
 
 
-def test_overview_and_chapters_have_toctrees():
+def test_chapters_have_toctrees_and_overview_does_not():
     overview = tutorial_pages.page(ROOT / "tutorial")
-    assert overview.startswith("# Tutorial\n")
-    assert "```{toctree}\n:hidden:" in overview and "01_basics/index" in overview
+    assert overview.startswith("# Course overview\n")
+    assert "{toctree}" not in overview
     assert "01_conversions/index" in tutorial_pages.page(ROOT / "tutorial" / "01_basics")
 
 
@@ -107,3 +107,10 @@ def test_course_table_lists_every_chapter():
     listed = re.findall(r":doc:`\.\./tutorial/(\d\d_[a-z_]+)/index`", table)
     chapters = sorted(path.name for path in (ROOT / "tutorial").glob("[0-9][0-9]_*") if path.is_dir())
     assert listed == chapters
+
+
+def test_readme_images_exist():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    paths = re.findall(r"raw\.githubusercontent\.com/wzjoriv/python-lcms2/main/([^)\s]+\.(?:png|jpg))", readme)
+    assert paths
+    assert [path for path in paths if not (ROOT / path).is_file()] == []

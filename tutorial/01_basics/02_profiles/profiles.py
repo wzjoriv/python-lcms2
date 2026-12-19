@@ -4,8 +4,6 @@
 Open, inspect, edit, create and save ICC profiles.
 """
 
-from pathlib import Path
-
 import lcms2
 
 # %% [markdown]
@@ -26,9 +24,8 @@ print(srgb.trc["rTRC"]([0.0, 0.5, 1.0]).round(4))
 # %%
 custom = lcms2.Profile("Display P3")
 custom.description = "My display"
-path = Path("my_display.icc")
-custom.save(path)
-print(lcms2.Profile.open(path).description, path.stat().st_size, "bytes")
+custom.save("my_display.icc")
+print(lcms2.Profile.open("my_display.icc").description)
 print(lcms2.Profile.from_bytes(custom.to_bytes()).description)
 
 # %% [markdown]
