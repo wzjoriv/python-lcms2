@@ -21,7 +21,7 @@ all backed by [LittleCMS 2](https://github.com/mm2/Little-CMS).
 | Feature | What you get |
 |---|---|
 | One-call conversion | `lcms2.convert(img, "sRGB", "Display P3")`: pixel formats come from the array's dtype and shape. |
-| Profiles | 24 built-ins (sRGB, Display P3, Adobe RGB, ProPhoto, Rec.2020, Lab, XYZ, …), ICC files, bytes; read and edit header, text and tags. |
+| Profiles | 26 built-ins (sRGB, Display P3, Adobe RGB, ProPhoto, Rec.2020, Lab, XYZ, …), ICC files, bytes; read and edit header, text and tags. |
 | Transforms | Rendering intents, black-point compensation, soft proofing with gamut check, multi-profile chains, device links. |
 | Fast and safe | The GIL is released during transforms; any contiguity or stride; alpha channels carried through. |
 | Color spaces | OKLab, OKLCh, CIE LCh, HSV, HWB, Display P3, Rec.2100 PQ/HLG, … as NumPy functions, mixed freely with ICC profiles. |
@@ -131,6 +131,8 @@ cm.is_lightness_monotonic(), cm.uniformity()
 cm.simulate("deuteranopia")                   # color-vision-deficiency preview
 plt.imshow(np.random.rand(64, 64), cmap=cm.to_matplotlib())
 ```
+
+![glacier on random data, and its deuteranopia preview](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/docs/_static/examples/readme_colormap.png)
 
 ## Tutorial
 
