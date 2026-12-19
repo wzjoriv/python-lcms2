@@ -28,6 +28,10 @@ CLASS_OUTPUT = b"prtr"
 
 _KNEE = 0.8
 _ANCHOR = 0.65
+_ANCHOR_LOW = 0.1 / _ANCHOR
+_ANCHORS = 4
+_SEARCH_STEPS = 10
+_ANCHOR_SOFTNESS = 2.0
 _HUE_SLACK = 3
 _HUES = 72
 _LIGHTNESS = 41
@@ -118,21 +122,47 @@ class _GamutMap:
         """Lightness of the most saturated printable colour at each hue."""
         return np.interp(hue % 360.0, np.arange(_HUES + 1) * (360.0 / _HUES), self.cusp)
 
+    def _fit(
+        self, lightness: np.ndarray, chroma: np.ndarray, hue: np.ndarray, anchor: np.ndarray, steps: int = 24
+    ) -> np.ndarray:
+        """Largest scale toward `anchor` that keeps a colour inside the boundary."""
+        column = (hue % 360.0) * (_HUES / 360.0)
+        col = np.minimum(column.astype(np.int64), _HUES - 1)
+        frac = column - col
+        rows = self.cmax.shape[1]
+        flat = self.cmax.ravel()
+        lo, hi = np.zeros_like(chroma), np.full_like(chroma, 4.0)
+        for _ in range(steps):
+            mid = 0.5 * (lo + hi)
+            pos = np.clip(anchor + mid * (lightness - anchor), 0.0, 100.0) * ((_LIGHTNESS - 1) / 100.0)
+            row = np.minimum(pos.astype(np.int64), _LIGHTNESS - 2)
+            t, i = pos - row, row * rows + col
+            below = flat[i] + frac * (flat[i + 1] - flat[i])
+            above = flat[i + rows] + frac * (flat[i + rows + 1] - flat[i + rows])
+            inside = mid * chroma <= below + t * (above - below)
+            lo, hi = np.where(inside, mid, lo), np.where(inside, hi, mid)
+        return lo
+
     def __call__(self, lab: np.ndarray) -> np.ndarray:
         """Compress toward a grey below the cusp, turning hue toward the nearby hue that prints most chroma.
 
-        The boundary at each hue is the widest within a few degrees; the more a colour is
-        compressed, the further its hue turns toward where that boundary was found.
+        The grey is a soft choice among several below the cusp, favouring the one that lands
+        closest to the colour. The boundary at each hue is the widest within a few degrees;
+        the more a colour is compressed, the further its hue turns toward where it was found.
         """
         lch = lab_to_lch(lab)
         lightness, chroma, hue = self.to_device_lightness(lch[..., 0]), lch[..., 1], lch[..., 2]
         anchor = _ANCHOR * self.cusp_lightness(hue)
-        lo, hi = np.zeros_like(chroma), np.full_like(chroma, 4.0)
-        for _ in range(24):
-            mid = 0.5 * (lo + hi)
-            inside = mid * chroma <= self.boundary(anchor + mid * (lightness - anchor), hue)
-            lo, hi = np.where(inside, mid, lo), np.where(inside, hi, mid)
-        scale = _soft_clip(np.ones_like(lo), lo, _KNEE)
+        fit = self._fit(lightness, chroma, hue, anchor, _SEARCH_STEPS)
+        out = fit < 1.0 / _KNEE
+        lo, co, ho = lightness[out], chroma[out], hue[out]
+        anchors = np.multiply.outer(np.linspace(_ANCHOR_LOW, 1.0, _ANCHORS), anchor[out])
+        fits = np.minimum(self._fit(*np.broadcast_arrays(lo, co, ho, anchors), _SEARCH_STEPS), 1.0)
+        miss = np.hypot((1.0 - fits) * (lo - anchors), (1.0 - fits) * co)
+        weight = np.exp(-(miss - miss.min(axis=0)) / _ANCHOR_SOFTNESS)
+        anchor[out] = (weight * anchors).sum(axis=0) / weight.sum(axis=0)
+        fit[out] = self._fit(lo, co, ho, anchor[out])
+        scale = _soft_clip(np.ones_like(chroma), fit, _KNEE)
         lightness = anchor + scale * (lightness - anchor)
         hue = hue + (1.0 - scale) * self._sample(self.drift, lightness, hue)
         return lch_to_lab(np.stack([lightness, scale * chroma, hue], axis=-1))
