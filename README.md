@@ -21,7 +21,7 @@ all backed by [LittleCMS 2](https://github.com/mm2/Little-CMS).
 | Feature | What you get |
 |---|---|
 | One-call conversion | `lcms2.convert(img, "sRGB", "Display P3")`: pixel formats come from the array's dtype and shape. |
-| Profiles | 24 built-ins (sRGB, Display P3, Adobe RGB, ProPhoto, Rec.2020, Lab, XYZ, …), ICC files, bytes; read and edit header, text and tags. |
+| Profiles | 26 built-ins (sRGB, Display P3, Adobe RGB, ProPhoto, Rec.2020, Lab, XYZ, …), ICC files, bytes; read and edit header, text and tags. |
 | Transforms | Rendering intents, black-point compensation, soft proofing with gamut check, multi-profile chains, device links. |
 | Fast and safe | The GIL is released during transforms; any contiguity or stride; alpha channels carried through. |
 | Color spaces | OKLab, OKLCh, CIE LCh, HSV, HWB, Display P3, Rec.2100 PQ/HLG, … as NumPy functions, mixed freely with ICC profiles. |
@@ -123,14 +123,18 @@ lcms2.delta_e(lab1, lab2, method="cmc", l=2, c=1)
 import matplotlib.pyplot as plt
 
 cm = lcms2.Colormap.from_colors(["#0b1a3a", "#f08a24", "#fff6d5"])   # interpolated in OKLab
-cm = lcms2.Colormap.get("glacier")            # built-ins: lcms2.colormap.list()
+cm = lcms2.Colormap.get("sunrise")            # built-ins: lcms2.colormap.list()
 
-values = np.linspace(0, 1, 256)
-rgb = cm(values)                              # (256, 3) floats; bytes=True for uint8
+rgb = cm(np.linspace(0, 1, 256))              # (256, 3) floats; bytes=True for uint8
 cm.is_lightness_monotonic(), cm.uniformity()
-cm.simulate("deuteranopia")                   # color-vision-deficiency preview
-plt.imshow(np.random.rand(64, 64), cmap=cm.to_matplotlib())
+
+y, x = np.mgrid[-3:3:300j, -3:3:300j]
+field = np.sin(x) * np.cos(y) + 0.5 * np.exp(-(x**2 + y**2))
+plt.imshow(field, cmap=cm.to_matplotlib())
+plt.imshow(field, cmap=cm.simulate("deuteranopia").to_matplotlib())   # color-vision-deficiency preview
 ```
+
+![A heatmap in sunrise and its deuteranopia preview](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/docs/_static/examples/readme_colormap.png)
 
 ## Tutorial
 

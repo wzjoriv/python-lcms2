@@ -28,7 +28,7 @@ CLASS_OUTPUT = b"prtr"
 
 _KNEE = 0.8
 _ANCHOR = 0.65
-_HUE_SLACK = 2
+_HUE_SLACK = 3
 _HUES = 72
 _LIGHTNESS = 41
 
@@ -91,15 +91,20 @@ class _GamutMap:
             lab = lch_to_lab(np.stack([ll, mid, hh], axis=-1))
             inside = np.linalg.norm(fwd(sep(lab)) - lab, axis=-1) < 1.5
             lo, hi = np.where(inside, mid, lo), np.where(inside, hi, mid)
-        cmax = lo.reshape(_LIGHTNESS, _HUES)
-        cmax = np.max([np.roll(cmax, k, axis=1) for k in range(-_HUE_SLACK, _HUE_SLACK + 1)], axis=0)
+        shifts = np.arange(-_HUE_SLACK, _HUE_SLACK + 1)
+        near = np.array([np.roll(lo.reshape(_LIGHTNESS, _HUES), -k, axis=1) for k in shifts])
+        cmax, drift = near.max(axis=0), shifts[near.argmax(axis=0)] * (360.0 / _HUES)
         self.cmax = np.concatenate([cmax, cmax[:, :1]], axis=1)
+        self.drift = np.concatenate([drift, drift[:, :1]], axis=1)
         self.cusp = lightness[np.argmax(self.cmax, axis=0)]
 
     def boundary(self, lightness: np.ndarray, hue: np.ndarray) -> np.ndarray:
         """Largest in-gamut chroma at each lightness and hue (bilinear in the sampled boundary)."""
+        return self._sample(self.cmax, lightness, hue)
+
+    def _sample(self, table: np.ndarray, lightness: np.ndarray, hue: np.ndarray) -> np.ndarray:
         coords = np.stack([np.clip(lightness / 100.0, 0.0, 1.0), (hue % 360.0) / 360.0], axis=-1)
-        return sample_clut(self.cmax[..., None], coords)[..., 0]
+        return sample_clut(table[..., None], coords)[..., 0]
 
     def to_device_lightness(self, lightness: np.ndarray) -> np.ndarray:
         r, b = self.ref_black, self.black
@@ -114,7 +119,11 @@ class _GamutMap:
         return np.interp(hue % 360.0, np.arange(_HUES + 1) * (360.0 / _HUES), self.cusp)
 
     def __call__(self, lab: np.ndarray) -> np.ndarray:
-        """Compress toward a grey below the cusp, within a boundary that lets hue drift a few degrees."""
+        """Compress toward a grey below the cusp, turning hue toward the nearby hue that prints most chroma.
+
+        The boundary at each hue is the widest within a few degrees; the more a colour is
+        compressed, the further its hue turns toward where that boundary was found.
+        """
         lch = lab_to_lch(lab)
         lightness, chroma, hue = self.to_device_lightness(lch[..., 0]), lch[..., 1], lch[..., 2]
         anchor = _ANCHOR * self.cusp_lightness(hue)
@@ -124,7 +133,9 @@ class _GamutMap:
             inside = mid * chroma <= self.boundary(anchor + mid * (lightness - anchor), hue)
             lo, hi = np.where(inside, mid, lo), np.where(inside, hi, mid)
         scale = _soft_clip(np.ones_like(lo), lo, _KNEE)
-        return lch_to_lab(np.stack([anchor + scale * (lightness - anchor), scale * chroma, hue], axis=-1))
+        lightness = anchor + scale * (lightness - anchor)
+        hue = hue + (1.0 - scale) * self._sample(self.drift, lightness, hue)
+        return lch_to_lab(np.stack([lightness, scale * chroma, hue], axis=-1))
 
 
 def write_output_profile(
