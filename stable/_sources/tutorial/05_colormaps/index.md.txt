@@ -1,0 +1,10 @@
+# 5 Colormaps
+
+- [5.1 Colormaps](01_colormaps/index.md): build, check, simulate and save perceptual colormaps
+
+```{toctree}
+:hidden:
+:maxdepth: 1
+
+01_colormaps/index
+```

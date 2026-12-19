@@ -12,6 +12,8 @@ Color management for NumPy, built on `LittleCMS 2 <https://github.com/mm2/Little
    lcms2.delta_e(lab_a, lab_b)                          # CIEDE2000, vectorized
    lcms2.Profile(lcms2.spaces.oklab).save("oklab.icc")  # an ICC profile of OKLab
 
+New here? Start with :doc:`start/installation` and :doc:`start/quickstart`, then the :doc:`tutorial <tutorial/index>`.
+
 .. list-table::
    :header-rows: 1
    :widths: 60 40
@@ -21,7 +23,7 @@ Color management for NumPy, built on `LittleCMS 2 <https://github.com/mm2/Little
    * - Install and convert a first image
      - :doc:`start/quickstart`
    * - Learn step by step in short lessons
-     - :doc:`tutorial/index`
+     - :doc:`Tutorial <tutorial/index>`
    * - Open, inspect, edit and create ICC profiles
      - :doc:`guides/profiles`
    * - Control intents, proofing, chains and device links
@@ -45,12 +47,16 @@ Color management for NumPy, built on `LittleCMS 2 <https://github.com/mm2/Little
 
    start/installation
    start/quickstart
+   start/tutorial
 
 .. toctree::
    :hidden:
    :caption: Tutorial
+   :maxdepth: 2
+   :glob:
 
    tutorial/index
+   tutorial/*/index
 
 .. toctree::
    :hidden:
