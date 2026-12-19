@@ -425,9 +425,13 @@ class ColorSpace:
         """
         cached = self.__dict__.get("_profile")
         if cached is None:
+            from .._errors import ICCWriteWarning
             from .._profile import Profile
 
-            cached = self.__dict__["_profile"] = Profile.from_space(self)
+            with warnings.catch_warnings():
+                if type(self).__module__.startswith("lcms2."):
+                    warnings.simplefilter("ignore", ICCWriteWarning)
+                cached = self.__dict__["_profile"] = Profile.from_space(self)
         return cached
 
     def to_icc_profile(
