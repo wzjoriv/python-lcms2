@@ -9,6 +9,7 @@ import io
 import os
 import re
 import runpy
+import shutil
 import sys
 from pathlib import Path
 
@@ -49,6 +50,8 @@ def test_tutorial_scripts_exist():
 @pytest.mark.filterwarnings("ignore:.*non-interactive.*:UserWarning")
 @pytest.mark.parametrize("script", SCRIPTS, ids=lambda path: path.parent.name)
 def test_example_runs(script, tmp_path):
+    if (script.parent / "assets").is_dir():
+        shutil.copytree(script.parent / "assets", tmp_path / "assets")
     assert _run(script, tmp_path).strip()
 
 
