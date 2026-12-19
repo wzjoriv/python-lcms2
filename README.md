@@ -128,12 +128,13 @@ cm = lcms2.Colormap.get("sunrise")            # built-ins: lcms2.colormap.list()
 rgb = cm(np.linspace(0, 1, 256))              # (256, 3) floats; bytes=True for uint8
 cm.is_lightness_monotonic(), cm.uniformity()
 
-lightness = lcms2.convert(img, "sRGB", "Lab")[..., 0] / 100
-plt.imshow(lightness, cmap=cm.to_matplotlib())
-plt.imshow(lightness, cmap=cm.simulate("deuteranopia").to_matplotlib())   # color-vision-deficiency preview
+y, x = np.mgrid[-3:3:300j, -3:3:300j]
+field = np.sin(x) * np.cos(y) + 0.5 * np.exp(-(x**2 + y**2))
+plt.imshow(field, cmap=cm.to_matplotlib())
+plt.imshow(field, cmap=cm.simulate("deuteranopia").to_matplotlib())   # color-vision-deficiency preview
 ```
 
-![A photo, its lightness in sunrise, and the deuteranopia preview](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/docs/_static/examples/readme_colormap.png)
+![A heatmap in sunrise and its deuteranopia preview](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/docs/_static/examples/readme_colormap.png)
 
 ## Tutorial
 
