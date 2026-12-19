@@ -4,6 +4,7 @@ v2/v4 lookup-table tags that hold matrix/curve chains exactly.
 
 from __future__ import annotations
 
+import itertools
 from collections.abc import Sequence
 
 import numpy as np
@@ -74,7 +75,22 @@ def encode_lut(
 
 _LUT_RTOL = 2e-3
 
-_LUT_MAX_RTOL = 5e-2
+_LUT_MAX_RTOL = 2e-2
+
+
+def _with_corners(ctx: Context) -> tuple[np.ndarray, np.ndarray]:
+    """Device samples and their XYZ, with the corners of the device cube added."""
+    corners = np.array(list(itertools.product((0.0, 1.0), repeat=ctx.n)))
+    device = np.concatenate([ctx.device_samples, corners])
+    return device, np.concatenate([ctx.xyz_samples, call(ctx.fwd, corners).reshape(-1, 3)])
+
+
+def pcs_overflow(ctx: Context) -> float:
+    """Fraction of finite to_xyz samples outside the v2/v4 XYZ PCS range ``[0, 1.99997]``."""
+    xyz = _with_corners(ctx)[1]
+    xyz = xyz[np.all(np.isfinite(xyz), axis=-1)]
+    outside = np.any((xyz < 0) | (xyz > XYZ_U1F15_SCALE), axis=-1)
+    return float(outside.mean()) if outside.size else 0.0
 
 
 def write_exact_lut(ctx: Context, tags: dict, notes: list) -> bool:
@@ -100,10 +116,11 @@ def write_exact_lut(ctx: Context, tags: dict, notes: list) -> bool:
 
     a2b_stage = LutStage(a2b, CS_XYZ, False, frozenset())
     b2a_stage = LutStage(b2a, CS_XYZ, True, frozenset())
-    encodable = np.all((ctx.xyz_samples >= 0) & (ctx.xyz_samples <= XYZ_U1F15_SCALE), axis=-1)
+    device, xyz = _with_corners(ctx)
+    encodable = np.all((xyz >= 0) & (xyz <= XYZ_U1F15_SCALE), axis=-1)
     if encodable.sum() < 16:
         return False
-    device, xyz = ctx.device_samples[encodable], ctx.xyz_samples[encodable]
+    device, xyz = device[encodable], xyz[encodable]
     fwd_ok = agrees(xyz, a2b_stage.decode_pcs(a2b_stage(device)), None, _LUT_RTOL, _LUT_MAX_RTOL)
     got = b2a_stage(b2a_stage.encode_pcs(xyz))
     expected = np.clip(call(ctx.bwd, xyz), 0.0, 1.0)

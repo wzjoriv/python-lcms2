@@ -485,13 +485,16 @@ class ColorSpace:
               curves and linear map exactly.
             - ``'exact_mpet'``: v5 chain of matrix and curve elements.
             - ``'exact_calc'``: v5 calculator elements.
+            - ``'clipped_lut'``: the ``'exact_lut'`` tables, but `to_xyz` leaves the
+              v2/v4 XYZ range 0..1.99997 somewhere, so those colours are clipped.
             - ``'clut_fallback'``: sampled lookup tables; `notes` says why.
 
         Warns
         -----
         ICCWriteWarning
             When `to_xyz` or `from_xyz` cannot be traced (for example ``np.asarray`` on the
-            input, ``float()``, Python branches on values) and sampled tables are written.
+            input, ``float()``, Python branches on values) and sampled tables are written,
+            and when ``'clipped_lut'`` tables are written.
 
         Raises
         ------

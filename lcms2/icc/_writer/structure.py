@@ -143,14 +143,15 @@ def chains(ctx: Context) -> tuple[list[Stage] | None, list[Stage] | None]:
         call(ctx.bwd, ctx.xyz_finite), eval_chain(bwd_chain, ctx.xyz_finite)
     ):
         bwd_chain = None
-    fwd_matrix = None
     if fwd_chain is None:
         found = ctx.forward_curves_matrix()
         if found is not None:
-            curves, fwd_matrix, offset = found
-            fwd_chain = [("curveset", curves), ("matrix", fwd_matrix, offset)]
+            curves, matrix, offset = found
+            fwd_chain = [("curveset", curves), ("matrix", matrix, offset)]
     if bwd_chain is None:
         hint = None
+        found = chain_as_curves_matrix(fwd_chain, ctx.n)
+        fwd_matrix = found[1] if found is not None else None
         if fwd_matrix is not None and ctx.n == 3 and abs(np.linalg.det(fwd_matrix)) > 1e-12:
             hint = np.linalg.inv(fwd_matrix)
         found = ctx.backward_matrix_curves(hint)

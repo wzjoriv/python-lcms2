@@ -35,6 +35,7 @@ TOL = {
     "exact_matrix_trc": 5e-4,
     "exact_gray_trc": 5e-4,
     "exact_lut": 4e-3,
+    "clipped_lut": 4e-3,
     "exact_mpet": 1e-6,
     "exact_calc": 1e-6,
     "clut_fallback": 3e-2,
@@ -491,7 +492,7 @@ case(
     _xyz_to_lab,
     CLUT,
     domain=[(0.0, 100.0), (-128.0, 127.0), (-128.0, 127.0)],
-    v5=("exact_calc",),
+    v5=("exact_mpet", "exact_calc"),
 )
 case(
     "lch_polar_circular_degrees",
@@ -515,7 +516,7 @@ case(
     3,
     lambda x: ((x @ _M2_INV.T) ** 3) @ _M1_INV.T,
     lambda xyz: np.cbrt(xyz @ _M1.T) @ _M2.T,
-    LUT,
+    "clipped_lut",
     domain=[(0.0, 1.0), (-0.5, 0.5), (-0.5, 0.5)],
 )
 
@@ -1160,7 +1161,7 @@ def test_strict_accepts_exact_spaces():
     assert lcms2.Profile.from_space(srgb, strict=True).color_space == "RGB"
 
 
-@pytest.mark.parametrize("c", [c for c in CASES if c.method != CLUT], ids=lambda c: c.id)
+@pytest.mark.parametrize("c", [c for c in CASES if c.method not in (CLUT, "clipped_lut")], ids=lambda c: c.id)
 def test_strict_accepts_every_exact_corpus_space(c):
     space = make_space(c)
     assert space.to_icc_profile(strict=True).method == c.method

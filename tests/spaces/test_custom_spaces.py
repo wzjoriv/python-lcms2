@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from lcms2.icc import ICCParseError, ICCSpace
+from lcms2.icc import ICCParseError, ICCSpace, ICCWriteWarning
 from lcms2.spaces import (
     ColorSpace,
     GraySpace,
@@ -73,11 +73,12 @@ def test_oklab_is_exact_in_v5():
     assert r.method == "exact_mpet", r.notes
 
 
-def test_oklab_is_exact_lut_in_v4_and_clut_in_v2(tmp_path):
+def test_oklab_is_clipped_lut_in_v4_and_clut_in_v2(tmp_path):
     cs = OKLabSpace()
     assert cs.to_icc_profile(version=2).method == "clut_fallback"
     path = str(tmp_path / "oklab.icc")
-    assert cs.to_icc_profile(path, version=4).method == "exact_lut"
+    with pytest.warns(ICCWriteWarning, match="clip"):
+        assert cs.to_icc_profile(path, version=4).method == "clipped_lut"
     from lcms2.spaces import srgb
 
     xyz = srgb.to_xyz(np.random.default_rng(0).random((500, 3)))

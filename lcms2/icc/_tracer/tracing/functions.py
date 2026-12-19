@@ -139,7 +139,23 @@ def _select(
     return _as_traced(result)
 
 
-def _stack(arrays: Iterable[Operand], axis: int = -1, **kwargs: Any) -> TracedArray:
+def _piecewise(
+    x: Operand, condlist: Sequence[Operand], funclist: Sequence[Any], *args: Any, **kw: Any
+) -> TracedArray:
+    if isinstance(condlist, TracedArray):
+        condlist = [condlist]
+    conds, funcs = list(condlist), list(funclist)
+
+    def value(f: Any) -> Operand:
+        return f(x, *args, **kw) if callable(f) else f
+
+    result = value(funcs[-1]) if len(funcs) == len(conds) + 1 else 0.0
+    for cond, f in zip(conds, funcs, strict=False):
+        result = elementwise("where", cond, value(f), result)
+    return _as_traced(result)
+
+
+def _stack(arrays: Iterable[Operand], axis: int = 0, **kwargs: Any) -> TracedArray:
     arrays = list(arrays)
     nodes = []
     for a in arrays:
@@ -147,7 +163,7 @@ def _stack(arrays: Iterable[Operand], axis: int = -1, **kwargs: Any) -> TracedAr
         if (node.width or 1) != 1:
             raise TraceAbort("np.stack of multi-channel traced values is not traceable")
         nodes.append(node)
-    return TracedArray(stack_node(nodes))
+    return TracedArray(stack_node(nodes), moved=axis == 0)
 
 
 def _concatenate(arrays: Iterable[Operand], axis: int | None = -1, **kwargs: Any) -> TracedArray:
@@ -257,24 +273,24 @@ def _is_channel_axis_pair(a: int, b: int) -> bool:
 def _moveaxis(x: Operand, source: int, destination: int) -> TracedArray:
     if not _is_channel_axis_pair(source, destination):
         raise TraceAbort(f"np.moveaxis({source}, {destination}) is not a channel-axis move")
-    return TracedArray(_as_traced(x).node, moved=True)
+    return _as_traced(x).T
 
 
 def _swapaxes(x: Operand, axis1: int, axis2: int) -> TracedArray:
     if not _is_channel_axis_pair(axis1, axis2):
         raise TraceAbort(f"np.swapaxes({axis1}, {axis2}) is not a channel-axis swap")
-    return TracedArray(_as_traced(x).node, moved=True)
+    return _as_traced(x).T
 
 
 def _transpose(x: Operand, axes: Sequence[int] | None = None) -> TracedArray:
     if axes is not None:
         raise TraceAbort("np.transpose with explicit axes is not traceable")
-    return TracedArray(_as_traced(x).node, moved=True)
+    return _as_traced(x).T
 
 
 def stack_channels(traced_list: Iterable[Operand]) -> TracedArray:
     """Stack 1-channel traced values into one multi-channel value."""
-    return _stack(traced_list)
+    return _stack(traced_list, axis=-1)
 
 
 FUNCTIONS = {
@@ -283,6 +299,7 @@ FUNCTIONS = {
     np.clip: _clip,
     np.where: _where,
     np.select: _select,
+    np.piecewise: _piecewise,
     np.dot: _dot,
     np.matmul: _dot,
     np.einsum: _einsum,
@@ -312,7 +329,7 @@ FUNCTIONS = {
     np.broadcast_to: _copy_function,
     np.atleast_1d: _copy_function,
     np.expand_dims: _copy_function,
-    np.squeeze: _copy_function,
+    np.squeeze: lambda x, *args, **kwargs: _as_traced(x).squeeze(),
     np.transpose: _transpose,
     np.moveaxis: _moveaxis,
     np.swapaxes: _swapaxes,
