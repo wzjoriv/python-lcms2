@@ -2,13 +2,14 @@
 # Soft proofing and gamut checks
 
 Preview colors as a printer would show them with `proof=`, and mark what it cannot show with `gamut_check`.
+The photo is by Josue N Rivera, CC BY 4.0; see `assets/CREDITS.md`.
 """
 
 import matplotlib.pyplot as plt
 import numpy as np
+from PIL import Image
 
 import lcms2
-from lcms2 import spaces
 
 # %% [markdown]
 # Soft proofing sends sRGB colors through a CMYK profile and back, so the result is sRGB that looks like print.
@@ -30,23 +31,19 @@ print(ink.round(1), ink.sum(axis=-1).round(1))
 print(lcms2.Transform("sRGB", press, preserve_black=True)(np.array([[0, 0, 0]], np.uint8)))
 
 # %% [markdown]
-# `gamut_check=True` replaces out-of-gamut pixels with the alarm color (`alarm=`, magenta by default). Read as
-# Display P3, a saturated hue sweep leaves the sRGB gamut; the proof clips it and red marks the pixels outside.
+# `gamut_check=True` replaces out-of-gamut pixels with the alarm color (`alarm=`, magenta by default). The
+# photo is sRGB; the proof shows it printed on Coated CMYK, and magenta marks what the press cannot reach.
 
 # %%
-hue, sat = np.meshgrid(np.linspace(0, 360, 96), np.linspace(0, 1, 48))
-rgb = spaces.hsv.transform(np.stack([hue, sat, np.ones_like(hue)], axis=-1), spaces.srgb)
-photo = (rgb * 255).round().astype(np.uint8)
-preview = lcms2.Transform("Display P3", "Display P3", proof="sRGB")(photo)
-checked = lcms2.Transform("Display P3", "Display P3", proof="sRGB", gamut_check=True, alarm=(1, 0, 0))(photo)
-print("out of gamut:", (checked == (255, 0, 0)).all(axis=-1).mean().round(3))
-fig, axes = plt.subplots(1, 3, figsize=(9, 2.2))
-for ax, image, title in zip(
-    axes, (photo, preview, checked), ("Original", "Soft proof", "Out of gamut"), strict=True
-):
+photo = np.asarray(Image.open("assets/house.jpg"))
+preview = lcms2.Transform("sRGB", "sRGB", proof=press)(photo)
+checked = lcms2.Transform("sRGB", "sRGB", proof=press, gamut_check=True)(photo)
+print(photo.shape, "out of gamut:", (checked != preview).any(axis=-1).mean().round(3))
+fig, axes = plt.subplots(1, 3, figsize=(10, 2.5), constrained_layout=True)
+for ax, image, title in zip(axes, (photo, preview, checked), ("Photo", "Soft proof", "Out of gamut"), strict=True):
     ax.imshow(image)
     ax.set_title(title)
-    ax.axis("off")
+    ax.set_axis_off()
 plt.show()
 
 # %% [markdown]
