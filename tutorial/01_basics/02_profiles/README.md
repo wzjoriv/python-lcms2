@@ -3,8 +3,6 @@
 Open, inspect, edit, create and save ICC profiles.
 
 ```python
-from pathlib import Path
-
 import lcms2
 ```
 
@@ -35,14 +33,13 @@ Text fields are settable. `save` writes a file and `Profile.open` reads it back;
 ```python
 custom = lcms2.Profile("Display P3")
 custom.description = "My display"
-path = Path("my_display.icc")
-custom.save(path)
-print(lcms2.Profile.open(path).description, path.stat().st_size, "bytes")
+custom.save("my_display.icc")
+print(lcms2.Profile.open("my_display.icc").description)
 print(lcms2.Profile.from_bytes(custom.to_bytes()).description)
 ```
 
 ```text
-My display 580 bytes
+My display
 My display
 ```
 
