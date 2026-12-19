@@ -155,13 +155,13 @@ class _GamutMap:
         anchor = _ANCHOR * self.cusp_lightness(hue)
         fit = self._fit(lightness, chroma, hue, anchor, _SEARCH_STEPS)
         out = fit < 1.0 / _KNEE
-        l, c, h = lightness[out], chroma[out], hue[out]
+        lo, co, ho = lightness[out], chroma[out], hue[out]
         anchors = np.multiply.outer(np.linspace(_ANCHOR_LOW, 1.0, _ANCHORS), anchor[out])
-        fits = np.minimum(self._fit(*np.broadcast_arrays(l, c, h, anchors), _SEARCH_STEPS), 1.0)
-        miss = np.hypot((1.0 - fits) * (l - anchors), (1.0 - fits) * c)
+        fits = np.minimum(self._fit(*np.broadcast_arrays(lo, co, ho, anchors), _SEARCH_STEPS), 1.0)
+        miss = np.hypot((1.0 - fits) * (lo - anchors), (1.0 - fits) * co)
         weight = np.exp(-(miss - miss.min(axis=0)) / _ANCHOR_SOFTNESS)
         anchor[out] = (weight * anchors).sum(axis=0) / weight.sum(axis=0)
-        fit[out] = self._fit(l, c, h, anchor[out])
+        fit[out] = self._fit(lo, co, ho, anchor[out])
         scale = _soft_clip(np.ones_like(chroma), fit, _KNEE)
         lightness = anchor + scale * (lightness - anchor)
         hue = hue + (1.0 - scale) * self._sample(self.drift, lightness, hue)
