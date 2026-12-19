@@ -92,7 +92,7 @@ def page(folder: Path) -> str:
         head, _, rest = text.partition("\n")
         text = f"{head}\n{_files_line(folder)}{rest}"
     children = sorted(path for path in folder.iterdir() if path.is_dir() and (path / "README.md").exists())
-    if children:
+    if children and folder != SOURCE:
         entries = "\n".join(f"{child.name}/index" for child in children)
         text = text.rstrip() + f"\n\n```{{toctree}}\n:hidden:\n:maxdepth: 1\n\n{entries}\n```\n"
     return text

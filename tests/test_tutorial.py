@@ -79,10 +79,10 @@ def test_lesson_page_has_title_files_and_next():
     assert "](../02_profiles/index.md)" in "\n".join(lines)
 
 
-def test_overview_and_chapters_have_toctrees():
+def test_chapters_have_toctrees_and_overview_does_not():
     overview = tutorial_pages.page(ROOT / "tutorial")
     assert overview.startswith("# Tutorial\n")
-    assert "```{toctree}\n:hidden:" in overview and "01_basics/index" in overview
+    assert "{toctree}" not in overview
     assert "01_conversions/index" in tutorial_pages.page(ROOT / "tutorial" / "01_basics")
 
 
