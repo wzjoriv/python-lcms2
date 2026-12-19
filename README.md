@@ -123,16 +123,17 @@ lcms2.delta_e(lab1, lab2, method="cmc", l=2, c=1)
 import matplotlib.pyplot as plt
 
 cm = lcms2.Colormap.from_colors(["#0b1a3a", "#f08a24", "#fff6d5"])   # interpolated in OKLab
-cm = lcms2.Colormap.get("glacier")            # built-ins: lcms2.colormap.list()
+cm = lcms2.Colormap.get("sunrise")            # built-ins: lcms2.colormap.list()
 
-values = np.linspace(0, 1, 256)
-rgb = cm(values)                              # (256, 3) floats; bytes=True for uint8
+rgb = cm(np.linspace(0, 1, 256))              # (256, 3) floats; bytes=True for uint8
 cm.is_lightness_monotonic(), cm.uniformity()
-cm.simulate("deuteranopia")                   # color-vision-deficiency preview
-plt.imshow(np.random.rand(64, 64), cmap=cm.to_matplotlib())
+
+lightness = lcms2.convert(img, "sRGB", "Lab")[..., 0] / 100
+plt.imshow(lightness, cmap=cm.to_matplotlib())
+plt.imshow(lightness, cmap=cm.simulate("deuteranopia").to_matplotlib())   # color-vision-deficiency preview
 ```
 
-![glacier on random data, and its deuteranopia preview](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/docs/_static/examples/readme_colormap.png)
+![A photo, its lightness in sunrise, and the deuteranopia preview](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/docs/_static/examples/readme_colormap.png)
 
 ## Tutorial
 
