@@ -369,7 +369,7 @@ dtype, except that integer data converted to Lab or XYZ comes back as <code clas
 <h2>Profiles<a class="headerlink" href="#profiles" title="Link to this heading">¶</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">srgb</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span>                  <span class="c1"># built-in name, case-insensitive</span>
 <span class="n">cmyk</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"press.icc"</span><span class="p">)</span>             <span class="c1"># file</span>
-<span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">builtins</span><span class="p">()</span>                      <span class="c1"># the 24 built-in names</span>
+<span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">builtins</span><span class="p">()</span>                      <span class="c1"># the 26 built-in names</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">Profile.transform</span></code> converts from that profile to another:</p>
