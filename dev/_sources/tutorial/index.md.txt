@@ -1,4 +1,4 @@
-# Tutorial
+# Course overview
 
 Color management with NumPy, one short lesson at a time.
 
@@ -18,14 +18,3 @@ Start with [1.1 Conversions](01_basics/01_conversions/index.md).
 3. [Color spaces](03_color_spaces/index.md): analytic spaces and colorimetry
 4. [ICC authoring](04_icc_authoring/index.md): your own spaces, tone curves and device links
 5. [Colormaps](05_colormaps/index.md): perceptual colormaps
-
-```{toctree}
-:hidden:
-:maxdepth: 1
-
-01_basics/index
-02_images/index
-03_color_spaces/index
-04_icc_authoring/index
-05_colormaps/index
-```
