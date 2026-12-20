@@ -387,6 +387,16 @@ photo is sRGB; the proof shows it printed on Coated CMYK, and magenta marks what
 </div>
 <a class="reference internal image-reference" href="../../../_images/07-1.png"><img alt="Figure 1 of Soft proofing and gamut checks" class="align-center" src="../../../_images/07-1.png" style="width: 480px;" />
 </a>
+<p><code class="docutils literal notranslate"><span class="pre">Profile.gamut()</span></code> returns a fast, approximate boundary of what a profile can reproduce. <code class="docutils literal notranslate"><span class="pre">contains</span></code> tests Lab
+colors in bulk, here the photo’s. <code class="docutils literal notranslate"><span class="pre">gamut_check</span></code> above is the exact test; use this one to screen many colors.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">boundary</span> <span class="o">=</span> <span class="n">press</span><span class="o">.</span><span class="n">gamut</span><span class="p">()</span>
+<span class="n">photo_lab</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">photo</span><span class="p">,</span> <span class="s2">"Lab"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">boundary</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="n">photo_lab</span><span class="p">[:</span><span class="mi">1</span><span class="p">,</span> <span class="p">:</span><span class="mi">1</span><span class="p">]),</span> <span class="s2">"inside:"</span><span class="p">,</span> <span class="n">boundary</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="n">photo_lab</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[[ True]] inside: 0.638
+</pre></div>
+</div>
 <p>Next: <a class="reference internal" href="../03_device_links/index.html"><span class="std std-doc">2.3 Device links and options</span></a>.</p>
 </section>
 

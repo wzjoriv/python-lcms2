@@ -358,8 +358,9 @@ and Pyodide 314+. NumPy is the only dependency.</p>
 <ul class="simple">
 <li><p><strong>One-call conversion</strong>: pixel formats come from the array’s dtype and shape; alpha is carried through.</p></li>
 <li><p><strong>Profiles</strong>: 26 built-ins (sRGB, Display P3, Adobe RGB, Rec.2020, CMYK presses, …), ICC files and bytes; read
-and edit header, text and tags.</p></li>
-<li><p><strong>Transforms</strong>: rendering intents, black-point compensation, soft proofing with gamut check, chains, device links.</p></li>
+and edit header, text (several languages), tags and metadata; test colors against a gamut.</p></li>
+<li><p><strong>Transforms</strong>: rendering intents, black-point compensation, soft proofing with gamut check, chains, device links,
+<code class="docutils literal notranslate"><span class="pre">.cube</span></code> 3D LUTs.</p></li>
 <li><p><strong>Color spaces</strong>: OKLab, OKLCh, HSV, Rec.2100 PQ/HLG, … as NumPy functions, mixed freely with ICC profiles.</p></li>
 <li><p><strong>ICC authoring</strong>: turn your own NumPy <code class="docutils literal notranslate"><span class="pre">to_xyz</span></code>/<code class="docutils literal notranslate"><span class="pre">from_xyz</span></code> into an exact ICC v4/v5 profile.</p></li>
 <li><p><strong>Colorimetry</strong>: ΔE 76/94/2000/CMC, CIECAM02, white points and color temperature.</p></li>
@@ -389,6 +390,12 @@ and edit header, text and tags.</p></li>
 </tr>
 <tr class="row-odd"><td><p>Control intents, proofing, chains and device links</p></td>
 <td><p><a class="reference internal" href="guides/transforms.html"><span class="doc">Transforms</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Apply or export a <code class="docutils literal notranslate"><span class="pre">.cube</span></code> LUT</p></td>
+<td><p><a class="reference internal" href="guides/transforms.html"><span class="doc">Transforms</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Test colors against a gamut, read profile metadata</p></td>
+<td><p><a class="reference internal" href="guides/profiles.html"><span class="doc">Profiles</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p>Mix ICC profiles with OKLab, HSV, PQ…</p></td>
 <td><p><a class="reference internal" href="guides/spaces.html"><span class="doc">Color spaces</span></a></p></td>
