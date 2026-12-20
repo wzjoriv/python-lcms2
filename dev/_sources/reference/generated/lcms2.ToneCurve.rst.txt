@@ -22,6 +22,7 @@
       ~ToneCurve.linear
       ~ToneCurve.parametric
       ~ToneCurve.rec709
+      ~ToneCurve.segmented
       ~ToneCurve.smooth
       ~ToneCurve.srgb
       ~ToneCurve.tabulated
@@ -40,6 +41,7 @@
       ~ToneCurve.is_monotonic
       ~ToneCurve.is_multisegment
       ~ToneCurve.parametric_type
+      ~ToneCurve.segments
       ~ToneCurve.table
    
    

@@ -266,6 +266,8 @@
 <li class="toctree-l2"><a class="reference internal" href="lcms2.CMSError.html">lcms2.CMSError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lcms2.CurveSegment.html">lcms2.CurveSegment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lcms2.Gamut.html">lcms2.Gamut</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.parse_color.html">lcms2.parse_color</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.parse_colors.html">lcms2.parse_colors</a></li>
@@ -403,7 +405,10 @@ black-preserving intents work only from CMYK. Defaults to False.</p></li>
 <tr class="row-even"><td><p><a class="reference internal" href="#lcms2.Transform.apply" title="lcms2.Transform.apply"><code class="xref py py-obj docutils literal notranslate"><span class="pre">apply</span></code></a>(data[, out, out_dtype])</p></td>
 <td><p>Transform pixel data; the last axis holds the channels.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#lcms2.Transform.to_device_link" title="lcms2.Transform.to_device_link"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_device_link</span></code></a>([version, flags])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#lcms2.Transform.to_cube" title="lcms2.Transform.to_cube"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_cube</span></code></a>([path, size, title])</p></td>
+<td><p>Write an RGB to RGB transform as a <code class="docutils literal notranslate"><span class="pre">.cube</span></code> 3D LUT, for video and photo editors.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#lcms2.Transform.to_device_link" title="lcms2.Transform.to_device_link"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_device_link</span></code></a>([version, flags])</p></td>
 <td><p>A device link profile equivalent to this transform.</p></td>
 </tr>
 </tbody>
@@ -513,6 +518,45 @@ Lab/XYZ which gives float64.</p></li>
 </div>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="lcms2.Transform.to_cube">
+<span class="sig-name descname"><span class="pre">to_cube</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">33</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../_modules/lcms2/_transform.html#Transform.to_cube"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.Transform.to_cube" title="Link to this definition">¶</a></dt>
+<dd><p>Write an RGB to RGB transform as a <code class="docutils literal notranslate"><span class="pre">.cube</span></code> 3D LUT, for video and photo editors.</p>
+<p>The transform is sampled on a <code class="docutils literal notranslate"><span class="pre">size</span></code> x <code class="docutils literal notranslate"><span class="pre">size</span></code> x <code class="docutils literal notranslate"><span class="pre">size</span></code> grid of float RGB in 0..1;
+outputs are clipped to 0..1. <a class="reference internal" href="lcms2.Profile.html#lcms2.Profile.from_cube" title="lcms2.Profile.from_cube"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Profile.from_cube()</span></code></a> reads the file back.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, </em><em>optional</em>) – Destination file. Defaults to None, which returns the text instead.</p></li>
+<li><p><strong>size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Grid points per axis, 2 to 65 (17, 33 and 65 are usual). Defaults to 33.</p></li>
+<li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The <code class="docutils literal notranslate"><span class="pre">TITLE</span></code> line. Defaults to None (no title).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>pathlib.Path or str</em> – The path written, or the <code class="docutils literal notranslate"><span class="pre">.cube</span></code> text when <code class="docutils literal notranslate"><span class="pre">path</span></code> is None.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the transform is not RGB to RGB, or <code class="docutils literal notranslate"><span class="pre">size</span></code> is outside 2..65.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="lcms2.Profile.html#lcms2.Profile.from_cube" title="lcms2.Profile.from_cube"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Profile.from_cube</span></code></a></dt><dd><p>Read a <code class="docutils literal notranslate"><span class="pre">.cube</span></code> LUT as a device link.</p>
+</dd>
+<dt><a class="reference internal" href="#lcms2.Transform.to_device_link" title="lcms2.Transform.to_device_link"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Transform.to_device_link</span></code></a></dt><dd><p>Save the transform as an ICC device link instead.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">lcms2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">text</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">(</span><span class="s2">"Display P3"</span><span class="p">,</span> <span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">to_cube</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">17</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"P3 to sRGB"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">text</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[:</span><span class="mi">2</span><span class="p">]</span>
+<span class="go">['TITLE "P3 to sRGB"', 'LUT_3D_SIZE 17']</span>
+</pre></div>
+</div>
+</dd></dl>
+
 </dd></dl>
 
 </section>
@@ -581,6 +625,7 @@ Lab/XYZ which gives float64.</p></li>
 <li><a class="reference internal" href="#lcms2.Transform.output_format"><code class="docutils literal notranslate"><span class="pre">Transform.output_format</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Transform.apply"><code class="docutils literal notranslate"><span class="pre">Transform.apply()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Transform.to_device_link"><code class="docutils literal notranslate"><span class="pre">Transform.to_device_link()</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Transform.to_cube"><code class="docutils literal notranslate"><span class="pre">Transform.to_cube()</span></code></a></li>
 </ul>
 </li>
 </ul>

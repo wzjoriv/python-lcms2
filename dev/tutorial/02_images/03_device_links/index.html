@@ -266,6 +266,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CurveSegment.html">lcms2.CurveSegment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Gamut.html">lcms2.Gamut</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_colors.html">lcms2.parse_colors</a></li>
@@ -348,6 +350,22 @@
  [250   0  86]]
 [[  0  98 226]
  [250   0  86]]
+</pre></div>
+</div>
+<p>Grading tools exchange looks as <code class="docutils literal notranslate"><span class="pre">.cube</span></code> 3D LUTs. <code class="docutils literal notranslate"><span class="pre">Transform.to_cube</span></code> samples an RGB to RGB transform
+into one; <code class="docutils literal notranslate"><span class="pre">Profile(&quot;look.cube&quot;)</span></code> reads a <code class="docutils literal notranslate"><span class="pre">.cube</span></code> back as an RGB device link, so applying a look is one call.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">look</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">([</span><span class="s2">"sRGB"</span><span class="p">,</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">abstract</span><span class="p">(</span><span class="n">contrast</span><span class="o">=</span><span class="mf">1.3</span><span class="p">),</span> <span class="s2">"sRGB"</span><span class="p">])</span>
+<span class="n">look</span><span class="o">.</span><span class="n">to_cube</span><span class="p">(</span><span class="s2">"contrast.cube"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">33</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"More contrast"</span><span class="p">)</span>
+<span class="n">lut</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"contrast.cube"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">lut</span><span class="o">.</span><span class="n">description</span><span class="p">,</span> <span class="n">lut</span><span class="o">.</span><span class="n">device_class</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">(</span><span class="n">lut</span><span class="p">)(</span><span class="n">img</span><span class="p">),</span> <span class="n">look</span><span class="p">(</span><span class="n">img</span><span class="p">),</span> <span class="n">sep</span><span class="o">=</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>More contrast LINK
+[[ 72 131 236]
+ [255  95 130]]
+[[ 72 131 236]
+ [255  95 130]]
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">Profile.ink_limiting</span></code> caps total CMYK ink in percent. Float CMYK is 0..100 per channel.</p>

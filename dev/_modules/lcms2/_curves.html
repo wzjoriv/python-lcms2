@@ -265,6 +265,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.CurveSegment.html">lcms2.CurveSegment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.Gamut.html">lcms2.Gamut</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.parse_colors.html">lcms2.parse_colors</a></li>
@@ -320,6 +322,9 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -327,12 +332,94 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_lcms2</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"ToneCurve"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"CurveSegment"</span><span class="p">,</span> <span class="s2">"ToneCurve"</span><span class="p">]</span>
 
 <span class="n">_TABLE_SIZE</span> <span class="o">=</span> <span class="mi">4096</span>
 
 <span class="c1"># Number of parameters each parametric curve type takes (the sign selects the inverse).</span>
 <span class="n">_PARAM_COUNTS</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">6</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">8</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">108</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">109</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>
+
+<span class="c1"># LittleCMS's stand-in for an unbounded segment end.</span>
+<span class="n">_INF</span> <span class="o">=</span> <span class="mf">1e22</span>
+
+
+<div class="viewcode-block" id="CurveSegment">
+<a class="viewcode-back" href="../../reference/generated/lcms2.CurveSegment.html#lcms2.CurveSegment">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CurveSegment</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""One piece of a segmented :class:`ToneCurve`, covering ``start &lt; x &lt;= end``.</span>
+
+<span class="sd">    A segment is either parametric (``type`` and ``params`` as in :meth:`ToneCurve.parametric`)</span>
+<span class="sd">    or sampled (``type=0`` and ``samples``, evenly spaced from ``start`` to ``end``).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    start, end : float</span>
+<span class="sd">        The domain of the segment; ``-math.inf`` / ``math.inf`` leave it open.</span>
+<span class="sd">    type : int, optional</span>
+<span class="sd">        Parametric curve type, or 0 for a sampled segment. Defaults to 0.</span>
+<span class="sd">    params : sequence of float, optional</span>
+<span class="sd">        The parameters of a parametric segment. Defaults to ().</span>
+<span class="sd">    samples : array_like, optional</span>
+<span class="sd">        For ``type=0``: at least 2 output values spanning the (finite) segment. Defaults to None.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        For ``end &lt;= start``, a sampled segment without samples or with an open end, or the wrong</span>
+<span class="sd">        parameter count.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    ToneCurve.segmented : Build a curve from segments.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from lcms2 import CurveSegment</span>
+<span class="sd">    &gt;&gt;&gt; CurveSegment(0.0, 1.0, type=1, params=[2.2])</span>
+<span class="sd">    CurveSegment(start=0.0, end=1.0, type=1, params=(2.2,), samples=None)</span>
+<span class="sd">    """</span>
+
+    <span class="n">start</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">end</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">params</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
+    <span class="n">samples</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">set_</span> <span class="o">=</span> <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span>
+        <span class="n">set_</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">start</span><span class="p">))</span>
+        <span class="n">set_</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">end</span><span class="p">))</span>
+        <span class="n">set_</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">type</span><span class="p">))</span>
+        <span class="n">set_</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"params"</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">))))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">end</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">start</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a segment needs start &lt; end, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">start</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">end</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">samples</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a sampled segment (type=0) needs samples"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isinf</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">start</span><span class="p">)</span> <span class="ow">or</span> <span class="n">math</span><span class="o">.</span><span class="n">isinf</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">end</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a sampled segment needs a finite start and end"</span><span class="p">)</span>
+            <span class="n">samples</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">samples</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">samples</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">samples</span><span class="o">.</span><span class="n">size</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"samples must be 1-D with at least 2 values, got shape </span><span class="si">{</span><span class="n">samples</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">samples</span><span class="o">.</span><span class="n">setflags</span><span class="p">(</span><span class="n">write</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="n">set_</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"samples"</span><span class="p">,</span> <span class="n">samples</span><span class="p">)</span>
+            <span class="k">return</span>
+        <span class="n">count</span> <span class="o">=</span> <span class="n">_PARAM_COUNTS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">type</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">count</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"unsupported segment type </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">type</span><span class="si">}</span><span class="s2">; use 0 (sampled) or one of </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">_PARAM_COUNTS</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">)</span> <span class="o">!=</span> <span class="n">count</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"segment type </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">type</span><span class="si">}</span><span class="s2"> takes </span><span class="si">{</span><span class="n">count</span><span class="si">}</span><span class="s2"> parameter(s), got </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">samples</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"samples only apply to sampled segments (type=0)"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_spec</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+        <span class="n">lo</span> <span class="o">=</span> <span class="o">-</span><span class="n">_INF</span> <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isinf</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">start</span><span class="p">)</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">start</span>
+        <span class="n">hi</span> <span class="o">=</span> <span class="n">_INF</span> <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isinf</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">end</span><span class="p">)</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">end</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">type</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">samples</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">)</span></div>
+
 
 
 <div class="viewcode-block" id="ToneCurve">
@@ -502,6 +589,61 @@
 <span class="sd">        np.float64(0.25)</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">_lcms2</span><span class="o">.</span><span class="n">curve_tabulated</span><span class="p">(</span><span class="n">_table_array</span><span class="p">(</span><span class="n">values</span><span class="p">)))</span></div>
+
+
+<div class="viewcode-block" id="ToneCurve.segmented">
+<a class="viewcode-back" href="../../reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.segmented">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">segmented</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">segments</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">CurveSegment</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">ToneCurve</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Curve made of consecutive parametric and sampled segments.</span>
+
+<span class="sd">        This is the ICC multi-segment curve: for example a linear toe joined to a power law, or a</span>
+<span class="sd">        curve defined beyond 0..1 for floating point data.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        segments : sequence of CurveSegment or tuple</span>
+<span class="sd">            The pieces in increasing order, each a :class:`CurveSegment` or a tuple of its</span>
+<span class="sd">            arguments ``(start, end, type, params)``, where a ``type`` 0 tuple takes its samples</span>
+<span class="sd">            in place of ``params``. Each ``start`` should equal the previous ``end``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        ToneCurve</span>
+<span class="sd">            The segmented curve; :attr:`segments` returns the pieces.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            For an invalid segment, or segments that do not follow each other.</span>
+<span class="sd">        CMSError</span>
+<span class="sd">            If LittleCMS cannot build the curve.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        CurveSegment : One piece.</span>
+<span class="sd">        ToneCurve.segments : The pieces of an existing curve.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; import math</span>
+<span class="sd">        &gt;&gt;&gt; from lcms2 import CurveSegment, ToneCurve</span>
+<span class="sd">        &gt;&gt;&gt; c = ToneCurve.segmented([</span>
+<span class="sd">        ...     CurveSegment(-math.inf, 0.5, type=6, params=[1.0, 0.5, 0.0, 0.0]),  # y = 0.5 x</span>
+<span class="sd">        ...     CurveSegment(0.5, 1.0, samples=[0.25, 1.0]),  # then a steeper line to (1, 1)</span>
+<span class="sd">        ... ])</span>
+<span class="sd">        &gt;&gt;&gt; c([0.2, 0.5, 0.75]).round(3).tolist()</span>
+<span class="sd">        [0.1, 0.25, 0.625]</span>
+<span class="sd">        """</span>
+        <span class="n">pieces</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">CurveSegment</span><span class="p">)</span> <span class="k">else</span> <span class="n">_segment_from_tuple</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">pieces</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a segmented curve needs at least one segment"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">pieces</span><span class="p">,</span> <span class="n">pieces</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">rel_tol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"segments must follow each other: one ends at </span><span class="si">{</span><span class="n">a</span><span class="o">.</span><span class="n">end</span><span class="si">}</span><span class="s2">, the next starts at </span><span class="si">{</span><span class="n">b</span><span class="o">.</span><span class="n">start</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">_lcms2</span><span class="o">.</span><span class="n">curve_segmented</span><span class="p">([</span><span class="n">s</span><span class="o">.</span><span class="n">_spec</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">pieces</span><span class="p">]))</span></div>
 
 
 <div class="viewcode-block" id="ToneCurve.srgb">
@@ -853,6 +995,23 @@
         <span class="k">return</span> <span class="n">_lcms2</span><span class="o">.</span><span class="n">curve_info</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_handle</span><span class="p">)[</span><span class="s2">"parametric_type"</span><span class="p">]</span>
 
     <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">segments</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">CurveSegment</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The pieces of the curve, as :class:`CurveSegment` (``-math.inf`` / ``math.inf`` for open ends).</span>
+
+<span class="sd">        A gamma or parametric curve is one open segment; a float table is a sampled segment on</span>
+<span class="sd">        0..1 between two constant ones; a 16-bit table has none.</span>
+<span class="sd">        """</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">params</span> <span class="ow">in</span> <span class="n">_lcms2</span><span class="o">.</span><span class="n">curve_segments</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_handle</span><span class="p">):</span>
+            <span class="n">lo</span> <span class="o">=</span> <span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span> <span class="k">if</span> <span class="n">lo</span> <span class="o">&lt;=</span> <span class="o">-</span><span class="n">_INF</span> <span class="o">*</span> <span class="mf">0.999</span> <span class="k">else</span> <span class="n">lo</span>
+            <span class="n">hi</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span> <span class="k">if</span> <span class="n">hi</span> <span class="o">&gt;=</span> <span class="n">_INF</span> <span class="o">*</span> <span class="mf">0.999</span> <span class="k">else</span> <span class="n">hi</span>
+            <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">CurveSegment</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">samples</span><span class="o">=</span><span class="n">params</span><span class="p">))</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">CurveSegment</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">kind</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">out</span>
+
+    <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">table</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The curve as a ``uint16`` table (4096 entries for parametric curves)."""</span>
         <span class="k">return</span> <span class="n">_lcms2</span><span class="o">.</span><span class="n">curve_table</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_handle</span><span class="p">)</span>
@@ -866,6 +1025,15 @@
             <span class="n">gamma</span> <span class="o">=</span> <span class="s2">""</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"ToneCurve(</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">info</span><span class="p">[</span><span class="s1">'entries'</span><span class="p">]</span><span class="si">}</span><span class="s2"> entries</span><span class="si">{</span><span class="n">gamma</span><span class="si">}</span><span class="s2">)"</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_segment_from_tuple</span><span class="p">(</span><span class="n">spec</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CurveSegment</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="p">(</span><span class="nb">tuple</span><span class="p">,</span> <span class="nb">list</span><span class="p">))</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">spec</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">4</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a segment is a CurveSegment or a (start, end, type, params) tuple, got </span><span class="si">{</span><span class="n">spec</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">params</span> <span class="o">=</span> <span class="n">spec</span>
+    <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">kind</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">CurveSegment</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">samples</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">CurveSegment</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">kind</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_capsule</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>

@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="lcms2.CGATS" href="lcms2.CGATS.html"><link rel="prev" title="lcms2.UnknownNameError" href="lcms2.UnknownNameError.html">
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="lcms2.CurveSegment" href="lcms2.CurveSegment.html"><link rel="prev" title="lcms2.UnknownNameError" href="lcms2.UnknownNameError.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>lcms2.ToneCurve - python-lcms2</title>
@@ -266,6 +266,8 @@
 <li class="toctree-l2"><a class="reference internal" href="lcms2.CMSError.html">lcms2.CMSError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">lcms2.ToneCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lcms2.CurveSegment.html">lcms2.CurveSegment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lcms2.Gamut.html">lcms2.Gamut</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.parse_color.html">lcms2.parse_color</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.parse_colors.html">lcms2.parse_colors</a></li>
@@ -397,16 +399,19 @@ tabulated curve. (Internal code also passes an existing curve handle.)</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#lcms2.ToneCurve.rec709" title="lcms2.ToneCurve.rec709"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rec709</span></code></a>()</p></td>
 <td><p>The Rec.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#lcms2.ToneCurve.smooth" title="lcms2.ToneCurve.smooth"><code class="xref py py-obj docutils literal notranslate"><span class="pre">smooth</span></code></a>(lam)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#lcms2.ToneCurve.segmented" title="lcms2.ToneCurve.segmented"><code class="xref py py-obj docutils literal notranslate"><span class="pre">segmented</span></code></a>(segments)</p></td>
+<td><p>Curve made of consecutive parametric and sampled segments.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#lcms2.ToneCurve.smooth" title="lcms2.ToneCurve.smooth"><code class="xref py py-obj docutils literal notranslate"><span class="pre">smooth</span></code></a>(lam)</p></td>
 <td><p>Smoothed copy of the curve, for noisy tabulated curves (raises <code class="docutils literal notranslate"><span class="pre">CMSError</span></code> if the result would not be monotonic).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#lcms2.ToneCurve.srgb" title="lcms2.ToneCurve.srgb"><code class="xref py py-obj docutils literal notranslate"><span class="pre">srgb</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#lcms2.ToneCurve.srgb" title="lcms2.ToneCurve.srgb"><code class="xref py py-obj docutils literal notranslate"><span class="pre">srgb</span></code></a>()</p></td>
 <td><p>The sRGB transfer curve (encoded to linear).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#lcms2.ToneCurve.tabulated" title="lcms2.ToneCurve.tabulated"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tabulated</span></code></a>(values)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#lcms2.ToneCurve.tabulated" title="lcms2.ToneCurve.tabulated"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tabulated</span></code></a>(values)</p></td>
 <td><p>Curve interpolated from a table of samples evenly spaced on 0..1.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#lcms2.ToneCurve.then" title="lcms2.ToneCurve.then"><code class="xref py py-obj docutils literal notranslate"><span class="pre">then</span></code></a>(other[, n])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#lcms2.ToneCurve.then" title="lcms2.ToneCurve.then"><code class="xref py py-obj docutils literal notranslate"><span class="pre">then</span></code></a>(other[, n])</p></td>
 <td><p>Compose two curves: <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">-&gt;</span> <span class="pre">other(self(x))</span></code>, sampled at <code class="docutils literal notranslate"><span class="pre">n</span></code> points.</p></td>
 </tr>
 </tbody>
@@ -431,7 +436,10 @@ tabulated curve. (Internal code also passes an existing curve handle.)</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#lcms2.ToneCurve.parametric_type" title="lcms2.ToneCurve.parametric_type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parametric_type</span></code></a></p></td>
 <td><p>Parametric type (negative for inverses); 0 for tabulated curves.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#lcms2.ToneCurve.table" title="lcms2.ToneCurve.table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">table</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#lcms2.ToneCurve.segments" title="lcms2.ToneCurve.segments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">segments</span></code></a></p></td>
+<td><p>The pieces of the curve, as <a class="reference internal" href="lcms2.CurveSegment.html#lcms2.CurveSegment" title="lcms2.CurveSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">CurveSegment</span></code></a> (<code class="docutils literal notranslate"><span class="pre">-math.inf</span></code> / <code class="docutils literal notranslate"><span class="pre">math.inf</span></code> for open ends).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#lcms2.ToneCurve.table" title="lcms2.ToneCurve.table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">table</span></code></a></p></td>
 <td><p>The curve as a <code class="docutils literal notranslate"><span class="pre">uint16</span></code> table (4096 entries for parametric curves).</p></td>
 </tr>
 </tbody>
@@ -529,6 +537,50 @@ for types 1-8, 108, 109 respectively.</p></li>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2</span><span class="w"> </span><span class="kn">import</span> <span class="n">ToneCurve</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">ToneCurve</span><span class="o">.</span><span class="n">tabulated</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]))(</span><span class="mf">0.5</span><span class="p">)</span>
 <span class="go">np.float64(0.25)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lcms2.ToneCurve.segmented">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">segmented</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">segments</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="lcms2.CurveSegment.html#lcms2.CurveSegment" title="lcms2._curves.CurveSegment"><span class="pre">CurveSegment</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#lcms2.ToneCurve" title="lcms2._curves.ToneCurve"><span class="pre">ToneCurve</span></a></span></span><a class="reference internal" href="../../_modules/lcms2/_curves.html#ToneCurve.segmented"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.ToneCurve.segmented" title="Link to this definition">¶</a></dt>
+<dd><p>Curve made of consecutive parametric and sampled segments.</p>
+<p>This is the ICC multi-segment curve: for example a linear toe joined to a power law, or a
+curve defined beyond 0..1 for floating point data.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>segments</strong> (<em>sequence</em><em> of </em><a class="reference internal" href="lcms2.CurveSegment.html#lcms2.CurveSegment" title="lcms2.CurveSegment"><em>CurveSegment</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>) – The pieces in increasing order, each a <a class="reference internal" href="lcms2.CurveSegment.html#lcms2.CurveSegment" title="lcms2.CurveSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">CurveSegment</span></code></a> or a tuple of its
+arguments <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end,</span> <span class="pre">type,</span> <span class="pre">params)</span></code>, where a <code class="docutils literal notranslate"><span class="pre">type</span></code> 0 tuple takes its samples
+in place of <code class="docutils literal notranslate"><span class="pre">params</span></code>. Each <code class="docutils literal notranslate"><span class="pre">start</span></code> should equal the previous <code class="docutils literal notranslate"><span class="pre">end</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ToneCurve</em> – The segmented curve; <a class="reference internal" href="#lcms2.ToneCurve.segments" title="lcms2.ToneCurve.segments"><code class="xref py py-attr docutils literal notranslate"><span class="pre">segments</span></code></a> returns the pieces.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – For an invalid segment, or segments that do not follow each other.</p></li>
+<li><p><strong>CMSError</strong> – If LittleCMS cannot build the curve.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="lcms2.CurveSegment.html#lcms2.CurveSegment" title="lcms2.CurveSegment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurveSegment</span></code></a></dt><dd><p>One piece.</p>
+</dd>
+<dt><a class="reference internal" href="#lcms2.ToneCurve.segments" title="lcms2.ToneCurve.segments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ToneCurve.segments</span></code></a></dt><dd><p>The pieces of an existing curve.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2</span><span class="w"> </span><span class="kn">import</span> <span class="n">CurveSegment</span><span class="p">,</span> <span class="n">ToneCurve</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">c</span> <span class="o">=</span> <span class="n">ToneCurve</span><span class="o">.</span><span class="n">segmented</span><span class="p">([</span>
+<span class="gp">... </span>    <span class="n">CurveSegment</span><span class="p">(</span><span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]),</span>  <span class="c1"># y = 0.5 x</span>
+<span class="gp">... </span>    <span class="n">CurveSegment</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">samples</span><span class="o">=</span><span class="p">[</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]),</span>  <span class="c1"># then a steeper line to (1, 1)</span>
+<span class="gp">... </span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">c</span><span class="p">([</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.1, 0.25, 0.625]</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -820,6 +872,14 @@ raised. Defaults to 0.01.</p>
 </dd></dl>
 
 <dl class="py property">
+<dt class="sig sig-object py" id="lcms2.ToneCurve.segments">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">segments</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="lcms2.CurveSegment.html#lcms2.CurveSegment" title="lcms2._curves.CurveSegment"><span class="pre">CurveSegment</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#lcms2.ToneCurve.segments" title="Link to this definition">¶</a></dt>
+<dd><p>The pieces of the curve, as <a class="reference internal" href="lcms2.CurveSegment.html#lcms2.CurveSegment" title="lcms2.CurveSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">CurveSegment</span></code></a> (<code class="docutils literal notranslate"><span class="pre">-math.inf</span></code> / <code class="docutils literal notranslate"><span class="pre">math.inf</span></code> for open ends).</p>
+<p>A gamma or parametric curve is one open segment; a float table is a sampled segment on
+0..1 between two constant ones; a 16-bit table has none.</p>
+</dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="lcms2.ToneCurve.table">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">table</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span><a class="headerlink" href="#lcms2.ToneCurve.table" title="Link to this definition">¶</a></dt>
 <dd><p>The curve as a <code class="docutils literal notranslate"><span class="pre">uint16</span></code> table (4096 entries for parametric curves).</p>
@@ -834,12 +894,12 @@ raised. Defaults to 0.01.</p>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="lcms2.CGATS.html">
+          <a class="next-page" href="lcms2.CurveSegment.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">lcms2.CGATS</div>
+                <div class="title">lcms2.CurveSegment</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -890,6 +950,7 @@ raised. Defaults to 0.01.</p>
 <li><a class="reference internal" href="#lcms2.ToneCurve.gamma"><code class="docutils literal notranslate"><span class="pre">ToneCurve.gamma()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.ToneCurve.parametric"><code class="docutils literal notranslate"><span class="pre">ToneCurve.parametric()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.ToneCurve.tabulated"><code class="docutils literal notranslate"><span class="pre">ToneCurve.tabulated()</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.ToneCurve.segmented"><code class="docutils literal notranslate"><span class="pre">ToneCurve.segmented()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.ToneCurve.srgb"><code class="docutils literal notranslate"><span class="pre">ToneCurve.srgb()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.ToneCurve.rec709"><code class="docutils literal notranslate"><span class="pre">ToneCurve.rec709()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.ToneCurve.linear"><code class="docutils literal notranslate"><span class="pre">ToneCurve.linear()</span></code></a></li>
@@ -904,6 +965,7 @@ raised. Defaults to 0.01.</p>
 <li><a class="reference internal" href="#lcms2.ToneCurve.is_descending"><code class="docutils literal notranslate"><span class="pre">ToneCurve.is_descending</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.ToneCurve.is_multisegment"><code class="docutils literal notranslate"><span class="pre">ToneCurve.is_multisegment</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.ToneCurve.parametric_type"><code class="docutils literal notranslate"><span class="pre">ToneCurve.parametric_type</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.ToneCurve.segments"><code class="docutils literal notranslate"><span class="pre">ToneCurve.segments</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.ToneCurve.table"><code class="docutils literal notranslate"><span class="pre">ToneCurve.table</span></code></a></li>
 </ul>
 </li>

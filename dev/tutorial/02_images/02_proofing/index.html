@@ -266,6 +266,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CurveSegment.html">lcms2.CurveSegment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Gamut.html">lcms2.Gamut</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_colors.html">lcms2.parse_colors</a></li>
@@ -343,12 +345,12 @@ The photo is by Josue N Rivera, CC BY 4.0; see <code class="docutils literal not
 <span class="nb">print</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">,</span> <span class="n">press</span><span class="p">,</span> <span class="n">intent</span><span class="o">=</span><span class="s2">"relative"</span><span class="p">,</span> <span class="n">bpc</span><span class="o">=</span><span class="kc">True</span><span class="p">)(</span><span class="n">colors</span><span class="p">))</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[[106 174  60]
- [228  41  37]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[[112 181  57]
+ [230  48  37]
  [128 128 128]]
-[[176   0 255   0]
- [  0 252 255   0]
- [ 99  65  69  81]]
+[[167   0 255   0]
+ [  0 248 254   0]
+ [103  72  74  81]]
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">Profile.cmyk</span></code> builds a press with your own total ink limit (<code class="docutils literal notranslate"><span class="pre">tac</span></code>) and black generation (<code class="docutils literal notranslate"><span class="pre">gcr</span></code>).
@@ -359,8 +361,8 @@ The photo is by Josue N Rivera, CC BY 4.0; see <code class="docutils literal not
 <span class="nb">print</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">,</span> <span class="n">press</span><span class="p">,</span> <span class="n">preserve_black</span><span class="o">=</span><span class="kc">True</span><span class="p">)(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)))</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[[ 0.   0.   0.  65.1]
- [68.6 68.7 47.7 95. ]] [ 65.1 280. ]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[[ 0.   0.   0.  65.3]
+ [69.4 70.7 44.9 95. ]] [ 65.3 280. ]
 [[  0   0   0 255]]
 </pre></div>
 </div>
@@ -380,7 +382,7 @@ photo is sRGB; the proof shows it printed on Coated CMYK, and magenta marks what
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(533, 800, 3) out of gamut: 0.191
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(533, 800, 3) out of gamut: 0.207
 </pre></div>
 </div>
 <a class="reference internal image-reference" href="../../../_images/07-1.png"><img alt="Figure 1 of Soft proofing and gamut checks" class="align-center" src="../../../_images/07-1.png" style="width: 480px;" />

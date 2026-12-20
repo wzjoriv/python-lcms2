@@ -266,6 +266,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CurveSegment.html">lcms2.CurveSegment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Gamut.html">lcms2.Gamut</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_colors.html">lcms2.parse_colors</a></li>
@@ -367,9 +369,9 @@ and then cyan, magenta and yellow. With more <code class="docutils literal notra
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"gcr </span><span class="si">{</span><span class="n">gcr</span><span class="si">}</span><span class="s2">:"</span><span class="p">,</span> <span class="n">ink</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="s2">"total"</span><span class="p">,</span> <span class="n">ink</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>gcr 0.0: [ 48.6  78.3 100.   31.7] total 258.5
-gcr 0.5: [ 44.9  77.  100.   37.1] total 259.1
-gcr 1.0: [ 0.  62.9 90.5 74.2] total 227.6
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>gcr 0.0: [ 49.9  80.6 100.   31.7] total 262.2
+gcr 0.5: [25.7 71.7 94.2 56.1] total 247.8
+gcr 1.0: [ 0.  64.3 91.4 73.3] total 228.9
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">tac</span></code> is the total ink limit: the four inks never add up to more than it. A dark, saturated color shows it.</p>
@@ -379,7 +381,7 @@ gcr 1.0: [ 0.  62.9 90.5 74.2] total 227.6
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"tac </span><span class="si">{</span><span class="n">tac</span><span class="si">}</span><span class="s2">:"</span><span class="p">,</span> <span class="n">ink</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="s2">"total"</span><span class="p">,</span> <span class="n">ink</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>tac 200: [57.2 47.8  0.  95. ] total 200.0
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>tac 200: [57. 48.  0. 95.] total 200.0
 tac 330: [100. 100.   0.  95.] total 295.0
 </pre></div>
 </div>
@@ -440,8 +442,8 @@ The rougher press loses saturation and prints on a yellower, darker paper.</p>
     <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">ljust</span><span class="p">(</span><span class="mi">12</span><span class="p">),</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">(</span><span class="n">screen</span><span class="p">,</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="s2">"sRGB"</span><span class="p">,</span> <span class="s2">"Lab"</span><span class="p">))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Coated CMYK  [ 3.6  3.5  3.2  5.4  3.4 10.8 10.9  2.8  3.3  2.2  3.3]
-Rough press  [ 7.4  4.7  2.9  8.4  6.8 13.8  7.9  5.1  6.5  7.5  7.9]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Coated CMYK  [ 3.4  2.9  3.   4.4  3.4 10.8  9.8  2.8  3.3  2.8  3.3]
+Rough press  [ 7.2  4.   2.9  7.   6.8 13.6  7.9  5.3  6.5  8.8  7.9]
 </pre></div>
 </div>
 <p>Next: <a class="reference internal" href="../../05_colormaps/01_colormaps/index.html"><span class="std std-doc">5.1 Colormaps</span></a>.</p>

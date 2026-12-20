@@ -15,6 +15,7 @@
    
       ~Transform.__init__
       ~Transform.apply
+      ~Transform.to_cube
       ~Transform.to_device_link
    
    

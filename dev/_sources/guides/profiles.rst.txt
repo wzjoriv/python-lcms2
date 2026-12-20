@@ -14,6 +14,7 @@ Getting one
    lcms2.Profile("display p3")               # names ignore case, spaces, "-" and "_", with common aliases
    lcms2.Profile.get("Display P3")           # a built-in only; Profile.names() lists them
    lcms2.Profile("press.icc")                # a file path, or Profile.load("press.icc")
+   lcms2.Profile("look.cube")                # a .cube 3D LUT as an RGB device link, see Transforms
    lcms2.Profile.from_bytes(data)            # e.g. an ICC profile embedded in a PNG/JPEG/TIFF
    lcms2.spaces.oklab.profile                # an analytic color space as a profile (cached), see the ICC authoring guide
 
@@ -66,11 +67,20 @@ Inspecting
 
 Header: ``version``, ``device_class``, ``color_space``, ``pcs``, ``rendering_intent``, ``creation_date``, ``profile_id``,
 ``header`` (everything at once; ``set_header(**fields)`` to change several).
-Text: ``description``, ``manufacturer``, ``model``, ``copyright`` (all settable).
+Text: ``description``, ``manufacturer``, ``model``, ``copyright`` (all settable; see `Text in several
+languages`_ and `Metadata`_ below).
 Tags: ``tags``, ``has_tag(sig)``, ``read_tag_raw(sig)``, ``write_tag_raw(sig, data)``, plus decoded readers
 ``media_white_point``, ``chromatic_adaptation``, ``colorants``, ``luminance``, ``trc`` (as :class:`~lcms2.ToneCurve`).
 Capabilities: ``is_matrix_shaper``, ``is_clut(intent, direction)``, ``is_intent_supported(intent)``,
-``supported_intents``, ``black_point(intent)``, ``tac`` (total area coverage), ``named_colors``.
+``supported_intents``, ``black_point(intent)``, ``tac`` (total area coverage), ``named_colors``,
+``estimate_gamma()`` (RGB profiles: the gamma of the grey axis, whatever the tags), ``gamut()`` (see `Gamut`_).
+
+.. code-block:: python
+
+   >>> round(lcms2.Profile.rgb(gamma=1.8).estimate_gamma(), 2)
+   1.8
+   >>> round(lcms2.Profile("sRGB").estimate_gamma(), 2)    # not a pure power law; best fit
+   2.2
 
 Channels
 ~~~~~~~~
@@ -88,6 +98,51 @@ profile.
    ('c', 'm', 'y', 'k')
    >>> lcms2.Profile("Lab").device_domain
    [(0.0, 100.0), (-128.0, 127.0), (-128.0, 127.0)]
+
+Text in several languages
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The text properties read and write one English text. ``translations(field)`` returns all of them, keyed
+``"ll-CC"``; ``set_translations(field, mapping)`` writes several (list the default first: readers fall back
+to it). Version 2 profiles hold one text per field, so only version 4 keeps the others.
+
+.. code-block:: python
+
+   >>> p = lcms2.Profile("sRGB")
+   >>> p.set_translations("description", {"en-US": "Studio display", "de-DE": "Studiomonitor"})
+   >>> p.translations()
+   {'en-US': 'Studio display', 'de-DE': 'Studiomonitor'}
+
+Metadata
+~~~~~~~~
+
+``metadata`` is the ICC ``meta`` tag, a dictionary of strings that tools use for things like a camera model
+or a look name. It behaves like a ``dict`` and every change is written to the profile, so ``save()`` keeps
+it; assign a mapping to replace it all, or ``{}`` to remove the tag. Localised display names are not handled.
+
+.. code-block:: python
+
+   >>> p.metadata["Look"] = "warm"
+   >>> p.metadata.update(Camera="X100", ISO="400")
+   >>> dict(lcms2.Profile.from_bytes(p.to_bytes()).metadata)
+   {'Look': 'warm', 'Camera': 'X100', 'ISO': '400'}
+
+Gamut
+~~~~~
+
+``profile.gamut()`` samples the device's colours into a :class:`lcms2.Gamut` (a LittleCMS gamut boundary
+descriptor) whose ``contains(lab)`` tests any number of Lab colours at once, without the GIL. It is fast and
+approximate: Lab space is cut into 16 x 16 directions around mid grey, so colours within a few delta E of the
+boundary can go either way. ``lcms2.Gamut(lab)`` builds one from any measured or computed Lab colours. For the
+exact answer for a printer, proof with ``gamut_check=True`` (see :doc:`transforms`).
+
+.. code-block:: python
+
+   >>> srgb = lcms2.Profile("sRGB").gamut()
+   >>> srgb.contains([[60, 20, 20], [60, 0, -120]])
+   array([ True, False])
+   >>> [60, 20, 20] in srgb
+   True
 
 Saving
 ------
