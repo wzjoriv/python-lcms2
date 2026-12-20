@@ -29,14 +29,14 @@ RGB XYZ display 4.4
 [0.    0.214 1.   ]
 ```
 
-Text fields are settable. `save` writes a file and `Profile.open` reads it back; `to_bytes` and
+Text fields are settable. `save` writes a file and `Profile.load` reads it back; `to_bytes` and
 `from_bytes` do the same in memory.
 
 ```python
 custom = lcms2.Profile("Display P3")
 custom.description = "My display"
 custom.save("my_display.icc")
-print(lcms2.Profile.open("my_display.icc").description)
+print(lcms2.Profile.load("my_display.icc").description)
 print(lcms2.Profile.from_bytes(custom.to_bytes()).description)
 ```
 
@@ -70,7 +70,7 @@ print(press.is_intent_supported("perceptual"), srgb.is_matrix_shaper)
 ```
 
 ```text
-('c', 'm', 'y', 'k') 324 [0.0129 0.0134 0.0111]
+('c', 'm', 'y', 'k') 325 [0.0129 0.0134 0.0111]
 True True
 ```
 

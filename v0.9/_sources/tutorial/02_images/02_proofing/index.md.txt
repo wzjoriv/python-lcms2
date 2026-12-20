@@ -1,0 +1,78 @@
+# 2.2 Soft proofing and gamut checks
+
+**Files:** [`proofing.py`](https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/02_images/02_proofing/proofing.py) · [`proofing.ipynb`](https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/02_images/02_proofing/proofing.ipynb) · [the lesson folder](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/02_images/02_proofing)
+
+Preview colors as a printer would show them with `proof=`, and mark what it cannot show with `gamut_check`.
+The photo is by Josue N Rivera, CC BY 4.0; see `assets/CREDITS.md`.
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+from PIL import Image
+
+import lcms2
+```
+
+Soft proofing sends sRGB colors through a CMYK profile and back, so the result is sRGB that looks like print.
+
+```python
+press = lcms2.Profile("Coated CMYK")
+colors = np.array([[0, 255, 0], [255, 0, 0], [128, 128, 128]], np.uint8)
+print(lcms2.Transform("sRGB", "sRGB", proof=press, proof_intent="relative")(colors))
+print(lcms2.Transform("sRGB", press, intent="relative", bpc=True)(colors))
+```
+
+```text
+[[106 174  60]
+ [228  41  37]
+ [128 128 128]]
+[[176   0 255   0]
+ [  0 252 255   0]
+ [ 99  65  69  81]]
+```
+
+`Profile.cmyk` builds a press with your own total ink limit (`tac`) and black generation (`gcr`).
+`preserve_black=True` prints RGB black as pure K.
+
+```python
+own = lcms2.Profile.cmyk(tac=280, gcr=1.0, black_start=0)
+ink = lcms2.Transform("sRGB", own)(np.array([[0.5, 0.5, 0.5], [0.0, 0.0, 0.0]]))
+print(ink.round(1), ink.sum(axis=-1).round(1))
+print(lcms2.Transform("sRGB", press, preserve_black=True)(np.array([[0, 0, 0]], np.uint8)))
+```
+
+```text
+[[ 0.   0.   0.  65.1]
+ [68.6 68.7 47.7 95. ]] [ 65.1 280. ]
+[[  0   0   0 255]]
+```
+
+`gamut_check=True` replaces out-of-gamut pixels with the alarm color (`alarm=`, magenta by default). The
+photo is sRGB; the proof shows it printed on Coated CMYK, and magenta marks what the press cannot reach.
+
+```python
+photo = np.asarray(Image.open("assets/house.jpg"))
+preview = lcms2.Transform("sRGB", "sRGB", proof=press)(photo)
+checked = lcms2.Transform("sRGB", "sRGB", proof=press, gamut_check=True)(photo)
+print(photo.shape, "out of gamut:", (checked != preview).any(axis=-1).mean().round(3))
+fig, axes = plt.subplots(1, 3, figsize=(10, 2.5), constrained_layout=True)
+for ax, image, title in zip(
+    axes, (photo, preview, checked), ("Photo", "Soft proof", "Out of gamut"), strict=True
+):
+    ax.imshow(image)
+    ax.set_title(title)
+    ax.set_axis_off()
+plt.show()
+```
+
+```text
+(533, 800, 3) out of gamut: 0.191
+```
+
+```{image} outputs/07-1.png
+:alt: Figure 1 of Soft proofing and gamut checks
+:width: 480px
+:align: center
+```
+
+Next: [2.3 Device links and options](../03_device_links/index.md).

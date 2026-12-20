@@ -1,0 +1,6 @@
+﻿lcms2.UnknownNameError
+======================
+
+.. currentmodule:: lcms2
+
+.. autoexception:: UnknownNameError

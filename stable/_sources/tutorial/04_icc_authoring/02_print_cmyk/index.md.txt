@@ -20,7 +20,17 @@ in percent.
 
 ```python
 press = spaces.PrintCMYKSpace()
-print(press.condition, "| tac", press.tac, "| gcr", press.gcr, "| black", press.black_start, "-", press.black_max)
+print(
+    press.condition,
+    "| tac",
+    press.tac,
+    "| gcr",
+    press.gcr,
+    "| black",
+    press.black_start,
+    "-",
+    press.black_max,
+)
 print("dot gain at 50%:", press.tvi, "| paper XYZ", press.media_white.round(3))
 ```
 
@@ -67,7 +77,7 @@ overprints such as `"cm"`), and `tvi` sets the dot gain. This press prints on a 
 rough = lcms2.Profile.cmyk("Uncoated CMYK", tac=240, gcr=0.8, primaries={"paper": (90, 0, 6)})
 rough.description = "Rough press"
 rough.save("rough_press.icc")
-reloaded = lcms2.Profile.open("rough_press.icc")
+reloaded = lcms2.Profile.load("rough_press.icc")
 print(reloaded.description, reloaded.device_class.name, reloaded.channel_names, round(reloaded.tac))
 print(reloaded.media_white_point.round(3), lcms2.Profile("Uncoated CMYK").media_white_point.round(3))
 ```
@@ -86,8 +96,19 @@ The rougher press loses saturation and prints on a yellower, darker paper.
 
 ```python
 swatches = np.array(
-    [[230, 40, 40], [240, 150, 30], [240, 220, 40], [40, 170, 70], [40, 170, 220], [60, 60, 200], [200, 60, 170],
-     [150, 100, 70], [128, 128, 128], [20, 20, 20], [255, 255, 255]],
+    [
+        [230, 40, 40],
+        [240, 150, 30],
+        [240, 220, 40],
+        [40, 170, 70],
+        [40, 170, 220],
+        [60, 60, 200],
+        [200, 60, 170],
+        [150, 100, 70],
+        [128, 128, 128],
+        [20, 20, 20],
+        [255, 255, 255],
+    ],
     np.uint8,
 )[None]
 coated = lcms2.Profile("Coated CMYK")

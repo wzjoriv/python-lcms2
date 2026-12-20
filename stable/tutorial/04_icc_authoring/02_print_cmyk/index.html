@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.8.2</span>
+  <span class="sidebar-versions-label">0.9.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
@@ -260,6 +260,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Intent.html">lcms2.Intent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Flag.html">lcms2.Flag</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
@@ -274,6 +275,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/migrating-0.9.html">Migrating to 0.9</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Project</span></p>
 <ul>
@@ -335,7 +337,17 @@ covers how profiles are written.</p>
 ink spreads (dot gain). Its defaults come from a print condition, <code class="docutils literal notranslate"><span class="pre">&quot;Coated</span> <span class="pre">CMYK&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;Uncoated</span> <span class="pre">CMYK&quot;</span></code>. Ink is
 in percent.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">press</span> <span class="o">=</span> <span class="n">spaces</span><span class="o">.</span><span class="n">PrintCMYKSpace</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">press</span><span class="o">.</span><span class="n">condition</span><span class="p">,</span> <span class="s2">"| tac"</span><span class="p">,</span> <span class="n">press</span><span class="o">.</span><span class="n">tac</span><span class="p">,</span> <span class="s2">"| gcr"</span><span class="p">,</span> <span class="n">press</span><span class="o">.</span><span class="n">gcr</span><span class="p">,</span> <span class="s2">"| black"</span><span class="p">,</span> <span class="n">press</span><span class="o">.</span><span class="n">black_start</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">,</span> <span class="n">press</span><span class="o">.</span><span class="n">black_max</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="n">press</span><span class="o">.</span><span class="n">condition</span><span class="p">,</span>
+    <span class="s2">"| tac"</span><span class="p">,</span>
+    <span class="n">press</span><span class="o">.</span><span class="n">tac</span><span class="p">,</span>
+    <span class="s2">"| gcr"</span><span class="p">,</span>
+    <span class="n">press</span><span class="o">.</span><span class="n">gcr</span><span class="p">,</span>
+    <span class="s2">"| black"</span><span class="p">,</span>
+    <span class="n">press</span><span class="o">.</span><span class="n">black_start</span><span class="p">,</span>
+    <span class="s2">"-"</span><span class="p">,</span>
+    <span class="n">press</span><span class="o">.</span><span class="n">black_max</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"dot gain at 50%:"</span><span class="p">,</span> <span class="n">press</span><span class="o">.</span><span class="n">tvi</span><span class="p">,</span> <span class="s2">"| paper XYZ"</span><span class="p">,</span> <span class="n">press</span><span class="o">.</span><span class="n">media_white</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
 </pre></div>
 </div>
@@ -373,7 +385,7 @@ overprints such as <code class="docutils literal notranslate"><span class="pre">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">rough</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">cmyk</span><span class="p">(</span><span class="s2">"Uncoated CMYK"</span><span class="p">,</span> <span class="n">tac</span><span class="o">=</span><span class="mi">240</span><span class="p">,</span> <span class="n">gcr</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">primaries</span><span class="o">=</span><span class="p">{</span><span class="s2">"paper"</span><span class="p">:</span> <span class="p">(</span><span class="mi">90</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">)})</span>
 <span class="n">rough</span><span class="o">.</span><span class="n">description</span> <span class="o">=</span> <span class="s2">"Rough press"</span>
 <span class="n">rough</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"rough_press.icc"</span><span class="p">)</span>
-<span class="n">reloaded</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"rough_press.icc"</span><span class="p">)</span>
+<span class="n">reloaded</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"rough_press.icc"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">reloaded</span><span class="o">.</span><span class="n">description</span><span class="p">,</span> <span class="n">reloaded</span><span class="o">.</span><span class="n">device_class</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">reloaded</span><span class="o">.</span><span class="n">channel_names</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">reloaded</span><span class="o">.</span><span class="n">tac</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">reloaded</span><span class="o">.</span><span class="n">media_white_point</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"Uncoated CMYK"</span><span class="p">)</span><span class="o">.</span><span class="n">media_white_point</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
 </pre></div>
@@ -388,8 +400,19 @@ overprints such as <code class="docutils literal notranslate"><span class="pre">
 as they would look in print. <code class="docutils literal notranslate"><span class="pre">proof_intent=&quot;absolute&quot;</span></code> also simulates the paper, so white shows each paper.
 The rougher press loses saturation and prints on a yellower, darker paper.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">swatches</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-    <span class="p">[[</span><span class="mi">230</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">40</span><span class="p">],</span> <span class="p">[</span><span class="mi">240</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">30</span><span class="p">],</span> <span class="p">[</span><span class="mi">240</span><span class="p">,</span> <span class="mi">220</span><span class="p">,</span> <span class="mi">40</span><span class="p">],</span> <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">70</span><span class="p">],</span> <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">220</span><span class="p">],</span> <span class="p">[</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">200</span><span class="p">],</span> <span class="p">[</span><span class="mi">200</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">170</span><span class="p">],</span>
-     <span class="p">[</span><span class="mi">150</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">70</span><span class="p">],</span> <span class="p">[</span><span class="mi">128</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">128</span><span class="p">],</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">],</span> <span class="p">[</span><span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">]],</span>
+    <span class="p">[</span>
+        <span class="p">[</span><span class="mi">230</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">40</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">240</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">30</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">240</span><span class="p">,</span> <span class="mi">220</span><span class="p">,</span> <span class="mi">40</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">70</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">220</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">200</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">200</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">170</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">150</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">70</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">128</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">128</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">],</span>
+    <span class="p">],</span>
     <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">,</span>
 <span class="p">)[</span><span class="kc">None</span><span class="p">]</span>
 <span class="n">coated</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"Coated CMYK"</span><span class="p">)</span>
@@ -469,7 +492,7 @@ Rough press  [ 7.4  4.7  2.9  8.4  6.8 13.8  7.9  5.1  6.5  7.5  7.9]
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=4514dd13"></script>
+</div><script src="../../../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

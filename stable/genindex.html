@@ -191,7 +191,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.8.2</span>
+  <span class="sidebar-versions-label">0.9.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="search.html" role="search">
@@ -258,6 +258,7 @@
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.Intent.html">lcms2.Intent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.Flag.html">lcms2.Flag</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
@@ -272,6 +273,7 @@
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="reference/migrating-0.9.html">Migrating to 0.9</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Project</span></p>
 <ul>
@@ -309,7 +311,7 @@
           
 <section class="genindex-section">
   <h1 id="index">Index</h1>
-  <div class="genindex-jumpbox"><a href="#_"><strong>_</strong></a> | <a href="#A"><strong>A</strong></a> | <a href="#B"><strong>B</strong></a> | <a href="#C"><strong>C</strong></a> | <a href="#D"><strong>D</strong></a> | <a href="#E"><strong>E</strong></a> | <a href="#F"><strong>F</strong></a> | <a href="#G"><strong>G</strong></a> | <a href="#H"><strong>H</strong></a> | <a href="#I"><strong>I</strong></a> | <a href="#J"><strong>J</strong></a> | <a href="#K"><strong>K</strong></a> | <a href="#L"><strong>L</strong></a> | <a href="#M"><strong>M</strong></a> | <a href="#N"><strong>N</strong></a> | <a href="#O"><strong>O</strong></a> | <a href="#P"><strong>P</strong></a> | <a href="#R"><strong>R</strong></a> | <a href="#S"><strong>S</strong></a> | <a href="#T"><strong>T</strong></a> | <a href="#V"><strong>V</strong></a> | <a href="#W"><strong>W</strong></a> | <a href="#X"><strong>X</strong></a></div>
+  <div class="genindex-jumpbox"><a href="#_"><strong>_</strong></a> | <a href="#A"><strong>A</strong></a> | <a href="#B"><strong>B</strong></a> | <a href="#C"><strong>C</strong></a> | <a href="#D"><strong>D</strong></a> | <a href="#E"><strong>E</strong></a> | <a href="#F"><strong>F</strong></a> | <a href="#G"><strong>G</strong></a> | <a href="#H"><strong>H</strong></a> | <a href="#I"><strong>I</strong></a> | <a href="#J"><strong>J</strong></a> | <a href="#K"><strong>K</strong></a> | <a href="#L"><strong>L</strong></a> | <a href="#M"><strong>M</strong></a> | <a href="#N"><strong>N</strong></a> | <a href="#O"><strong>O</strong></a> | <a href="#P"><strong>P</strong></a> | <a href="#R"><strong>R</strong></a> | <a href="#S"><strong>S</strong></a> | <a href="#T"><strong>T</strong></a> | <a href="#U"><strong>U</strong></a> | <a href="#V"><strong>V</strong></a> | <a href="#W"><strong>W</strong></a> | <a href="#X"><strong>X</strong></a></div>
 </section>
 <section id="_" class="genindex-section">
   <h2>_</h2>
@@ -373,7 +375,7 @@
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.builtin">builtin() (Profile class method)</a>
 </li>
-        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.builtins">builtins() (Profile static method)</a>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.builtins">builtins() (Profile class method)</a>
 </li>
     </ul></td>
   </tr></table>
@@ -632,9 +634,13 @@
         <ul>
           <li><a href="reference/generated/lcms2.colormap.html#lcms2.colormap.Colormap.get">(Colormap class method)</a>
 </li>
+          <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.ColorSpace.get">(ColorSpace class method)</a>
+</li>
           <li><a href="reference/generated/lcms2.colormap.html#lcms2.colormap.get">(in module lcms2.colormap)</a>
 </li>
           <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.get">(in module lcms2.spaces)</a>
+</li>
+          <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.get">(Profile class method)</a>
 </li>
         </ul></li>
     </ul></td>
@@ -820,15 +826,13 @@
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.linearization">linearization() (Profile class method)</a>
 </li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.ColorSpace.list">list() (ColorSpace class method)</a>
-
-        <ul>
-          <li><a href="reference/generated/lcms2.colormap.html#lcms2.colormap.list">(in module lcms2.colormap)</a>
 </li>
-        </ul></li>
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.load">load() (CGATS class method)</a>
 
         <ul>
           <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCProfile.load">(ICCProfile class method)</a>
+</li>
+          <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.load">(Profile class method)</a>
 </li>
         </ul></li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.LogGraySpace">LogGraySpace (class in lcms2.spaces)</a>
@@ -974,6 +978,16 @@
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.named_colors">named_colors (Profile property)</a>
 </li>
+        <li><a href="reference/generated/lcms2.colormap.html#lcms2.colormap.Colormap.names">names() (Colormap class method)</a>
+
+        <ul>
+          <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.ColorSpace.names">(ColorSpace class method)</a>
+</li>
+          <li><a href="reference/generated/lcms2.colormap.html#lcms2.colormap.names">(in module lcms2.colormap)</a>
+</li>
+          <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.names">(Profile class method)</a>
+</li>
+        </ul></li>
         <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.NOCACHE">NOCACHE (Flag attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.NODEFAULTRESOURCEDEF">NODEFAULTRESOURCEDEF (Flag attribute)</a>
@@ -1248,6 +1262,16 @@
   </tr></table>
 </section>
 
+<section id="U" class="genindex-section">
+  <h2>U</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.UnknownNameError.html#lcms2.UnknownNameError">UnknownNameError</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
 <section id="V" class="genindex-section">
   <h2>V</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
@@ -1330,7 +1354,7 @@
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=4514dd13"></script>
+</div><script src="_static/documentation_options.js?v=a82ae3da"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

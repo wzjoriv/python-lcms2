@@ -15,8 +15,8 @@ profile and mix freely with profiles.
 Available: ``srgb``, ``srgb_linear``, ``display_p3``, ``display_p3_linear``, ``a98_rgb``, ``prophoto_rgb``, ``rec2020``,
 ``rec2100_linear``, ``rec2100_pq``, ``rec2100_hlg``, ``xyz_d50``, ``xyz_d65``, ``oklab``, ``oklch``, ``lch``, ``hsv``, ``hwb``,
 ``cmyk`` (a formula, not an ink model), ``print_cmyk`` (an ink model of a press, see :doc:`profiles`), ``gray``,
-``loggray``. ``ColorSpace.list()`` lists the registered names (lower-case, hyphenated: ``"display-p3"``);
-``lcms2.spaces.get(name)`` returns one.
+``loggray``. :meth:`lcms2.ColorSpace.names` lists the registered names (lower-case, hyphenated: ``"display-p3"``);
+``ColorSpace.get(name)`` (or ``lcms2.spaces.get(name)``) returns one; case, spaces, ``-`` and ``_`` are ignored.
 
 Spaces and profiles
 -------------------
@@ -48,7 +48,7 @@ analytic.
 Your own space
 --------------
 
-Subclass :class:`~lcms2.spaces.ColorSpace` and implement ``to_xyz`` / ``from_xyz`` on ``(..., n_channels)``
+Subclass :class:`~lcms2.ColorSpace` and implement ``to_xyz`` / ``from_xyz`` on ``(..., n_channels)``
 arrays. ``to_xyz`` and ``from_xyz`` take their argument positionally only, so mark overrides with ``/``.
 Subclasses register themselves by ``name`` (default: derived from the class name, so ``Gamma18`` is ``"gamma18"``).
 

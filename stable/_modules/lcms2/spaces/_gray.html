@@ -192,7 +192,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.8.2</span>
+  <span class="sidebar-versions-label">0.9.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
@@ -259,6 +259,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Intent.html">lcms2.Intent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Flag.html">lcms2.Flag</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
@@ -273,6 +274,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/migrating-0.9.html">Migrating to 0.9</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Project</span></p>
 <ul>
@@ -318,6 +320,8 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">renamed_keywords</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._white_points</span><span class="w"> </span><span class="kn">import</span> <span class="n">white_xyz</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..colorimetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">D50</span><span class="p">,</span> <span class="n">as_float_array</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorSpace</span>
 
@@ -331,15 +335,16 @@
 <span class="sd">    ----------</span>
 <span class="sd">    gamma : float, optional</span>
 <span class="sd">        Exponent from device value to luminance. Defaults to 2.2.</span>
-<span class="sd">    white : array_like, shape (3,), optional</span>
-<span class="sd">        XYZ of device value 1. Defaults to D50.</span>
+<span class="sd">    white_point : str or array_like, shape (3,), optional</span>
+<span class="sd">        White of device value 1: an illuminant name (``"D65"``) or XYZ. Defaults to D50. Stored</span>
+<span class="sd">        as the ``white`` attribute.</span>
 <span class="sd">    **kwargs</span>
 <span class="sd">        Passed to `ColorSpace`.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If `gamma` is not positive and finite, or `white` does not have shape ``(3,)``.</span>
+<span class="sd">        If `gamma` is not positive and finite, or `white_point` does not have shape ``(3,)``.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -351,22 +356,23 @@
     <span class="n">name</span> <span class="o">=</span> <span class="s2">"gray"</span>
     <span class="n">n_channels</span> <span class="o">=</span> <span class="mi">1</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">gamma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.2</span><span class="p">,</span> <span class="n">white</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nd">@renamed_keywords</span><span class="p">(</span><span class="s2">"GraySpace"</span><span class="p">,</span> <span class="n">white</span><span class="o">=</span><span class="s2">"white_point"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">gamma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.2</span><span class="p">,</span> <span class="n">white_point</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create the space.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        gamma : float, optional</span>
 <span class="sd">            Exponent from device value to luminance. Defaults to 2.2.</span>
-<span class="sd">        white : array_like, shape (3,), optional</span>
-<span class="sd">            XYZ of device value 1. Defaults to D50.</span>
+<span class="sd">        white_point : str or array_like, shape (3,), optional</span>
+<span class="sd">            White of device value 1: an illuminant name (``"D65"``) or XYZ. Defaults to D50.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">            Passed to `ColorSpace`.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If `gamma` is not positive and finite, or `white` does not have shape ``(3,)``.</span>
+<span class="sd">            If `gamma` is not positive and finite, or `white_point` does not have shape ``(3,)``.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -377,9 +383,11 @@
         <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">gamma</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">number</span><span class="p">))</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">gamma</span><span class="p">)</span> <span class="ow">and</span> <span class="n">gamma</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"gamma must be a positive number, got </span><span class="si">{</span><span class="n">gamma</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">gamma</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">gamma</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">white</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">D50</span> <span class="k">if</span> <span class="n">white</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">white</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">white_point</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">white_point</span> <span class="o">=</span> <span class="n">white_xyz</span><span class="p">(</span><span class="n">white_point</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">white</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">D50</span> <span class="k">if</span> <span class="n">white_point</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">white_point</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">white</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="mi">3</span><span class="p">,):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"white must have shape (3,), got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">white</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"white_point must have shape (3,), got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">white</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
 <div class="viewcode-block" id="GraySpace.to_xyz">
@@ -436,7 +444,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=4514dd13"></script>
+</div><script src="../../../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

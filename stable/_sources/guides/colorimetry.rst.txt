@@ -26,19 +26,45 @@ CIECAM02
 
 .. code-block:: python
 
-   cam = lcms2.CIECAM02(white_point=lcms2.colorimetry.D65, adapting_luminance=64, background=20, surround="average")
+   cam = lcms2.CIECAM02(white_point="D65", adapting_luminance=64, background=20, surround="average")
    jch = cam.forward(xyz)       # lightness J, chroma C, hue h
    xyz = cam.reverse(jch)
 
-``white_point`` is the XYZ of the white with ``Y = 1``. ``degree`` is the degree of adaptation in 0..1; the default
+``white_point`` is an illuminant name or the XYZ of the white with ``Y = 1``. ``degree`` is the degree of adaptation in 0..1; the default
 ``"auto"`` computes it from the adapting luminance and the surround.
 
 Conversions and white points
 ----------------------------
 
 :mod:`lcms2.colorimetry` has ``xyz_to_lab``, ``lab_to_xyz``, ``lab_to_lch``, ``lch_to_lab``, ``xyz_to_xyy``,
-``xyy_to_xyz``, ``adapt(xyz, src_white, dst_white, method="bradford")``, the ``D50``/``D65`` constants, and
-``white_point_from_temperature`` / ``temperature_from_white_point``:
+``xyy_to_xyz``, ``adapt(xyz, src_white_point, dst_white_point, method="bradford")``, the ``D50``/``D65``
+constants, and ``white_point_from_temperature`` / ``temperature_from_white_point``.
+
+Every argument that takes one white point is called ``white_point``; a pair is ``src_white_point`` and
+``dst_white_point``. Each accepts an illuminant name from :data:`lcms2.WHITE_POINTS` (``"D65"``, ``"A"``,
+case-insensitive) or numbers, and the numbers keep their meaning per function:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Function
+     - Numeric form
+   * - ``xyz_to_lab``, ``lab_to_xyz``, ``adapt``, ``adaptation_matrix``, ``CIECAM02``,
+       ``GraySpace``, ``LogGraySpace``
+     - XYZ with ``Y = 1``
+   * - ``Profile("Lab", white_point=...)``, ``Profile.rgb``, ``Profile.gray``
+     - xyY or ``(x, y)``; a single number is a daylight temperature in kelvin
+
+For the XYZ functions ``"D50"`` and ``"D65"`` give the ``D50``/``D65`` constants (the ICC and sRGB values);
+other names give the 2° CIE chromaticity with ``Y = 1``.
+
+.. code-block:: python
+
+   >>> from lcms2.colorimetry import adapt, xyz_to_lab, D65
+   >>> adapt(D65, "D65", "D50").round(4)
+   array([0.9642, 1.    , 0.8249])
+   >>> xyz_to_lab(D65, white_point="D65").round(6) + 0.0
+   array([100.,   0.,   0.])
 
 .. code-block:: python
 

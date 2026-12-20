@@ -24,6 +24,7 @@
       ~Profile.compute_id
       ~Profile.from_bytes
       ~Profile.from_space
+      ~Profile.get
       ~Profile.gray
       ~Profile.has_tag
       ~Profile.ink_limiting
@@ -31,6 +32,8 @@
       ~Profile.is_intent_supported
       ~Profile.lab
       ~Profile.linearization
+      ~Profile.load
+      ~Profile.names
       ~Profile.open
       ~Profile.read_tag_raw
       ~Profile.rgb

@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.8.2</span>
+  <span class="sidebar-versions-label">0.9.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../search.html" role="search">
@@ -260,6 +260,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.Intent.html">lcms2.Intent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.Flag.html">lcms2.Flag</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
@@ -274,6 +275,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/migrating-0.9.html">Migrating to 0.9</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Project</span></p>
 <ul>
@@ -340,19 +342,49 @@
 </section>
 <section id="ciecam02">
 <h2>CIECAM02<a class="headerlink" href="#ciecam02" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cam</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">CIECAM02</span><span class="p">(</span><span class="n">white_point</span><span class="o">=</span><span class="n">lcms2</span><span class="o">.</span><span class="n">colorimetry</span><span class="o">.</span><span class="n">D65</span><span class="p">,</span> <span class="n">adapting_luminance</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">background</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">surround</span><span class="o">=</span><span class="s2">"average"</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cam</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">CIECAM02</span><span class="p">(</span><span class="n">white_point</span><span class="o">=</span><span class="s2">"D65"</span><span class="p">,</span> <span class="n">adapting_luminance</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">background</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">surround</span><span class="o">=</span><span class="s2">"average"</span><span class="p">)</span>
 <span class="n">jch</span> <span class="o">=</span> <span class="n">cam</span><span class="o">.</span><span class="n">forward</span><span class="p">(</span><span class="n">xyz</span><span class="p">)</span>       <span class="c1"># lightness J, chroma C, hue h</span>
 <span class="n">xyz</span> <span class="o">=</span> <span class="n">cam</span><span class="o">.</span><span class="n">reverse</span><span class="p">(</span><span class="n">jch</span><span class="p">)</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">white_point</span></code> is the XYZ of the white with <code class="docutils literal notranslate"><span class="pre">Y</span> <span class="pre">=</span> <span class="pre">1</span></code>. <code class="docutils literal notranslate"><span class="pre">degree</span></code> is the degree of adaptation in 0..1; the default
+<p><code class="docutils literal notranslate"><span class="pre">white_point</span></code> is an illuminant name or the XYZ of the white with <code class="docutils literal notranslate"><span class="pre">Y</span> <span class="pre">=</span> <span class="pre">1</span></code>. <code class="docutils literal notranslate"><span class="pre">degree</span></code> is the degree of adaptation in 0..1; the default
 <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> computes it from the adapting luminance and the surround.</p>
 </section>
 <section id="conversions-and-white-points">
 <h2>Conversions and white points<a class="headerlink" href="#conversions-and-white-points" title="Link to this heading">¶</a></h2>
 <p><a class="reference internal" href="../reference/generated/lcms2.colorimetry.html#module-lcms2.colorimetry" title="lcms2.colorimetry"><code class="xref py py-mod docutils literal notranslate"><span class="pre">lcms2.colorimetry</span></code></a> has <code class="docutils literal notranslate"><span class="pre">xyz_to_lab</span></code>, <code class="docutils literal notranslate"><span class="pre">lab_to_xyz</span></code>, <code class="docutils literal notranslate"><span class="pre">lab_to_lch</span></code>, <code class="docutils literal notranslate"><span class="pre">lch_to_lab</span></code>, <code class="docutils literal notranslate"><span class="pre">xyz_to_xyy</span></code>,
-<code class="docutils literal notranslate"><span class="pre">xyy_to_xyz</span></code>, <code class="docutils literal notranslate"><span class="pre">adapt(xyz,</span> <span class="pre">src_white,</span> <span class="pre">dst_white,</span> <span class="pre">method=&quot;bradford&quot;)</span></code>, the <code class="docutils literal notranslate"><span class="pre">D50</span></code>/<code class="docutils literal notranslate"><span class="pre">D65</span></code> constants, and
-<code class="docutils literal notranslate"><span class="pre">white_point_from_temperature</span></code> / <code class="docutils literal notranslate"><span class="pre">temperature_from_white_point</span></code>:</p>
+<code class="docutils literal notranslate"><span class="pre">xyy_to_xyz</span></code>, <code class="docutils literal notranslate"><span class="pre">adapt(xyz,</span> <span class="pre">src_white_point,</span> <span class="pre">dst_white_point,</span> <span class="pre">method=&quot;bradford&quot;)</span></code>, the <code class="docutils literal notranslate"><span class="pre">D50</span></code>/<code class="docutils literal notranslate"><span class="pre">D65</span></code>
+constants, and <code class="docutils literal notranslate"><span class="pre">white_point_from_temperature</span></code> / <code class="docutils literal notranslate"><span class="pre">temperature_from_white_point</span></code>.</p>
+<p>Every argument that takes one white point is called <code class="docutils literal notranslate"><span class="pre">white_point</span></code>; a pair is <code class="docutils literal notranslate"><span class="pre">src_white_point</span></code> and
+<code class="docutils literal notranslate"><span class="pre">dst_white_point</span></code>. Each accepts an illuminant name from <code class="xref py py-data docutils literal notranslate"><span class="pre">lcms2.WHITE_POINTS</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;D65&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;A&quot;</span></code>,
+case-insensitive) or numbers, and the numbers keep their meaning per function:</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Function</p></th>
+<th class="head"><p>Numeric form</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">xyz_to_lab</span></code>, <code class="docutils literal notranslate"><span class="pre">lab_to_xyz</span></code>, <code class="docutils literal notranslate"><span class="pre">adapt</span></code>, <code class="docutils literal notranslate"><span class="pre">adaptation_matrix</span></code>, <code class="docutils literal notranslate"><span class="pre">CIECAM02</span></code>,
+<code class="docutils literal notranslate"><span class="pre">GraySpace</span></code>, <code class="docutils literal notranslate"><span class="pre">LogGraySpace</span></code></p></td>
+<td><p>XYZ with <code class="docutils literal notranslate"><span class="pre">Y</span> <span class="pre">=</span> <span class="pre">1</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Profile(&quot;Lab&quot;,</span> <span class="pre">white_point=...)</span></code>, <code class="docutils literal notranslate"><span class="pre">Profile.rgb</span></code>, <code class="docutils literal notranslate"><span class="pre">Profile.gray</span></code></p></td>
+<td><p>xyY or <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code>; a single number is a daylight temperature in kelvin</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For the XYZ functions <code class="docutils literal notranslate"><span class="pre">&quot;D50&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;D65&quot;</span></code> give the <code class="docutils literal notranslate"><span class="pre">D50</span></code>/<code class="docutils literal notranslate"><span class="pre">D65</span></code> constants (the ICC and sRGB values);
+other names give the 2° CIE chromaticity with <code class="docutils literal notranslate"><span class="pre">Y</span> <span class="pre">=</span> <span class="pre">1</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2.colorimetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">adapt</span><span class="p">,</span> <span class="n">xyz_to_lab</span><span class="p">,</span> <span class="n">D65</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">adapt</span><span class="p">(</span><span class="n">D65</span><span class="p">,</span> <span class="s2">"D65"</span><span class="p">,</span> <span class="s2">"D50"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="go">array([0.9642, 1.    , 0.8249])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">xyz_to_lab</span><span class="p">(</span><span class="n">D65</span><span class="p">,</span> <span class="n">white_point</span><span class="o">=</span><span class="s2">"D65"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.0</span>
+<span class="go">array([100.,   0.,   0.])</span>
+</pre></div>
+</div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2.colorimetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">temperature_from_white_point</span><span class="p">,</span> <span class="n">D65_xyY</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">temperature_from_white_point</span><span class="p">(</span><span class="n">D65_xyY</span><span class="p">)))</span>
 <span class="go">6504</span>
@@ -441,7 +473,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=4514dd13"></script>
+</div><script src="../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

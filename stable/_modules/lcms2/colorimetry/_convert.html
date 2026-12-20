@@ -192,7 +192,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.8.2</span>
+  <span class="sidebar-versions-label">0.9.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
@@ -259,6 +259,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Intent.html">lcms2.Intent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Flag.html">lcms2.Flag</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
@@ -273,6 +274,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/migrating-0.9.html">Migrating to 0.9</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Project</span></p>
 <ul>
@@ -317,7 +319,10 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArrayLike</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">._core</span><span class="w"> </span><span class="kn">import</span> <span class="n">D50</span><span class="p">,</span> <span class="n">D50_xyY</span><span class="p">,</span> <span class="n">_triple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">CIE_DELTA</span><span class="p">,</span> <span class="n">CIE_EPSILON</span><span class="p">,</span> <span class="n">CIE_INV_SLOPE</span><span class="p">,</span> <span class="n">CIE_OFFSET</span><span class="p">,</span> <span class="n">CIE_SLOPE</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">renamed_keywords</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._white_points</span><span class="w"> </span><span class="kn">import</span> <span class="n">white_xyz</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._core</span><span class="w"> </span><span class="kn">import</span> <span class="n">D50_xyY</span><span class="p">,</span> <span class="n">_triple</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"adapt"</span><span class="p">,</span>
@@ -331,24 +336,18 @@
 <span class="p">]</span>
 
 
-<span class="n">_EPS</span> <span class="o">=</span> <span class="p">(</span><span class="mf">24.0</span> <span class="o">/</span> <span class="mf">116.0</span><span class="p">)</span> <span class="o">**</span> <span class="mi">3</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_white</span><span class="p">(</span><span class="n">white</span><span class="p">:</span> <span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">D50</span> <span class="k">if</span> <span class="n">white</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_triple</span><span class="p">(</span><span class="n">white</span><span class="p">,</span> <span class="s2">"white"</span><span class="p">)</span>
-
-
 <div class="viewcode-block" id="xyz_to_lab">
 <a class="viewcode-back" href="../../../reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.xyz_to_lab">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">xyz_to_lab</span><span class="p">(</span><span class="n">xyz</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">white</span><span class="p">:</span> <span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="nd">@renamed_keywords</span><span class="p">(</span><span class="s2">"xyz_to_lab"</span><span class="p">,</span> <span class="n">white</span><span class="o">=</span><span class="s2">"white_point"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">xyz_to_lab</span><span class="p">(</span><span class="n">xyz</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">white_point</span><span class="p">:</span> <span class="n">ArrayLike</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""XYZ to CIELAB (same formulas as LittleCMS).</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    xyz : array_like</span>
 <span class="sd">        XYZ of shape ``(..., 3)`` with ``Y = 1`` at the white.</span>
-<span class="sd">    white : array_like, optional</span>
-<span class="sd">        Reference white XYZ. Defaults to D50.</span>
+<span class="sd">    white_point : str or array_like, optional</span>
+<span class="sd">        Reference white: an illuminant name (``"D65"``) or XYZ with ``Y = 1``. Defaults to D50.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -365,8 +364,8 @@
 <span class="sd">    &gt;&gt;&gt; xyz_to_lab(D50).round(6).tolist()</span>
 <span class="sd">    [100.0, 0.0, 0.0]</span>
 <span class="sd">    """</span>
-    <span class="n">t</span> <span class="o">=</span> <span class="n">_triple</span><span class="p">(</span><span class="n">xyz</span><span class="p">,</span> <span class="s2">"xyz"</span><span class="p">)</span> <span class="o">/</span> <span class="n">_white</span><span class="p">(</span><span class="n">white</span><span class="p">)</span>
-    <span class="n">f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">t</span> <span class="o">&gt;</span> <span class="n">_EPS</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">cbrt</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="p">(</span><span class="mf">841.0</span> <span class="o">/</span> <span class="mf">108.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">t</span> <span class="o">+</span> <span class="mf">16.0</span> <span class="o">/</span> <span class="mf">116.0</span><span class="p">)</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">_triple</span><span class="p">(</span><span class="n">xyz</span><span class="p">,</span> <span class="s2">"xyz"</span><span class="p">)</span> <span class="o">/</span> <span class="n">white_xyz</span><span class="p">(</span><span class="n">white_point</span><span class="p">)</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">t</span> <span class="o">&gt;</span> <span class="n">CIE_EPSILON</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">cbrt</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">CIE_SLOPE</span> <span class="o">*</span> <span class="n">t</span> <span class="o">+</span> <span class="n">CIE_OFFSET</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span>
         <span class="p">[</span><span class="mf">116.0</span> <span class="o">*</span> <span class="n">f</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mf">16.0</span><span class="p">,</span> <span class="mf">500.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">f</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span> <span class="mf">200.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">f</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">2</span><span class="p">])],</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span>
     <span class="p">)</span></div>
@@ -375,15 +374,16 @@
 
 <div class="viewcode-block" id="lab_to_xyz">
 <a class="viewcode-back" href="../../../reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.lab_to_xyz">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">lab_to_xyz</span><span class="p">(</span><span class="n">lab</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">white</span><span class="p">:</span> <span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="nd">@renamed_keywords</span><span class="p">(</span><span class="s2">"lab_to_xyz"</span><span class="p">,</span> <span class="n">white</span><span class="o">=</span><span class="s2">"white_point"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">lab_to_xyz</span><span class="p">(</span><span class="n">lab</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">white_point</span><span class="p">:</span> <span class="n">ArrayLike</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""CIELAB to XYZ; inverse of :func:`xyz_to_lab`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    lab : array_like</span>
 <span class="sd">        Lab of shape ``(..., 3)``, with L in 0..100.</span>
-<span class="sd">    white : array_like, optional</span>
-<span class="sd">        Reference white XYZ. Defaults to D50.</span>
+<span class="sd">    white_point : str or array_like, optional</span>
+<span class="sd">        Reference white: an illuminant name (``"D65"``) or XYZ with ``Y = 1``. Defaults to D50.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -403,8 +403,8 @@
     <span class="n">lab</span> <span class="o">=</span> <span class="n">_triple</span><span class="p">(</span><span class="n">lab</span><span class="p">,</span> <span class="s2">"lab"</span><span class="p">)</span>
     <span class="n">fy</span> <span class="o">=</span> <span class="p">(</span><span class="n">lab</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mf">16.0</span><span class="p">)</span> <span class="o">/</span> <span class="mf">116.0</span>
     <span class="n">f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">fy</span> <span class="o">+</span> <span class="n">lab</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="mf">500.0</span><span class="p">,</span> <span class="n">fy</span><span class="p">,</span> <span class="n">fy</span> <span class="o">-</span> <span class="n">lab</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="mf">200.0</span><span class="p">],</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">f</span> <span class="o">&gt;</span> <span class="mf">24.0</span> <span class="o">/</span> <span class="mf">116.0</span><span class="p">,</span> <span class="n">f</span><span class="o">**</span><span class="mi">3</span><span class="p">,</span> <span class="p">(</span><span class="mf">108.0</span> <span class="o">/</span> <span class="mf">841.0</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">f</span> <span class="o">-</span> <span class="mf">16.0</span> <span class="o">/</span> <span class="mf">116.0</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">t</span> <span class="o">*</span> <span class="n">_white</span><span class="p">(</span><span class="n">white</span><span class="p">)</span></div>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">f</span> <span class="o">&gt;</span> <span class="n">CIE_DELTA</span><span class="p">,</span> <span class="n">f</span><span class="o">**</span><span class="mi">3</span><span class="p">,</span> <span class="n">CIE_INV_SLOPE</span> <span class="o">*</span> <span class="p">(</span><span class="n">f</span> <span class="o">-</span> <span class="n">CIE_OFFSET</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">t</span> <span class="o">*</span> <span class="n">white_xyz</span><span class="p">(</span><span class="n">white_point</span><span class="p">)</span></div>
 
 
 
@@ -553,13 +553,16 @@
 
 <div class="viewcode-block" id="adaptation_matrix">
 <a class="viewcode-back" href="../../../reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.adaptation_matrix">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">adaptation_matrix</span><span class="p">(</span><span class="n">src_white</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">dst_white</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"bradford"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="nd">@renamed_keywords</span><span class="p">(</span><span class="s2">"adaptation_matrix"</span><span class="p">,</span> <span class="n">src_white</span><span class="o">=</span><span class="s2">"src_white_point"</span><span class="p">,</span> <span class="n">dst_white</span><span class="o">=</span><span class="s2">"dst_white_point"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">adaptation_matrix</span><span class="p">(</span>
+    <span class="n">src_white_point</span><span class="p">:</span> <span class="n">ArrayLike</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dst_white_point</span><span class="p">:</span> <span class="n">ArrayLike</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"bradford"</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The 3x3 chromatic adaptation matrix between two white points.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    src_white, dst_white : array_like</span>
-<span class="sd">        XYZ of the source and destination whites.</span>
+<span class="sd">    src_white_point, dst_white_point : str or array_like</span>
+<span class="sd">        Source and destination whites: illuminant names (``"D65"``) or XYZ with ``Y = 1``.</span>
 <span class="sd">    method : {"bradford", "von_kries", "xyz_scaling"}, optional</span>
 <span class="sd">        Adaptation transform. Defaults to ``"bradford"``.</span>
 
@@ -567,7 +570,7 @@
 <span class="sd">    -------</span>
 <span class="sd">    numpy.ndarray</span>
 <span class="sd">        Matrix ``M`` of shape ``(3, 3)`` such that ``M @ xyz`` adapts a single color from</span>
-<span class="sd">        `src_white` to `dst_white`.</span>
+<span class="sd">        `src_white_point` to `dst_white_point`.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -588,22 +591,29 @@
     <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_CAT</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown adaptation method </span><span class="si">{</span><span class="n">method</span><span class="si">!r}</span><span class="s2">; use one of </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">_CAT</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">m</span> <span class="o">=</span> <span class="n">_CAT</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
-    <span class="n">gain</span> <span class="o">=</span> <span class="p">(</span><span class="n">m</span> <span class="o">@</span> <span class="n">_triple</span><span class="p">(</span><span class="n">dst_white</span><span class="p">,</span> <span class="s2">"dst_white"</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="n">m</span> <span class="o">@</span> <span class="n">_triple</span><span class="p">(</span><span class="n">src_white</span><span class="p">,</span> <span class="s2">"src_white"</span><span class="p">))</span>
+    <span class="n">dst</span> <span class="o">=</span> <span class="n">white_xyz</span><span class="p">(</span><span class="n">dst_white_point</span><span class="p">,</span> <span class="s2">"dst_white_point"</span><span class="p">)</span>
+    <span class="n">gain</span> <span class="o">=</span> <span class="p">(</span><span class="n">m</span> <span class="o">@</span> <span class="n">dst</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">m</span> <span class="o">@</span> <span class="n">white_xyz</span><span class="p">(</span><span class="n">src_white_point</span><span class="p">,</span> <span class="s2">"src_white_point"</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">_CAT_INV</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">gain</span><span class="p">)</span> <span class="o">@</span> <span class="n">m</span></div>
 
 
 
 <div class="viewcode-block" id="adapt">
 <a class="viewcode-back" href="../../../reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.adapt">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">adapt</span><span class="p">(</span><span class="n">xyz</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">src_white</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">dst_white</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"bradford"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="nd">@renamed_keywords</span><span class="p">(</span><span class="s2">"adapt"</span><span class="p">,</span> <span class="n">src_white</span><span class="o">=</span><span class="s2">"src_white_point"</span><span class="p">,</span> <span class="n">dst_white</span><span class="o">=</span><span class="s2">"dst_white_point"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">adapt</span><span class="p">(</span>
+    <span class="n">xyz</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span>
+    <span class="n">src_white_point</span><span class="p">:</span> <span class="n">ArrayLike</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">dst_white_point</span><span class="p">:</span> <span class="n">ArrayLike</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"bradford"</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Chromatic adaptation of XYZ colors from one white point to another.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    xyz : array_like</span>
 <span class="sd">        XYZ of shape ``(..., 3)``.</span>
-<span class="sd">    src_white, dst_white : array_like</span>
-<span class="sd">        XYZ of the source and destination whites.</span>
+<span class="sd">    src_white_point, dst_white_point : str or array_like</span>
+<span class="sd">        Source and destination whites: illuminant names (``"D65"``) or XYZ with ``Y = 1``.</span>
 <span class="sd">    method : {"bradford", "von_kries", "xyz_scaling"}, optional</span>
 <span class="sd">        Adaptation transform. Defaults to ``"bradford"``.</span>
 
@@ -627,7 +637,7 @@
 <span class="sd">    &gt;&gt;&gt; adapt(D65, D65, D50).round(4).tolist()</span>
 <span class="sd">    [0.9642, 1.0, 0.8249]</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">_triple</span><span class="p">(</span><span class="n">xyz</span><span class="p">,</span> <span class="s2">"xyz"</span><span class="p">)</span> <span class="o">@</span> <span class="n">adaptation_matrix</span><span class="p">(</span><span class="n">src_white</span><span class="p">,</span> <span class="n">dst_white</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span><span class="o">.</span><span class="n">T</span></div>
+    <span class="k">return</span> <span class="n">_triple</span><span class="p">(</span><span class="n">xyz</span><span class="p">,</span> <span class="s2">"xyz"</span><span class="p">)</span> <span class="o">@</span> <span class="n">adaptation_matrix</span><span class="p">(</span><span class="n">src_white_point</span><span class="p">,</span> <span class="n">dst_white_point</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span><span class="o">.</span><span class="n">T</span></div>
 
 </pre></div>
         </article>
@@ -661,7 +671,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=4514dd13"></script>
+</div><script src="../../../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

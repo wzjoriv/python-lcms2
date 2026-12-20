@@ -16,6 +16,7 @@ Core
    Intent
    Flag
    CMSError
+   UnknownNameError
    ToneCurve
    CGATS
    parse_color
@@ -24,6 +25,10 @@ Core
    get_version
    supported_intents
    set_adaptation_state
+
+The colour space base class and the colormap class are also importable from the top level:
+:class:`lcms2.ColorSpace` is :class:`lcms2.spaces.ColorSpace` and :class:`lcms2.Colormap` is
+:class:`lcms2.colormap.Colormap`.
 
 Modules
 -------
