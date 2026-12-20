@@ -788,8 +788,9 @@ holds its measured error.</p>
 <dd><p>Serialize a device space as an output (printer) profile with tables for every intent.</p>
 <p>The space’s <cite>to_xyz</cite>/<cite>from_xyz</cite> are taken as media-relative colorimetry, with <cite>from_xyz</cite>
 clipping into the gamut (as a separation does). A2B1/B2A1 hold them sampled over a Lab
-PCS; the perceptual (and saturation) tables map the PCS lightness range onto the device’s
-and compress chroma smoothly into the device gamut.</p>
+PCS, except that pale colours outside the gamut are clipped at constant hue keeping their
+lightness; the perceptual (and saturation) tables map the PCS lightness range onto the
+device’s and compress chroma smoothly into the device gamut.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
