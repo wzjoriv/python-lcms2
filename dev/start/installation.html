@@ -357,9 +357,16 @@ Pyodide</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
 <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/releases">GitHub release</a>.</p>
 </div>
 </div>
-<p>Wheels are published for Windows, Linux and macOS on x86-64 and ARM64: CPython 3.10 and later (including the
-free-threaded 3.14t and 3.15t builds) and PyPy 3.11. NumPy (2.0+) is the only runtime dependency. LittleCMS is compiled into the extension; nothing else needs to be installed.
-python-lcms2 is released under the MIT license, like the LittleCMS it bundles.</p>
+<p>Wheels are published on PyPI for:</p>
+<ul class="simple">
+<li><p>CPython 3.10 and later, including the free-threaded 3.14t and 3.15t builds, on Windows (x86-64, 32-bit, and
+ARM64 from 3.11), Linux (glibc and musl, x86-64 and ARM64) and macOS (Intel and Apple silicon).</p></li>
+<li><p>PyPy 3.11 on Linux and macOS (x86-64 and ARM64) and Windows (x86-64).</p></li>
+<li><p>Pyodide 314 and newer (see above).</p></li>
+</ul>
+<p>Elsewhere pip builds from the source distribution, which needs a C compiler. NumPy (2.0+) is the only runtime
+dependency. LittleCMS is compiled into the extension; nothing else needs to be installed.</p>
+<p>python-lcms2 is released under the MIT license, like the LittleCMS it bundles.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>On Windows, close every Python process that has <code class="docutils literal notranslate"><span class="pre">lcms2</span></code> loaded (scripts, notebooks, REPLs) before

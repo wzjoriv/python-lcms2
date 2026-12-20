@@ -32,8 +32,16 @@ Installation
       ``pyemscripten`` platform tag. The wheel comes from PyPI and is also attached to each
       `GitHub release <https://github.com/wzjoriv/python-lcms2/releases>`_.
 
-Wheels are published for Windows, Linux and macOS on x86-64 and ARM64: CPython 3.10 and later (including the
-free-threaded 3.14t and 3.15t builds) and PyPy 3.11. NumPy (2.0+) is the only runtime dependency. LittleCMS is compiled into the extension; nothing else needs to be installed.
+Wheels are published on PyPI for:
+
+- CPython 3.10 and later, including the free-threaded 3.14t and 3.15t builds, on Windows (x86-64, 32-bit, and
+  ARM64 from 3.11), Linux (glibc and musl, x86-64 and ARM64) and macOS (Intel and Apple silicon).
+- PyPy 3.11 on Linux and macOS (x86-64 and ARM64) and Windows (x86-64).
+- Pyodide 314 and newer (see above).
+
+Elsewhere pip builds from the source distribution, which needs a C compiler. NumPy (2.0+) is the only runtime
+dependency. LittleCMS is compiled into the extension; nothing else needs to be installed.
+
 python-lcms2 is released under the MIT license, like the LittleCMS it bundles.
 
 .. note::

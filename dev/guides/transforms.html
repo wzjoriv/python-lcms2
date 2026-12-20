@@ -444,7 +444,7 @@ pixels or more runs in parallel chunks on a shared pool of <code class="docutils
 is identical to a single-threaded run; on a 20-core machine a 4-megapixel float64 sRGB → Display P3 conversion drops from about
 730 ms to 110 ms. Use <code class="docutils literal notranslate"><span class="pre">lcms2.set_threads(1)</span></code> when you already parallelise at a higher level, and
 <code class="docutils literal notranslate"><span class="pre">lcms2.get_threads()</span></code> to read the setting.</p>
-<p>Free-threaded CPython (3.14t) is supported and the module does not re-enable the GIL. Reading a <code class="docutils literal notranslate"><span class="pre">Profile</span></code>
+<p>Free-threaded CPython (3.14t and 3.15t) is supported and the module does not re-enable the GIL. Reading a <code class="docutils literal notranslate"><span class="pre">Profile</span></code>
 from many threads is fine; don’t modify one (headers, tags) while another thread uses it.</p>
 </section>
 </section>
