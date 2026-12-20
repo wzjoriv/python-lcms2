@@ -134,7 +134,9 @@ plt.imshow(field, cmap=cm.to_matplotlib())
 plt.imshow(field, cmap=cm.simulate("deuteranopia").to_matplotlib())   # color-vision-deficiency preview
 ```
 
-![A heatmap in sunrise and its deuteranopia preview](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/docs/_static/examples/readme_colormap.png)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/docs/_static/examples/readme_colormap.png" alt="A heatmap in sunrise and its deuteranopia preview" width="560">
+</p>
 
 ## Tutorial
 
