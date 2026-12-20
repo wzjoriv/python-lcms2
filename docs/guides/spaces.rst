@@ -8,11 +8,14 @@ profile and mix freely with profiles.
 
    >>> from lcms2.spaces import srgb, oklab, oklch
    >>> srgb.transform([1.0, 0.0, 0.0], oklch).round(4)  # spaces, names or profiles
-   >>> oklab.transform(lab, "Display P3")               # profile names work too
+   array([ 0.628 ,  0.2577, 29.2339])
+   >>> oklab.transform([0.7, 0.1, 0.05], "Display P3").round(4)   # profile names work too
+   array([0.8119, 0.5268, 0.4868])
 
 Available: ``srgb``, ``srgb_linear``, ``display_p3``, ``display_p3_linear``, ``a98_rgb``, ``prophoto_rgb``, ``rec2020``,
 ``rec2100_linear``, ``rec2100_pq``, ``rec2100_hlg``, ``xyz_d50``, ``xyz_d65``, ``oklab``, ``oklch``, ``lch``, ``hsv``, ``hwb``,
-``cmyk`` (a formula, not an ink model), ``gray``, ``loggray``. ``ColorSpace.list()`` lists the registered names;
+``cmyk`` (a formula, not an ink model), ``print_cmyk`` (an ink model of a press, see :doc:`profiles`), ``gray``,
+``loggray``. ``ColorSpace.list()`` lists the registered names (lower-case, hyphenated: ``"display-p3"``);
 ``lcms2.spaces.get(name)`` returns one.
 
 Spaces and profiles
@@ -46,12 +49,16 @@ Your own space
 --------------
 
 Subclass :class:`~lcms2.spaces.ColorSpace` and implement ``to_xyz`` / ``from_xyz`` on ``(..., n_channels)``
-arrays. Subclasses register themselves by ``name`` (default: the class name).
+arrays. ``to_xyz`` and ``from_xyz`` take their argument positionally only, so mark overrides with ``/``.
+Subclasses register themselves by ``name`` (default: derived from the class name, so ``Gamma18`` is ``"gamma18"``).
 
 .. code-block:: python
 
    import numpy as np
    import lcms2
+
+   M = lcms2.spaces.srgb.matrix          # linear sRGB to XYZ D50
+   M_inv = np.linalg.inv(M)
 
    class Gamma18(lcms2.ColorSpace):
        n_channels = 3
@@ -59,6 +66,14 @@ arrays. Subclasses register themselves by ``name`` (default: the class name).
            return rgb ** 1.8 @ M.T
        def from_xyz(self, xyz, /):
            return np.clip(xyz @ M_inv.T, 0, None) ** (1 / 1.8)
+
+.. code-block:: python
+
+   >>> lcms2.spaces.get("gamma18").transform([1.0, 0.5, 0.0], "sRGB").round(3)
+   array([1.   , 0.572, 0.   ])
+
+The constructor also builds one from functions, ``ColorSpace(n_channels, to_xyz, from_xyz, name=,
+device_domain=, channel_names=)``; such a space is not registered by name.
 
 :class:`~lcms2.spaces.RGBSpace` is a shortcut for RGB spaces: give it a ``matrix`` and per-channel
 ``decode``/``encode``. ``device_domain`` declares the valid range per channel and ``circular_device_channels`` marks

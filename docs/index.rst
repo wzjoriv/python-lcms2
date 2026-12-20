@@ -72,14 +72,14 @@ New here? Start with :doc:`start/installation` and :doc:`start/quickstart`, then
 
 .. toctree::
    :hidden:
-   :caption: Explanation
+   :caption: Development
 
    explanation/formats
    explanation/architecture
+   reference/api
 
 .. toctree::
    :hidden:
-   :caption: Reference
+   :caption: Project
 
-   reference/api
    contributing
