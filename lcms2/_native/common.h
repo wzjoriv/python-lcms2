@@ -1,6 +1,6 @@
 /* Shared declarations for the lcms2._lcms2 extension.
  *
- * Every .c file in lcms2/_ext includes this header first. module.c is the only file that
+ * Every .c file in lcms2/_native includes this header first. module.c is the only file that
  * defines LCMS2_MODULE_MAIN (it owns the NumPy C-API table and the module init).
  *
  * Handles cross the C/Python boundary as PyCapsules named LCMS2_CAPSULE_*; the Python layer
