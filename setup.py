@@ -18,7 +18,7 @@ if not (ROOT / LCMS / "src" / "cmsxform.c").exists():
         "`git submodule update --init`."
     )
 
-SOURCES = sorted(glob("lcms2/_ext/*.c")) + sorted(glob(str(LCMS / "src" / "*.c")))
+SOURCES = sorted(glob("lcms2/_native/*.c")) + sorted(glob(str(LCMS / "src" / "*.c")))
 
 setup(
     ext_modules=[
@@ -26,7 +26,7 @@ setup(
             name="lcms2._lcms2",
             language="c",
             sources=SOURCES,
-            include_dirs=[str(LCMS / "include"), str(LCMS / "src"), "lcms2/_ext", np.get_include()],
+            include_dirs=[str(LCMS / "include"), str(LCMS / "src"), "lcms2/_native", np.get_include()],
             define_macros=[("NPY_NO_DEPRECATED_API", "NPY_1_7_API_VERSION")],
         )
     ]

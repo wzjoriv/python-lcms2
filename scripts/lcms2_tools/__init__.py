@@ -21,7 +21,7 @@ def lcms_version() -> None:
 
 @app.command("formats")
 def formats() -> None:
-    """Regenerate lcms2/_ext/formats_table.h from the vendored lcms2.h."""
+    """Regenerate lcms2/_native/formats_table.h from the vendored lcms2.h."""
     from ._header import TABLE, write_table
     from ._paths import LCMS_HEADER, ROOT
 
@@ -79,4 +79,4 @@ def update(
         typer.echo(f"{label} CMSAPI functions: {len(names)}")
         for name in sorted(names):
             typer.echo(f"  {name}")
-    typer.echo("Commit the submodule bump and lcms2/_ext/formats_table.h together.")
+    typer.echo("Commit the submodule bump and lcms2/_native/formats_table.h together.")

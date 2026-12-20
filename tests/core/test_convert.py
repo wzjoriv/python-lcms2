@@ -102,7 +102,7 @@ def test_format_table_generator_matches_header():
     finally:
         sys.path.pop(0)
     text = (root / "vendor" / "Little-CMS" / "include" / "lcms2.h").read_text(encoding="utf-8")
-    assert (root / "lcms2" / "_ext" / "formats_table.h").read_text(encoding="utf-8") == _header.render_table(
+    assert (root / "lcms2" / "_native" / "formats_table.h").read_text(encoding="utf-8") == _header.render_table(
         text
     )
     assert set(_header.format_names(text)) == set(lcms2.FORMATS)
