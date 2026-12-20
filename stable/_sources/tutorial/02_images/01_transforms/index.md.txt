@@ -65,6 +65,9 @@ for bpc in (False, True):
 
 ```text
 bpc False [63 63 63]
+```
+
+```text
 bpc True [0 0 0]
 ```
 

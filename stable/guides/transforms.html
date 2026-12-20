@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.9.1</span>
+  <span class="sidebar-versions-label">0.10.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../search.html" role="search">
@@ -262,6 +262,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.CurveSegment.html">lcms2.CurveSegment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.Gamut.html">lcms2.Gamut</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.parse_colors.html">lcms2.parse_colors</a></li>
@@ -384,8 +386,9 @@ Use <code class="docutils literal notranslate"><span class="pre">&quot;absolute&
 <section id="chains">
 <h2>Chains<a class="headerlink" href="#chains" title="Link to this heading">¶</a></h2>
 <p>A list of profiles makes one multi-profile transform. Profiles in the middle must be abstract profiles
-(<code class="docutils literal notranslate"><span class="pre">Profile.abstract</span></code>); an RGB display profile there fails with “Wrong output color space”, and a device link
-(<code class="docutils literal notranslate"><span class="pre">Profile.linearization</span></code>, <code class="docutils literal notranslate"><span class="pre">Profile.ink_limiting</span></code>) cannot join a chain. Per-profile <code class="docutils literal notranslate"><span class="pre">intent</span></code>, <code class="docutils literal notranslate"><span class="pre">bpc</span></code> and
+(<code class="docutils literal notranslate"><span class="pre">Profile.abstract</span></code>); an RGB display profile there fails with “Wrong output color space”. A device link
+(<code class="docutils literal notranslate"><span class="pre">Profile.linearization</span></code>, <code class="docutils literal notranslate"><span class="pre">Profile.ink_limiting</span></code>, a <code class="docutils literal notranslate"><span class="pre">.cube</span></code> LUT) can start a chain, its output going
+into the next profile as device values. Per-profile <code class="docutils literal notranslate"><span class="pre">intent</span></code>, <code class="docutils literal notranslate"><span class="pre">bpc</span></code> and
 <code class="docutils literal notranslate"><span class="pre">adaptation</span></code> lists need one value per profile and build an extended transform.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">t</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">([</span><span class="s2">"sRGB"</span><span class="p">,</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">abstract</span><span class="p">(</span><span class="n">contrast</span><span class="o">=</span><span class="mf">1.2</span><span class="p">),</span> <span class="s2">"press.icc"</span><span class="p">])</span>
 <span class="n">t</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">([</span><span class="s2">"sRGB"</span><span class="p">,</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">abstract</span><span class="p">(</span><span class="n">contrast</span><span class="o">=</span><span class="mf">1.2</span><span class="p">),</span> <span class="s2">"press.icc"</span><span class="p">],</span>
@@ -396,8 +399,29 @@ Use <code class="docutils literal notranslate"><span class="pre">&quot;absolute&
 <section id="device-links">
 <h2>Device links<a class="headerlink" href="#device-links" title="Link to this heading">¶</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">link</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">to_device_link</span><span class="p">()</span>        <span class="c1"># a Profile; save and use it in any CMS</span>
+<span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">(</span><span class="n">link</span><span class="p">)(</span><span class="n">img</span><span class="p">)</span>       <span class="c1"># a device link alone is a complete transform</span>
 </pre></div>
 </div>
+<p>Transforms through a device link keep its white (<code class="docutils literal notranslate"><span class="pre">NOWHITEONWHITEFIXUP</span></code> is added), so a look that tints
+white is applied as written.</p>
+<section id="d-luts-cube">
+<h3>3D LUTs (.cube)<a class="headerlink" href="#d-luts-cube" title="Link to this heading">¶</a></h3>
+<p>Color grading “looks” from video and photo tools come as <code class="docutils literal notranslate"><span class="pre">.cube</span></code> files. <code class="docutils literal notranslate"><span class="pre">Profile(&quot;look.cube&quot;)</span></code> (or
+<code class="docutils literal notranslate"><span class="pre">Profile.from_cube(path_or_bytes)</span></code>) reads one as an RGB device link, so applying it is one call, and it
+can be followed by a conversion or saved as ICC:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">graded</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">(</span><span class="s2">"look.cube"</span><span class="p">)(</span><span class="n">img</span><span class="p">)</span>                         <span class="c1"># uint8, uint16 or float RGB</span>
+<span class="n">on_p3</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">([</span><span class="s2">"look.cube"</span><span class="p">,</span> <span class="s2">"sRGB"</span><span class="p">,</span> <span class="s2">"Display P3"</span><span class="p">])(</span><span class="n">img</span><span class="p">)</span>  <span class="c1"># look graded in sRGB, shown on P3</span>
+<span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"look.cube"</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"look.icc"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">LUT_3D_SIZE</span></code> up to 65, <code class="docutils literal notranslate"><span class="pre">LUT_1D_SIZE</span></code> shapers, <code class="docutils literal notranslate"><span class="pre">DOMAIN_MIN</span></code>/<code class="docutils literal notranslate"><span class="pre">DOMAIN_MAX</span></code> and <code class="docutils literal notranslate"><span class="pre">TITLE</span></code> (which becomes
+the description) are read; the grid is stored with 16-bit precision and outputs outside 0..1 are clipped.
+The other way, <code class="docutils literal notranslate"><span class="pre">Transform.to_cube(path,</span> <span class="pre">size=33)</span></code> samples any RGB to RGB transform into a <code class="docutils literal notranslate"><span class="pre">.cube</span></code> file
+(or returns the text without a path):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">(</span><span class="s2">"Display P3"</span><span class="p">,</span> <span class="s2">"sRGB"</span><span class="p">,</span> <span class="n">intent</span><span class="o">=</span><span class="s2">"perceptual"</span><span class="p">)</span><span class="o">.</span><span class="n">to_cube</span><span class="p">(</span><span class="s2">"p3-to-srgb.cube"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">33</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
 </section>
 <section id="explicit-formats">
 <h2>Explicit formats<a class="headerlink" href="#explicit-formats" title="Link to this heading">¶</a></h2>
@@ -480,7 +504,10 @@ from many threads is fine; don’t modify one (headers, tags) while another thre
 <li><a class="reference internal" href="#options">Options</a></li>
 <li><a class="reference internal" href="#choosing-an-intent">Choosing an intent</a></li>
 <li><a class="reference internal" href="#chains">Chains</a></li>
-<li><a class="reference internal" href="#device-links">Device links</a></li>
+<li><a class="reference internal" href="#device-links">Device links</a><ul>
+<li><a class="reference internal" href="#d-luts-cube">3D LUTs (.cube)</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#explicit-formats">Explicit formats</a></li>
 <li><a class="reference internal" href="#threads">Threads</a></li>
 </ul>
@@ -494,7 +521,7 @@ from many threads is fine; don’t modify one (headers, tags) while another thre
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=016a97bc"></script>
+</div><script src="../_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

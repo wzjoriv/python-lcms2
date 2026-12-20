@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.9.1</span>
+  <span class="sidebar-versions-label">0.10.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../search.html" role="search">
@@ -262,6 +262,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.CurveSegment.html">lcms2.CurveSegment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.Gamut.html">lcms2.Gamut</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.parse_colors.html">lcms2.parse_colors</a></li>
@@ -399,6 +401,19 @@ other names give the 2° CIE chromaticity with <code class="docutils literal not
 <p><a class="reference internal" href="../reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve" title="lcms2.ToneCurve"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.ToneCurve</span></code></a> wraps LittleCMS curves: <code class="docutils literal notranslate"><span class="pre">ToneCurve.gamma(2.2)</span></code>, <code class="docutils literal notranslate"><span class="pre">ToneCurve.parametric(type,</span> <span class="pre">params)</span></code> (the number of parameters depends on the type; <code class="docutils literal notranslate"><span class="pre">ToneCurve.parametric(1,</span> <span class="pre">[2.2])</span></code> is a pure gamma),
 <code class="docutils literal notranslate"><span class="pre">ToneCurve.tabulated(values)</span></code>, <code class="docutils literal notranslate"><span class="pre">ToneCurve.srgb()</span></code>. Call a curve on an array to evaluate it; <code class="docutils literal notranslate"><span class="pre">inverse()</span></code>,
 <code class="docutils literal notranslate"><span class="pre">estimate_gamma()</span></code>, <code class="docutils literal notranslate"><span class="pre">is_monotonic</span></code>, <code class="docutils literal notranslate"><span class="pre">table</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ToneCurve.segmented(segments)</span></code> joins pieces, each a <a class="reference internal" href="../reference/generated/lcms2.CurveSegment.html#lcms2.CurveSegment" title="lcms2.CurveSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.CurveSegment</span></code></a> covering <code class="docutils literal notranslate"><span class="pre">start</span> <span class="pre">&lt;</span> <span class="pre">x</span> <span class="pre">&lt;=</span> <span class="pre">end</span></code>:
+parametric (<code class="docutils literal notranslate"><span class="pre">type</span></code>, <code class="docutils literal notranslate"><span class="pre">params</span></code>) or sampled (<code class="docutils literal notranslate"><span class="pre">samples</span></code> evenly spaced over the piece). <code class="docutils literal notranslate"><span class="pre">curve.segments</span></code>
+reads them back, and a gamma or parametric curve is one open segment.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2</span><span class="w"> </span><span class="kn">import</span> <span class="n">CurveSegment</span><span class="p">,</span> <span class="n">ToneCurve</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">toe_and_power</span> <span class="o">=</span> <span class="n">ToneCurve</span><span class="o">.</span><span class="n">segmented</span><span class="p">([</span>
+<span class="gp">... </span>    <span class="n">CurveSegment</span><span class="p">(</span><span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="mf">0.04045</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mi">1</span> <span class="o">/</span> <span class="mf">12.92</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="n">CurveSegment</span><span class="p">(</span><span class="mf">0.04045</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="p">[</span><span class="mf">2.4</span><span class="p">,</span> <span class="mi">1</span> <span class="o">/</span> <span class="mf">1.055</span><span class="p">,</span> <span class="mf">0.055</span> <span class="o">/</span> <span class="mf">1.055</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]),</span>
+<span class="gp">... </span><span class="p">])</span>                                                <span class="c1"># the sRGB curve, piece by piece</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">type</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">toe_and_power</span><span class="o">.</span><span class="n">segments</span><span class="p">]</span>
+<span class="go">[6, 6]</span>
+</pre></div>
+</div>
 </section>
 </section>
 
@@ -473,7 +488,7 @@ other names give the 2° CIE chromaticity with <code class="docutils literal not
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=016a97bc"></script>
+</div><script src="../_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

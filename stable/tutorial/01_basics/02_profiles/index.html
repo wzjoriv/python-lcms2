@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.9.1</span>
+  <span class="sidebar-versions-label">0.10.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
@@ -262,6 +262,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CurveSegment.html">lcms2.CurveSegment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Gamut.html">lcms2.Gamut</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_colors.html">lcms2.parse_colors</a></li>
@@ -377,8 +379,22 @@ of a CMYK press and whether an intent is supported.</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">press</span><span class="o">.</span><span class="n">is_intent_supported</span><span class="p">(</span><span class="s2">"perceptual"</span><span class="p">),</span> <span class="n">srgb</span><span class="o">.</span><span class="n">is_matrix_shaper</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>('c', 'm', 'y', 'k') 325 [0.0129 0.0134 0.0111]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>('c', 'm', 'y', 'k') 318 [0.0138 0.0143 0.0118]
 True True
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">metadata</span></code> is a dictionary of text pairs stored in the profile and kept by <code class="docutils literal notranslate"><span class="pre">save</span></code>. <code class="docutils literal notranslate"><span class="pre">translations</span></code> reads a text
+in every language, <code class="docutils literal notranslate"><span class="pre">set_translations</span></code> writes several, and <code class="docutils literal notranslate"><span class="pre">estimate_gamma</span></code> fits a gamma to an RGB profile.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">wide</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"Maker"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Tutorial"</span>
+<span class="n">wide</span><span class="o">.</span><span class="n">set_translations</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"en-US"</span><span class="p">:</span> <span class="s2">"Wide RGB"</span><span class="p">,</span> <span class="s2">"fr-FR"</span><span class="p">:</span> <span class="s2">"RVB large"</span><span class="p">})</span>
+<span class="n">wide</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"wide.icc"</span><span class="p">)</span>
+<span class="n">back</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"wide.icc"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">back</span><span class="o">.</span><span class="n">metadata</span><span class="p">),</span> <span class="n">back</span><span class="o">.</span><span class="n">translations</span><span class="p">(</span><span class="s2">"description"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">wide</span><span class="o">.</span><span class="n">estimate_gamma</span><span class="p">(),</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">srgb</span><span class="o">.</span><span class="n">estimate_gamma</span><span class="p">(),</span> <span class="mi">2</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{'Maker': 'Tutorial'} {'en-US': 'Wide RGB', 'fr-FR': 'RVB large'}
+2.2 2.2
 </pre></div>
 </div>
 <p>Next: <a class="reference internal" href="../03_tone_curves/index.html"><span class="std std-doc">1.3 Tone curves</span></a>.</p>
@@ -433,7 +449,7 @@ True True
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=016a97bc"></script>
+</div><script src="../../../_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

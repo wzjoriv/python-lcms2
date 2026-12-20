@@ -191,7 +191,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.9.1</span>
+  <span class="sidebar-versions-label">0.10.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="search.html" role="search">
@@ -260,6 +260,8 @@
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.CurveSegment.html">lcms2.CurveSegment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.Gamut.html">lcms2.Gamut</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.parse_colors.html">lcms2.parse_colors</a></li>
@@ -320,7 +322,11 @@
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.__init__">__init__() (CGATS method)</a>
 
         <ul>
+          <li><a href="reference/generated/lcms2.CurveSegment.html#lcms2.CurveSegment.__init__">(CurveSegment method)</a>
+</li>
           <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.__init__">(Flag method)</a>
+</li>
+          <li><a href="reference/generated/lcms2.Gamut.html#lcms2.Gamut.__init__">(Gamut method)</a>
 </li>
           <li><a href="reference/generated/lcms2.Intent.html#lcms2.Intent.__init__">(Intent method)</a>
 </li>
@@ -423,10 +429,10 @@
 </li>
         <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.CLUT_PRE_LINEARIZATION">CLUT_PRE_LINEARIZATION (Flag attribute)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.CMSError.html#lcms2.CMSError">CMSError (in module lcms2)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.cmyk">cmyk() (Profile class method)</a>
 </li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.CMYKSpace">CMYKSpace (class in lcms2.spaces)</a>
@@ -449,6 +455,8 @@
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.compute_id">compute_id() (Profile method)</a>
 </li>
+        <li><a href="reference/generated/lcms2.Gamut.html#lcms2.Gamut.contains">contains() (Gamut method)</a>
+</li>
         <li><a href="reference/generated/lcms2.convert.html#lcms2.convert">convert() (in module lcms2)</a>
 </li>
         <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.copy">copy() (ToneCurve method)</a>
@@ -458,6 +466,8 @@
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.copyright">copyright (Profile property)</a>
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.creation_date">creation_date (Profile property)</a>
+</li>
+        <li><a href="reference/generated/lcms2.CurveSegment.html#lcms2.CurveSegment">CurveSegment (class in lcms2)</a>
 </li>
     </ul></td>
   </tr></table>
@@ -555,8 +565,14 @@
         </ul></li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.estimate_gamma">estimate_gamma() (ToneCurve method)</a>
+        <li><a href="reference/generated/lcms2.CurveSegment.html#lcms2.CurveSegment.end">end (CurveSegment attribute)</a>
 </li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.estimate_gamma">estimate_gamma() (Profile method)</a>
+
+        <ul>
+          <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.estimate_gamma">(ToneCurve method)</a>
+</li>
+        </ul></li>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteResult.exact">exact (ICCWriteResult property)</a>
 </li>
     </ul></td>
@@ -584,6 +600,8 @@
         <li><a href="reference/generated/lcms2.colormap.html#lcms2.colormap.Colormap.from_colors">from_colors() (Colormap class method)</a>
 </li>
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.from_columns">from_columns() (CGATS class method)</a>
+</li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.from_cube">from_cube() (Profile class method)</a>
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.from_space">from_space() (Profile class method)</a>
 </li>
@@ -626,6 +644,10 @@
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.gamma">gamma() (ToneCurve class method)</a>
+</li>
+        <li><a href="reference/generated/lcms2.Gamut.html#lcms2.Gamut">Gamut (class in lcms2)</a>
+</li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.gamut">gamut() (Profile method)</a>
 </li>
         <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.GAMUTCHECK">GAMUTCHECK (Flag attribute)</a>
 </li>
@@ -883,6 +905,8 @@
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.media_white_point">media_white_point (Profile property)</a>
 </li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.metadata">metadata (Profile property)</a>
+</li>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteResult.method">method (ICCWriteResult attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.model">model (Profile property)</a>
@@ -1038,6 +1062,8 @@
 </li>
         <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.parametric_type">parametric_type (ToneCurve property)</a>
 </li>
+        <li><a href="reference/generated/lcms2.CurveSegment.html#lcms2.CurveSegment.params">params (CurveSegment attribute)</a>
+</li>
         <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.parse">parse() (Flag class method)</a>
 
         <ul>
@@ -1054,10 +1080,10 @@
 </li>
         <li><a href="reference/generated/lcms2.Intent.html#lcms2.Intent.PERCEPTUAL">PERCEPTUAL (Intent attribute)</a>
 </li>
-        <li><a href="reference/generated/lcms2.Intent.html#lcms2.Intent.PRESERVE_K_ONLY_PERCEPTUAL">PRESERVE_K_ONLY_PERCEPTUAL (Intent attribute)</a>
-</li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.Intent.html#lcms2.Intent.PRESERVE_K_ONLY_PERCEPTUAL">PRESERVE_K_ONLY_PERCEPTUAL (Intent attribute)</a>
+</li>
         <li><a href="reference/generated/lcms2.Intent.html#lcms2.Intent.PRESERVE_K_ONLY_RELATIVE_COLORIMETRIC">PRESERVE_K_ONLY_RELATIVE_COLORIMETRIC (Intent attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.Intent.html#lcms2.Intent.PRESERVE_K_ONLY_SATURATION">PRESERVE_K_ONLY_SATURATION (Intent attribute)</a>
@@ -1128,6 +1154,8 @@
 </li>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.SampledError">SampledError (class in lcms2.icc)</a>
 </li>
+        <li><a href="reference/generated/lcms2.CurveSegment.html#lcms2.CurveSegment.samples">samples (CurveSegment attribute)</a>
+</li>
         <li><a href="reference/generated/lcms2.Intent.html#lcms2.Intent.SATURATION">SATURATION (Intent attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.save">save() (CGATS method)</a>
@@ -1136,6 +1164,10 @@
           <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.save">(Profile method)</a>
 </li>
         </ul></li>
+        <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.segmented">segmented() (ToneCurve class method)</a>
+</li>
+        <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.segments">segments (ToneCurve property)</a>
+</li>
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.select">select() (CGATS method)</a>
 </li>
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.set">set() (CGATS method)</a>
@@ -1144,10 +1176,14 @@
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.set_header">set_header() (Profile method)</a>
 </li>
-        <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.sheet_type">sheet_type (CGATS property)</a>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.set_translations">set_translations() (Profile method)</a>
 </li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.sheet_type">sheet_type (CGATS property)</a>
+</li>
+        <li><a href="reference/generated/lcms2.Gamut.html#lcms2.Gamut.size">size (Gamut attribute)</a>
+</li>
         <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.smooth">smooth() (ToneCurve method)</a>
 </li>
         <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.SOFTPROOFING">SOFTPROOFING (Flag attribute)</a>
@@ -1167,6 +1203,8 @@
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.SRGBLinearSpace">SRGBLinearSpace (class in lcms2.spaces)</a>
 </li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.SRGBSpace">SRGBSpace (class in lcms2.spaces)</a>
+</li>
+        <li><a href="reference/generated/lcms2.CurveSegment.html#lcms2.CurveSegment.start">start (CurveSegment attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.supported_intents">supported_intents (Profile property)</a>
 </li>
@@ -1202,6 +1240,8 @@
           <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.to_bytes">(Profile method)</a>
 </li>
         </ul></li>
+        <li><a href="reference/generated/lcms2.Transform.html#lcms2.Transform.to_cube">to_cube() (Transform method)</a>
+</li>
         <li><a href="reference/generated/lcms2.Transform.html#lcms2.Transform.to_device_link">to_device_link() (Transform method)</a>
 </li>
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.to_dict">to_dict() (CGATS method)</a>
@@ -1256,7 +1296,11 @@
           <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.transform">(Profile method)</a>
 </li>
         </ul></li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.translations">translations() (Profile method)</a>
+</li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.trc">trc (Profile property)</a>
+</li>
+        <li><a href="reference/generated/lcms2.CurveSegment.html#lcms2.CurveSegment.type">type (CurveSegment attribute)</a>
 </li>
     </ul></td>
   </tr></table>
@@ -1354,7 +1398,7 @@
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=016a97bc"></script>
+</div><script src="_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

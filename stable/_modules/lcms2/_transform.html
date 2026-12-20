@@ -192,7 +192,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.9.1</span>
+  <span class="sidebar-versions-label">0.10.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
@@ -261,6 +261,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.CurveSegment.html">lcms2.CurveSegment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.Gamut.html">lcms2.Gamut</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.parse_colors.html">lcms2.parse_colors</a></li>
@@ -316,8 +318,10 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -326,6 +330,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_lcms2</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._cms_settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">alarm_codes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">MAX_CHANNELS</span><span class="p">,</span> <span class="n">ColorSpaceSignature</span><span class="p">,</span> <span class="n">DeviceClass</span><span class="p">,</span> <span class="n">Flag</span><span class="p">,</span> <span class="n">Intent</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._cube</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_cube</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._device_range</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_unit</span><span class="p">,</span> <span class="n">is_ink_signature</span><span class="p">,</span> <span class="n">split_domain</span><span class="p">,</span> <span class="n">to_unit</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._formats</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_array</span><span class="p">,</span> <span class="n">dtype_spec</span><span class="p">,</span> <span class="n">format_info</span><span class="p">,</span> <span class="n">format_name</span><span class="p">,</span> <span class="n">is_format_name</span><span class="p">,</span> <span class="n">parse_format</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._preserve_black</span><span class="w"> </span><span class="kn">import</span> <span class="n">black_ink</span><span class="p">,</span> <span class="n">put_black</span>
@@ -584,6 +589,10 @@
         <span class="n">flags</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">flags</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">format_info</span><span class="p">(</span><span class="n">in_fmt</span><span class="p">)</span><span class="o">.</span><span class="n">extra</span><span class="p">:</span>
             <span class="n">flags</span> <span class="o">|=</span> <span class="n">Flag</span><span class="o">.</span><span class="n">COPY_ALPHA</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">device_class</span> <span class="o">==</span> <span class="n">DeviceClass</span><span class="o">.</span><span class="n">LINK</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">profiles</span><span class="p">):</span>
+            <span class="c1"># A device link (a .cube look, say) decides where white goes; LittleCMS would otherwise</span>
+            <span class="c1"># force white to white in 8- and 16-bit transforms.</span>
+            <span class="n">flags</span> <span class="o">|=</span> <span class="n">Flag</span><span class="o">.</span><span class="n">NOWHITEONWHITEFIXUP</span>
         <span class="n">p</span> <span class="o">=</span> <span class="p">[</span><span class="n">private_copy</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">profiles</span><span class="p">]</span>
         <span class="n">proof</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">proof</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">private_copy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">proof</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_per_profile</span><span class="p">:</span>
@@ -842,6 +851,59 @@
         <span class="p">)</span></div>
 
 
+<div class="viewcode-block" id="Transform.to_cube">
+<a class="viewcode-back" href="../../reference/generated/lcms2.Transform.html#lcms2.Transform.to_cube">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_cube</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">33</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Write an RGB to RGB transform as a ``.cube`` 3D LUT, for video and photo editors.</span>
+
+<span class="sd">        The transform is sampled on a ``size`` x ``size`` x ``size`` grid of float RGB in 0..1;</span>
+<span class="sd">        outputs are clipped to 0..1. :meth:`Profile.from_cube` reads the file back.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        path : str or os.PathLike, optional</span>
+<span class="sd">            Destination file. Defaults to None, which returns the text instead.</span>
+<span class="sd">        size : int, optional</span>
+<span class="sd">            Grid points per axis, 2 to 65 (17, 33 and 65 are usual). Defaults to 33.</span>
+<span class="sd">        title : str, optional</span>
+<span class="sd">            The ``TITLE`` line. Defaults to None (no title).</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        pathlib.Path or str</span>
+<span class="sd">            The path written, or the ``.cube`` text when ``path`` is None.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the transform is not RGB to RGB, or ``size`` is outside 2..65.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        Profile.from_cube : Read a ``.cube`` LUT as a device link.</span>
+<span class="sd">        Transform.to_device_link : Save the transform as an ICC device link instead.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; import lcms2</span>
+<span class="sd">        &gt;&gt;&gt; text = lcms2.Transform("Display P3", "sRGB").to_cube(size=17, title="P3 to sRGB")</span>
+<span class="sd">        &gt;&gt;&gt; text.splitlines()[:2]</span>
+<span class="sd">        ['TITLE "P3 to sRGB"', 'LUT_3D_SIZE 17']</span>
+<span class="sd">        """</span>
+        <span class="n">first</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">profiles</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">src</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">color_space</span>
+        <span class="k">if</span> <span class="n">first</span><span class="o">.</span><span class="n">device_class</span> <span class="o">==</span> <span class="n">DeviceClass</span><span class="o">.</span><span class="n">LINK</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">profiles</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">dst</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">pcs</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">dst</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_out_space</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">src</span> <span class="o">!=</span> <span class="n">ColorSpaceSignature</span><span class="o">.</span><span class="n">RGB</span> <span class="ow">or</span> <span class="n">dst</span> <span class="o">!=</span> <span class="n">ColorSpaceSignature</span><span class="o">.</span><span class="n">RGB</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"to_cube needs an RGB to RGB transform, not </span><span class="si">{</span><span class="n">src</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">dst</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">apply</span> <span class="o">=</span> <span class="bp">self</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_formats</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">Transform</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">to_device_link</span><span class="p">())</span>
+        <span class="k">return</span> <span class="n">write_cube</span><span class="p">(</span><span class="n">apply</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span></div>
+
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
         <span class="n">chain</span> <span class="o">=</span> <span class="s2">" -&gt; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">description</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">profiles</span><span class="p">)</span>
         <span class="n">fmt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">input_format</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">output_format</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_formats</span> <span class="k">else</span> <span class="s2">""</span>
@@ -882,7 +944,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=016a97bc"></script>
+</div><script src="../../_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

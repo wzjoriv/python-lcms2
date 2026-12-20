@@ -22,8 +22,11 @@
       ~Profile.cmyk
       ~Profile.colorant_table
       ~Profile.compute_id
+      ~Profile.estimate_gamma
       ~Profile.from_bytes
+      ~Profile.from_cube
       ~Profile.from_space
+      ~Profile.gamut
       ~Profile.get
       ~Profile.gray
       ~Profile.has_tag
@@ -39,9 +42,11 @@
       ~Profile.rgb
       ~Profile.save
       ~Profile.set_header
+      ~Profile.set_translations
       ~Profile.srgb
       ~Profile.to_bytes
       ~Profile.transform
+      ~Profile.translations
       ~Profile.write_tag_raw
       ~Profile.xyz
    
@@ -68,6 +73,7 @@
       ~Profile.luminance
       ~Profile.manufacturer
       ~Profile.media_white_point
+      ~Profile.metadata
       ~Profile.model
       ~Profile.named_colors
       ~Profile.pcs

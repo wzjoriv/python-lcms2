@@ -192,7 +192,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.9.1</span>
+  <span class="sidebar-versions-label">0.10.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
@@ -261,6 +261,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.CurveSegment.html">lcms2.CurveSegment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.Gamut.html">lcms2.Gamut</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.parse_colors.html">lcms2.parse_colors</a></li>
@@ -325,6 +327,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_lcms2</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._builtins</span><span class="w"> </span><span class="kn">import</span> <span class="n">builtin_names</span><span class="p">,</span> <span class="n">create_builtin</span><span class="p">,</span> <span class="n">lookup_builtin</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._cube</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_cube_data</span><span class="p">,</span> <span class="n">open_cube</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn_deprecated</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">UnknownProfileError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._names</span><span class="w"> </span><span class="kn">import</span> <span class="n">unknown_name</span>
@@ -349,8 +352,9 @@
 <span class="sd">    ----------</span>
 <span class="sd">    source : str, os.PathLike, bytes, Profile, colour space or None</span>
 <span class="sd">        A built-in name (case-insensitive, lenient: ``"adobe rgb"``, ``"display p3"``, ``"prophoto"``;</span>
-<span class="sd">        see :meth:`names`), a path to an ``.icc``/``.icm`` file, raw profile bytes, an object with</span>
-<span class="sd">        ``to_icc_profile()`` (a ``ColorSpace``) or None for the NULL profile.</span>
+<span class="sd">        see :meth:`names`), a path to an ``.icc``/``.icm`` file or a ``.cube`` 3D LUT (see</span>
+<span class="sd">        :meth:`from_cube`), raw profile bytes, an object with ``to_icc_profile()`` (a</span>
+<span class="sd">        ``ColorSpace``) or None for the NULL profile.</span>
 <span class="sd">    white_point : str or sequence of float, optional</span>
 <span class="sd">        For ``"Lab"`` only: illuminant name (``"D65"``) or xyY of the Lab white (D50 by default).</span>
 <span class="sd">    degrees : {2, 10}, optional</span>
@@ -420,12 +424,13 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Profile</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Read a profile file (any path, including non-ASCII ones on Windows).</span>
 
-<span class="sd">        :meth:`open` is the same method under its earlier name.</span>
+<span class="sd">        A ``.cube`` 3D LUT (recognised by its extension or its content) becomes an RGB device</span>
+<span class="sd">        link, as with :meth:`from_cube`. :meth:`open` is the same method under its earlier name.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        path : str or os.PathLike</span>
-<span class="sd">            Path of the ``.icc``/``.icm`` file.</span>
+<span class="sd">            Path of the ``.icc``/``.icm`` or ``.cube`` file.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -437,11 +442,12 @@
 <span class="sd">        FileNotFoundError</span>
 <span class="sd">            If the file does not exist.</span>
 <span class="sd">        CMSError</span>
-<span class="sd">            If the file is not a valid ICC profile.</span>
+<span class="sd">            If the file is not a valid ICC profile or ``.cube`` LUT.</span>
 
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
 <span class="sd">        Profile.save : Write a profile to a file.</span>
+<span class="sd">        Profile.from_cube : Read a ``.cube`` LUT from a path or from memory.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -452,7 +458,57 @@
 <span class="sd">        &lt;ColorSpaceSignature.RGB: 'RGB'&gt;</span>
 <span class="sd">        """</span>
         <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">())</span></div>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".cube"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">is_cube_data</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_from_handle</span><span class="p">(</span><span class="n">open_cube</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Profile.from_cube">
+<a class="viewcode-back" href="../../reference/generated/lcms2.Profile.html#lcms2.Profile.from_cube">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_cube</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="nb">bytearray</span> <span class="o">|</span> <span class="nb">memoryview</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Profile</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""An RGB device link from a ``.cube`` 3D LUT (a colour grading "look").</span>
+
+<span class="sd">        The LUT's ``TITLE`` becomes the :attr:`description`. Apply it with</span>
+<span class="sd">        ``lcms2.Transform(profile)(image)``, follow it with a conversion as in</span>
+<span class="sd">        ``lcms2.Transform([lut, "sRGB", "Display P3"])`` (the look is graded in sRGB, the result</span>
+<span class="sd">        shown on a P3 display), or save it as an ICC device link.</span>
+<span class="sd">        ``Profile("look.cube")`` and :meth:`load` read ``.cube`` files too.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        source : str, os.PathLike, bytes, bytearray or memoryview</span>
+<span class="sd">            Path of the ``.cube`` file, or its content as bytes. ``LUT_3D_SIZE`` (2 to 65),</span>
+<span class="sd">            ``LUT_1D_SIZE`` shapers, ``DOMAIN_MIN``/``DOMAIN_MAX`` and ``TITLE`` are supported.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Profile</span>
+<span class="sd">            A version 4.4 RGB to RGB device link. The grid is stored with 16-bit precision, and</span>
+<span class="sd">            output values outside 0..1 are clipped.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        FileNotFoundError</span>
+<span class="sd">            If the path does not exist.</span>
+<span class="sd">        CMSError</span>
+<span class="sd">            If the content is not a valid ``.cube`` LUT.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        Transform.to_cube : Write a transform as a ``.cube`` LUT.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; import numpy as np, lcms2</span>
+<span class="sd">        &gt;&gt;&gt; rows = [f"{r * 0.5} {g} {b}" for b in (0, 1) for g in (0, 1) for r in (0, 1)]  # halve red</span>
+<span class="sd">        &gt;&gt;&gt; text = "\\n".join(["LUT_3D_SIZE 2", *rows]).encode()</span>
+<span class="sd">        &gt;&gt;&gt; lut = lcms2.Profile.from_cube(text)</span>
+<span class="sd">        &gt;&gt;&gt; lcms2.Transform(lut)(np.array([255, 128, 0], np.uint8))</span>
+<span class="sd">        array([128, 128,   0], dtype=uint8)</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_from_handle</span><span class="p">(</span><span class="n">open_cube</span><span class="p">(</span><span class="n">source</span><span class="p">))</span></div>
 
 
 <div class="viewcode-block" id="Profile.open">
@@ -866,7 +922,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=016a97bc"></script>
+</div><script src="../../_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
