@@ -2,8 +2,9 @@
 
 - [2.1 Transforms](01_transforms/index.md): reusable transforms, alpha, intents, chains and threads
 - [2.2 Soft proofing and gamut checks](02_proofing/index.md): preview print and mark what a device cannot show
+- [2.3 Device links and options](03_device_links/index.md): bake a chain into one profile, limit ink and adjust colors
 
-Next: [3 Color spaces](../03_color_spaces/index.md).
+Next: [3 Color science](../03_color_science/index.md).
 
 ```{toctree}
 :hidden:
@@ -11,4 +12,5 @@ Next: [3 Color spaces](../03_color_spaces/index.md).
 
 01_transforms/index
 02_proofing/index
+03_device_links/index
 ```

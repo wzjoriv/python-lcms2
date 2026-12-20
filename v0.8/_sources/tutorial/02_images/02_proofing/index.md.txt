@@ -73,4 +73,4 @@ plt.show()
 :align: center
 ```
 
-Next: [3.1 Spaces](../../03_color_spaces/01_spaces/index.md).
+Next: [2.3 Device links and options](../03_device_links/index.md).

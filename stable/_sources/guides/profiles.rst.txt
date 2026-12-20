@@ -12,11 +12,17 @@ Getting one
 
    lcms2.Profile("sRGB")                     # built-in; also "Display P3", "Adobe RGB (1998)", "Coated CMYK", "Lab", ...
    lcms2.Profile("display p3")               # names are case-insensitive with common aliases
-   lcms2.Profile("press.icc")                # a path (str or pathlib.Path)
+   lcms2.Profile("press.icc")                # a file path
    lcms2.Profile.from_bytes(data)            # e.g. an ICC profile embedded in a PNG/JPEG/TIFF
-   lcms2.Profile(lcms2.spaces.oklab)         # an analytic color space, see the ICC authoring guide
+   lcms2.spaces.oklab.profile                # an analytic color space as a profile (cached), see the ICC authoring guide
 
-Unknown names raise ``KeyError`` listing every built-in profile and color space.
+``lcms2.Profile(space)`` (or ``Profile.from_space(space, strict=False)``) builds a fresh one. For a space that
+cannot be written exactly at the default ICC version (OKLab, for one) it issues an ``ICCWriteWarning``;
+``space.to_icc_profile(version=5)`` writes it exactly, see :doc:`icc-authoring`.
+
+A name that is neither a built-in profile nor a file raises ``FileNotFoundError`` listing the built-in names.
+``lcms2.convert(x, "nope", "sRGB")`` also accepts registered color space names, and raises ``KeyError`` listing
+profiles and spaces.
 
 Creating profiles
 ~~~~~~~~~~~~~~~~~
@@ -30,19 +36,20 @@ Creating profiles
    * - ``Profile.srgb()``, ``Profile.lab(white_point="D50", version=4)``, ``Profile.xyz()``
      - The LittleCMS virtual profiles.
    * - ``Profile.rgb(white_point, primaries, gamma)``
-     - A matrix/TRC RGB profile; ``gamma`` is a number, a :class:`~lcms2.ToneCurve`, a ``(type, params)`` parametric tuple, or three of those.
+     - A matrix/TRC RGB profile; ``primaries`` is ``((xr, yr), (xg, yg), (xb, yb))`` (default Rec.709); ``gamma`` is a number, a :class:`~lcms2.ToneCurve`, a ``(type, params)`` parametric tuple, or three of those.
    * - ``Profile.gray(white_point, gamma)``
      - A gray profile.
    * - ``Profile.abstract(brightness, contrast, hue, saturation)``
      - A Lab abstract profile (photographic adjustments).
-   * - ``Profile.cmyk(condition, tac, gcr, black_start, black_max)``
+   * - ``Profile.cmyk(condition, tac=, gcr=, black_start=, black_max=, version=4, **model)``
      - A CMYK output profile of a press model, see `Printing in CMYK`_.
-   * - ``Profile.ink_limiting(color_space, limit)``
+   * - ``Profile.ink_limiting(limit, color_space)``
      - A CMYK ink-limiting device link.
-   * - ``Profile.linearization(color_space, curves)``
+   * - ``Profile.linearization(curves, color_space)``
      - A per-channel curve device link.
 
-White points accept an illuminant name (``"D65"``, ``"A"``, ``"F2"``, ...), a temperature via ``temperature=``, or ``xyY``.
+White points accept an illuminant name (``"D65"``, ``"A"``, ``"F2"``, ...) or ``(x, y)`` / ``xyY``. Only
+``Profile.lab`` also takes ``temperature=``.
 
 Inspecting
 ----------
@@ -91,6 +98,21 @@ Saving
 
 Profiles pickle (as their bytes), so they work with ``multiprocessing``.
 
+Embedded profiles
+-----------------
+
+Images carry their profile as bytes. Read it from Pillow, convert, and write the new profile back:
+
+.. code-block:: python
+
+   from PIL import Image
+
+   img = Image.open("photo.jpg")
+   src = lcms2.Profile.from_bytes(img.info["icc_profile"])
+   p3 = lcms2.Profile("Display P3")
+   out = Image.fromarray(lcms2.convert(img, src, p3))
+   out.save("photo-p3.jpg", icc_profile=p3.to_bytes())
+
 Printing in CMYK
 ----------------
 
@@ -119,6 +141,8 @@ Text and line art in RGB usually should print in black ink alone. LittleCMS's bl
 intents work only from CMYK, so a transform takes ``preserve_black``:
 
 .. code-block:: python
+
+   import numpy as np
 
    t = lcms2.Transform("sRGB", "Coated CMYK", preserve_black=True)
    t(np.array([0, 0, 0], np.uint8))           # [0, 0, 0, 255]: 0/0/0/100 instead of rich black

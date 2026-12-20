@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="4.2 Tone curves" href="../02_tone_curves/index.html"><link rel="prev" title="4 ICC authoring" href="../index.html">
+<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="4.2 Print CMYK" href="../02_print_cmyk/index.html"><link rel="prev" title="4 ICC authoring" href="../index.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>4.1 Custom spaces as ICC profiles - python-lcms2</title>
@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.8.1</span>
+  <span class="sidebar-versions-label">0.8.2</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
@@ -214,22 +214,24 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../01_basics/index.html">1 Basics</a><input aria-label="Toggle navigation of 1 Basics" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../01_basics/01_conversions/index.html">1.1 Conversions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../01_basics/02_profiles/index.html">1.2 Profiles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../01_basics/03_tone_curves/index.html">1.3 Tone curves</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../02_images/index.html">2 Images</a><input aria-label="Toggle navigation of 2 Images" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../02_images/01_transforms/index.html">2.1 Transforms</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../02_images/02_proofing/index.html">2.2 Soft proofing and gamut checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../02_images/03_device_links/index.html">2.3 Device links and options</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../03_color_spaces/index.html">3 Color spaces</a><input aria-label="Toggle navigation of 3 Color spaces" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../03_color_spaces/01_spaces/index.html">3.1 Spaces</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../03_color_spaces/02_colorimetry/index.html">3.2 Colorimetry</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../03_color_science/index.html">3 Color science</a><input aria-label="Toggle navigation of 3 Color science" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../03_color_science/01_spaces/index.html">3.1 Spaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../03_color_science/02_colorimetry/index.html">3.2 Colorimetry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../03_color_science/03_measurement/index.html">3.3 Measurement files</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">4 ICC authoring</a><input aria-label="Toggle navigation of 4 ICC authoring" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">4.1 Custom spaces as ICC profiles</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../02_tone_curves/index.html">4.2 Tone curves</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../03_device_links/index.html">4.3 Device links and options</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../02_print_cmyk/index.html">4.2 Print CMYK</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../05_colormaps/index.html">5 Colormaps</a><input aria-label="Toggle navigation of 5 Colormaps" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -247,13 +249,10 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../guides/colormaps.html">Colormaps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guides/cgats.html">Measurement files (CGATS / IT8)</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../explanation/formats.html">How arrays become pixel formats</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../explanation/architecture.html">Architecture</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
-<ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../reference/api.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Profile.html">lcms2.Profile</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Transform.html">lcms2.Transform</a></li>
@@ -275,6 +274,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../contributing.html">Contributing</a></li>
 </ul>
 
@@ -320,13 +322,10 @@
 <h1>4.1 Custom spaces as ICC profiles<a class="headerlink" href="#custom-spaces-as-icc-profiles" title="Link to this heading">¶</a></h1>
 <p><strong>Files:</strong> <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/01_custom_spaces/custom_spaces.py"><code class="docutils literal notranslate"><span class="pre">custom_spaces.py</span></code></a> · <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/01_custom_spaces/custom_spaces.ipynb"><code class="docutils literal notranslate"><span class="pre">custom_spaces.ipynb</span></code></a> · <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/04_icc_authoring/01_custom_spaces">the lesson folder</a></p>
 <p>Write a color space as two NumPy functions and turn it into an ICC profile of version 2, 4 or 5.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lcms2</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lcms2.icc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ICCSpace</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lcms2.spaces</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorSpace</span>
 </pre></div>
 </div>
 <p>A color space is <code class="docutils literal notranslate"><span class="pre">to_xyz</span></code> and <code class="docutils literal notranslate"><span class="pre">from_xyz</span></code> on <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_channels)</span></code> arrays, with XYZ relative to D50. This one
@@ -335,13 +334,13 @@ is RGB with gamma 1.8 and the sRGB primaries.</p>
 <span class="n">M_inv</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">M</span><span class="p">)</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Gamma18</span><span class="p">(</span><span class="n">ColorSpace</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Gamma18</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">ColorSpace</span><span class="p">):</span>
     <span class="n">n_channels</span> <span class="o">=</span> <span class="mi">3</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">to_xyz</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rgb</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_xyz</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rgb</span><span class="p">,</span> <span class="o">/</span><span class="p">):</span>
         <span class="k">return</span> <span class="p">(</span><span class="n">rgb</span><span class="o">**</span><span class="mf">1.8</span><span class="p">)</span> <span class="o">@</span> <span class="n">M</span><span class="o">.</span><span class="n">T</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">from_xyz</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">xyz</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_xyz</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">xyz</span><span class="p">,</span> <span class="o">/</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">xyz</span> <span class="o">@</span> <span class="n">M_inv</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mf">1.8</span><span class="p">)</span>
 
 
@@ -371,7 +370,7 @@ back in pure NumPy, version 5 included.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">profile</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="n">gamma18</span><span class="p">)</span>
 <span class="n">profile</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"gamma18.icc"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">rgb</span><span class="p">,</span> <span class="n">profile</span><span class="p">,</span> <span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">ICCSpace</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"gamma18.icc"</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">rgb</span><span class="p">,</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">spaces</span><span class="o">.</span><span class="n">srgb</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ICCSpace</span><span class="p">(</span><span class="s2">"gamma18.icc"</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">rgb</span><span class="p">,</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">spaces</span><span class="o">.</span><span class="n">srgb</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">ICCSpace</span><span class="p">(</span><span class="n">gamma18</span><span class="o">.</span><span class="n">to_icc_profile</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">rgb</span><span class="p">,</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">spaces</span><span class="o">.</span><span class="n">srgb</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
 </pre></div>
 </div>
@@ -383,7 +382,34 @@ back in pure NumPy, version 5 included.</p>
  [0.91984 0.13261 0.37265]]
 </pre></div>
 </div>
-<p>Next: <a class="reference internal" href="../02_tone_curves/index.html"><span class="std std-doc">4.2 Tone curves</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">to_icc_profile</span></code> tells you how exact the profile is. A v2 or v4 profile holds exactly only per-channel
+curves and a matrix; anything else is sampled onto a lookup table, and <code class="docutils literal notranslate"><span class="pre">strict=True</span></code> raises
+<code class="docutils literal notranslate"><span class="pre">lcms2.ICCWriteError</span></code> instead. Version 5 compiles the functions into calculator elements and stays exact.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Boosted</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">ColorSpace</span><span class="p">):</span>
+    <span class="n">n_channels</span> <span class="o">=</span> <span class="mi">3</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_xyz</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rgb</span><span class="p">,</span> <span class="o">/</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mf">2.5</span> <span class="o">*</span> <span class="n">rgb</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">rgb</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_xyz</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">xyz</span><span class="p">,</span> <span class="o">/</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">xyz</span> <span class="o">/</span> <span class="mf">2.5</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">xyz</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">/</span> <span class="mf">2.5</span><span class="p">)</span>
+
+
+<span class="k">for</span> <span class="n">version</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">):</span>
+    <span class="n">info</span> <span class="o">=</span> <span class="n">Boosted</span><span class="p">()</span><span class="o">.</span><span class="n">to_icc_profile</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="n">version</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">info</span><span class="o">.</span><span class="n">method</span><span class="p">,</span> <span class="s2">"exact:"</span><span class="p">,</span> <span class="n">info</span><span class="o">.</span><span class="n">exact</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">Boosted</span><span class="p">()</span><span class="o">.</span><span class="n">to_icc_profile</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">ICCWriteError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"strict:"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>4 clut_fallback exact: False
+5 exact_calc exact: True
+strict: ICCWriteError
+</pre></div>
+</div>
+<p>Next: <a class="reference internal" href="../02_print_cmyk/index.html"><span class="std std-doc">4.2 Print CMYK</span></a>.</p>
 </section>
 
         </article>
@@ -391,12 +417,12 @@ back in pure NumPy, version 5 included.</p>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="../02_tone_curves/index.html">
+          <a class="next-page" href="../02_print_cmyk/index.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">4.2 Tone curves</div>
+                <div class="title">4.2 Print CMYK</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -435,7 +461,7 @@ back in pure NumPy, version 5 included.</p>
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=65a547f8"></script>
+</div><script src="../../../_static/documentation_options.js?v=4514dd13"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

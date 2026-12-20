@@ -12,7 +12,7 @@ Setup
 
 A C compiler is needed; see :doc:`start/installation` for each platform. LittleCMS is vendored as a git submodule in
 ``vendor/Little-CMS``; ``python scripts/dev.py lcms2 update`` moves it to the newest release. After changing C
-code in ``lcms2/_ext``, rebuild with ``pip install -e . --no-build-isolation``.
+code in ``lcms2/_native``, rebuild with ``pip install -e . --no-build-isolation``.
 
 Developer commands
 ------------------
@@ -38,7 +38,7 @@ Developer commands
    * - ``dev.py lcms2 update``
      - Moves ``vendor/Little-CMS`` to the newest LittleCMS release and reports API changes.
    * - ``dev.py lcms2 formats``
-     - Regenerates ``lcms2/_ext/formats_table.h`` from ``lcms2.h``.
+     - Regenerates ``lcms2/_native/formats_table.h`` from ``lcms2.h``.
 
 Run ``dev.py check`` before opening a pull request, and add the ``full-tests`` label to run every OS and Python.
 

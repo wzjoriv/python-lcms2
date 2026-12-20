@@ -10,6 +10,11 @@ Color differences
 
    >>> lcms2.delta_e([50, 2.6772, -79.7751], [50, 0, -82.7485])          # CIEDE2000
    2.0425
+   >>> import numpy as np
+   >>> lab1 = np.array([[50, 2.6772, -79.7751], [60, 10, 10]])
+   >>> lab2 = np.array([[50, 0, -82.7485], [61, 11, 9]])
+   >>> lcms2.delta_e(lab1, lab2).round(4)                                 # method="2000" by default
+   array([2.0425, 1.637 ])
    >>> lcms2.delta_e(lab1, lab2, method="76")                             # Euclidean
    >>> lcms2.delta_e(lab1, lab2, method="94")
    >>> lcms2.delta_e(lab1, lab2, method="cmc", l=2, c=1)
@@ -21,9 +26,12 @@ CIECAM02
 
 .. code-block:: python
 
-   cam = lcms2.CIECAM02(white_point=xyz_white, adapting_luminance=64, background=20, surround="average")
+   cam = lcms2.CIECAM02(white_point=lcms2.colorimetry.D65, adapting_luminance=64, background=20, surround="average")
    jch = cam.forward(xyz)       # lightness J, chroma C, hue h
    xyz = cam.reverse(jch)
+
+``white_point`` is the XYZ of the white with ``Y = 1``. ``degree`` is the degree of adaptation in 0..1; the default
+``"auto"`` computes it from the adapting luminance and the surround.
 
 Conversions and white points
 ----------------------------
@@ -44,6 +52,6 @@ Conversions and white points
 Tone curves
 -----------
 
-:class:`lcms2.ToneCurve` wraps LittleCMS curves: ``ToneCurve.gamma(2.2)``, ``ToneCurve.parametric(type, params)``,
+:class:`lcms2.ToneCurve` wraps LittleCMS curves: ``ToneCurve.gamma(2.2)``, ``ToneCurve.parametric(type, params)`` (the number of parameters depends on the type; ``ToneCurve.parametric(1, [2.2])`` is a pure gamma),
 ``ToneCurve.tabulated(values)``, ``ToneCurve.srgb()``. Call a curve on an array to evaluate it; ``inverse()``,
 ``estimate_gamma()``, ``is_monotonic``, ``table``.

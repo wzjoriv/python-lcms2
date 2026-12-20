@@ -4,7 +4,7 @@ Architecture
 .. code-block:: text
 
    lcms2/
-     _ext/          C extension: one file per LittleCMS area, handles passed as capsules
+     _native/       C extension: one file per LittleCMS area, handles passed as capsules
      _profile.py    Profile            _transform.py  Transform        _convert.py  convert
      _formats.py    format inference   _constants.py  Intent, Flag     _curves.py   ToneCurve
      colorimetry    ΔE, CIECAM02, Lab/LCh/xyY, white points

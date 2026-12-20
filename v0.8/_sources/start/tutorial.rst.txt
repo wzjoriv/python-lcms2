@@ -1,8 +1,8 @@
 Tutorial
 ========
 
-The :doc:`course <../tutorial/index>` teaches python-lcms2 in ten short lessons: converting colors, profiles,
-images and proofing, color spaces and colorimetry, writing your own ICC profiles, and colormaps.
+The :doc:`course <../tutorial/index>` teaches python-lcms2 in twelve short lessons: converting colors, profiles and
+tone curves, images and proofing, color spaces, colorimetry and measurement files, writing your own ICC profiles, and colormaps.
 
 **Start here:** :doc:`../tutorial/01_basics/01_conversions/index`.
 
@@ -18,12 +18,12 @@ output. To run one, clone the repository and run the script from its folder, for
    * - Chapter
      - You will learn
    * - :doc:`../tutorial/01_basics/index`
-     - one-line conversions, built-in and custom profiles
+     - one-line conversions, built-in and custom profiles, tone curves
    * - :doc:`../tutorial/02_images/index`
-     - transforms on images, dtypes and alpha, intents, soft proofing and gamut checks
-   * - :doc:`../tutorial/03_color_spaces/index`
-     - OKLab, HSV, PQ and other spaces, color differences, white points, CIECAM02
+     - transforms on images, dtypes and alpha, intents, soft proofing, gamut checks and device links
+   * - :doc:`../tutorial/03_color_science/index`
+     - OKLab, HSV, PQ and other spaces, color differences, white points, CIECAM02, CGATS measurement files
    * - :doc:`../tutorial/04_icc_authoring/index`
-     - custom spaces as ICC profiles, tone curves, device links and ink limits
+     - custom spaces and print CMYK presses as ICC profiles
    * - :doc:`../tutorial/05_colormaps/index`
      - perceptually uniform colormaps and color-vision checks

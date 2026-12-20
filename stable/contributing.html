@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.8.1</span>
+  <span class="sidebar-versions-label">0.8.2</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="search.html" role="search">
@@ -214,22 +214,24 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorial/01_basics/index.html">1 Basics</a><input aria-label="Toggle navigation of 1 Basics" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="tutorial/01_basics/01_conversions/index.html">1.1 Conversions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tutorial/01_basics/02_profiles/index.html">1.2 Profiles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial/01_basics/03_tone_curves/index.html">1.3 Tone curves</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorial/02_images/index.html">2 Images</a><input aria-label="Toggle navigation of 2 Images" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="tutorial/02_images/01_transforms/index.html">2.1 Transforms</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tutorial/02_images/02_proofing/index.html">2.2 Soft proofing and gamut checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial/02_images/03_device_links/index.html">2.3 Device links and options</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="tutorial/03_color_spaces/index.html">3 Color spaces</a><input aria-label="Toggle navigation of 3 Color spaces" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="tutorial/03_color_spaces/01_spaces/index.html">3.1 Spaces</a></li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial/03_color_spaces/02_colorimetry/index.html">3.2 Colorimetry</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="tutorial/03_color_science/index.html">3 Color science</a><input aria-label="Toggle navigation of 3 Color science" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="tutorial/03_color_science/01_spaces/index.html">3.1 Spaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial/03_color_science/02_colorimetry/index.html">3.2 Colorimetry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial/03_color_science/03_measurement/index.html">3.3 Measurement files</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorial/04_icc_authoring/index.html">4 ICC authoring</a><input aria-label="Toggle navigation of 4 ICC authoring" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="tutorial/04_icc_authoring/01_custom_spaces/index.html">4.1 Custom spaces as ICC profiles</a></li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial/04_icc_authoring/02_tone_curves/index.html">4.2 Tone curves</a></li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial/04_icc_authoring/03_device_links/index.html">4.3 Device links and options</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial/04_icc_authoring/02_print_cmyk/index.html">4.2 Print CMYK</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorial/05_colormaps/index.html">5 Colormaps</a><input aria-label="Toggle navigation of 5 Colormaps" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -247,13 +249,10 @@
 <li class="toctree-l1"><a class="reference internal" href="guides/colormaps.html">Colormaps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guides/cgats.html">Measurement files (CGATS / IT8)</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="explanation/formats.html">How arrays become pixel formats</a></li>
 <li class="toctree-l1"><a class="reference internal" href="explanation/architecture.html">Architecture</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
-<ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="reference/api.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.Profile.html">lcms2.Profile</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.Transform.html">lcms2.Transform</a></li>
@@ -275,6 +274,9 @@
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Contributing</a></li>
 </ul>
 
@@ -327,7 +329,7 @@ pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </s
 </div>
 <p>A C compiler is needed; see <a class="reference internal" href="start/installation.html"><span class="doc">Installation</span></a> for each platform. LittleCMS is vendored as a git submodule in
 <code class="docutils literal notranslate"><span class="pre">vendor/Little-CMS</span></code>; <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/dev.py</span> <span class="pre">lcms2</span> <span class="pre">update</span></code> moves it to the newest release. After changing C
-code in <code class="docutils literal notranslate"><span class="pre">lcms2/_ext</span></code>, rebuild with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span> <span class="pre">--no-build-isolation</span></code>.</p>
+code in <code class="docutils literal notranslate"><span class="pre">lcms2/_native</span></code>, rebuild with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span> <span class="pre">--no-build-isolation</span></code>.</p>
 </section>
 <section id="developer-commands">
 <h2>Developer commands<a class="headerlink" href="#developer-commands" title="Link to this heading">¶</a></h2>
@@ -363,7 +365,7 @@ code in <code class="docutils literal notranslate"><span class="pre">lcms2/_ext<
 <td><p>Moves <code class="docutils literal notranslate"><span class="pre">vendor/Little-CMS</span></code> to the newest LittleCMS release and reports API changes.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dev.py</span> <span class="pre">lcms2</span> <span class="pre">formats</span></code></p></td>
-<td><p>Regenerates <code class="docutils literal notranslate"><span class="pre">lcms2/_ext/formats_table.h</span></code> from <code class="docutils literal notranslate"><span class="pre">lcms2.h</span></code>.</p></td>
+<td><p>Regenerates <code class="docutils literal notranslate"><span class="pre">lcms2/_native/formats_table.h</span></code> from <code class="docutils literal notranslate"><span class="pre">lcms2.h</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -444,7 +446,7 @@ code in <code class="docutils literal notranslate"><span class="pre">lcms2/_ext<
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=65a547f8"></script>
+</div><script src="_static/documentation_options.js?v=4514dd13"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
