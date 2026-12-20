@@ -322,15 +322,43 @@
         <article role="main" id="furo-main-content">
           <section id="python-lcms2">
 <h1>python-lcms2<a class="headerlink" href="#python-lcms2" title="Link to this heading">¶</a></h1>
-<p>Color management for NumPy, built on <a class="reference external" href="https://github.com/mm2/Little-CMS">LittleCMS 2</a>.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">lcms2</span>
-
-<span class="n">p3</span>  <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="s2">"sRGB"</span><span class="p">,</span> <span class="s2">"Display P3"</span><span class="p">)</span>      <span class="c1"># uint8 in, uint8 out</span>
-<span class="n">lab</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="s2">"Lab"</span><span class="p">)</span>    <span class="c1"># float64 L*a*b*</span>
-<span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">(</span><span class="n">lab_a</span><span class="p">,</span> <span class="n">lab_b</span><span class="p">)</span>                          <span class="c1"># CIEDE2000, vectorized</span>
-<span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">spaces</span><span class="o">.</span><span class="n">oklab</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"oklab.icc"</span><span class="p">)</span>  <span class="c1"># an ICC profile of OKLab</span>
+<p>Color management for NumPy. Convert images between ICC profiles and color spaces in one call, measure color
+differences, build exact ICC profiles from your own NumPy color math, and make perceptually uniform colormaps,
+all backed by <a class="reference external" href="https://github.com/mm2/Little-CMS">LittleCMS 2</a>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>python-lcms2
 </pre></div>
 </div>
+<p>Wheels for Windows, Linux and macOS on Python 3.10 and later, including free-threaded 3.14t and 3.15t, PyPy 3.11
+and Pyodide 314+. NumPy is the only dependency.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lcms2</span>
+
+<span class="n">img</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">480</span><span class="p">,</span> <span class="mi">640</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>               <span class="c1"># any (H, W, 3) uint8 image, e.g. from Pillow</span>
+
+<span class="n">p3</span>  <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="s2">"sRGB"</span><span class="p">,</span> <span class="s2">"Display P3"</span><span class="p">)</span>        <span class="c1"># uint8 in, uint8 out</span>
+<span class="n">lab</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="s2">"Lab"</span><span class="p">)</span>     <span class="c1"># float64 L*a*b*</span>
+
+<span class="n">red</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">convert</span><span class="p">([</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="s2">"sRGB"</span><span class="p">,</span> <span class="s2">"Lab"</span><span class="p">,</span> <span class="n">intent</span><span class="o">=</span><span class="s2">"relative"</span><span class="p">)</span>
+<span class="c1"># array([54.29, 80.81, 69.89])</span>
+<span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">(</span><span class="n">red</span><span class="p">,</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">convert</span><span class="p">([</span><span class="mi">250</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="s2">"sRGB"</span><span class="p">,</span> <span class="s2">"Lab"</span><span class="p">,</span> <span class="n">intent</span><span class="o">=</span><span class="s2">"relative"</span><span class="p">))</span>
+<span class="c1"># 0.96  (CIEDE2000, vectorized)</span>
+
+<span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">spaces</span><span class="o">.</span><span class="n">oklab</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"oklab.icc"</span><span class="p">)</span>   <span class="c1"># an ICC profile of OKLab</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="_images/readme_colormap.png"><img alt="A heatmap in a built-in colormap and its deuteranopia preview" class="align-center" src="_images/readme_colormap.png" style="width: 560px;" />
+</a>
+<p>What you get:</p>
+<ul class="simple">
+<li><p><strong>One-call conversion</strong>: pixel formats come from the array’s dtype and shape; alpha is carried through.</p></li>
+<li><p><strong>Profiles</strong>: 26 built-ins (sRGB, Display P3, Adobe RGB, Rec.2020, CMYK presses, …), ICC files and bytes; read
+and edit header, text and tags.</p></li>
+<li><p><strong>Transforms</strong>: rendering intents, black-point compensation, soft proofing with gamut check, chains, device links.</p></li>
+<li><p><strong>Color spaces</strong>: OKLab, OKLCh, HSV, Rec.2100 PQ/HLG, … as NumPy functions, mixed freely with ICC profiles.</p></li>
+<li><p><strong>ICC authoring</strong>: turn your own NumPy <code class="docutils literal notranslate"><span class="pre">to_xyz</span></code>/<code class="docutils literal notranslate"><span class="pre">from_xyz</span></code> into an exact ICC v4/v5 profile.</p></li>
+<li><p><strong>Colorimetry</strong>: ΔE 76/94/2000/CMC, CIECAM02, white points and color temperature.</p></li>
+<li><p><strong>Colormaps</strong>: perceptually uniform, gamut-mapped, with color-vision-deficiency previews and matplotlib export.</p></li>
+</ul>
 <p>New here? Start with <a class="reference internal" href="start/installation.html"><span class="doc">Installation</span></a> and <a class="reference internal" href="start/quickstart.html"><span class="doc">Quickstart</span></a>, then the <a class="reference internal" href="tutorial/index.html"><span class="doc">tutorial</span></a>.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
@@ -377,6 +405,10 @@
 </tbody>
 </table>
 </div>
+<p>Links: <a class="reference external" href="https://pypi.org/project/python-lcms2/">PyPI</a> ·
+<a class="reference external" href="https://github.com/wzjoriv/python-lcms2">Source</a> ·
+<a class="reference external" href="https://github.com/wzjoriv/python-lcms2/issues">Issues</a> ·
+<a class="reference external" href="https://github.com/wzjoriv/python-lcms2/releases">Releases</a></p>
 <div class="toctree-wrapper compound">
 </div>
 <div class="toctree-wrapper compound">
