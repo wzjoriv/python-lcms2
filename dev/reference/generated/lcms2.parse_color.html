@@ -332,7 +332,9 @@
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>value</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>sequence</em><em> or </em><em>ndarray</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;#rgb&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;#rgba&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;#rrggbb&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;#rrggbbaa&quot;</span></code>, a CSS4 colour name
 (case-insensitive), <code class="docutils literal notranslate"><span class="pre">&quot;rgb(...)&quot;</span></code> / <code class="docutils literal notranslate"><span class="pre">&quot;rgba(...)&quot;</span></code> (numbers 0..255 or
-percentages), or 3 or 4 numbers: floats in 0..1, or integers in 0..255.</p>
+percentages), or 3 or 4 numbers. The scale follows the type, never the values:
+floats are 0..1 and integers are 0..255, so <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">0,</span> <span class="pre">0)</span></code> is nearly black
+and <code class="docutils literal notranslate"><span class="pre">(1.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0)</span></code> is red.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><em>ndarray, shape (3,) or (4,)</em> – Floats in 0..1; the fourth entry, when present, is alpha.</p>
@@ -342,7 +344,7 @@ percentages), or 3 or 4 numbers: floats in 0..1, or integers in 0..255.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2._parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_color</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_color</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">parse_color</span><span class="p">(</span><span class="s2">"#ff8000"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="go">array([1.   , 0.502, 0.   ])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">parse_color</span><span class="p">(</span><span class="s2">"RebeccaPurple"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>

@@ -360,7 +360,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import numpy as np</span>
-<span class="sd">    &gt;&gt;&gt; from lcms2._curves import ToneCurve</span>
+<span class="sd">    &gt;&gt;&gt; from lcms2 import ToneCurve</span>
 <span class="sd">    &gt;&gt;&gt; g = ToneCurve.gamma(2.0)</span>
 <span class="sd">    &gt;&gt;&gt; g(np.array([0.0, 0.5, 1.0])).round(4).tolist()</span>
 <span class="sd">    [0.0, 0.25, 1.0]</span>
@@ -406,7 +406,7 @@
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2._curves import ToneCurve</span>
+<span class="sd">        &gt;&gt;&gt; from lcms2 import ToneCurve</span>
 <span class="sd">        &gt;&gt;&gt; round(float(ToneCurve.gamma(2.2)(0.5)), 4)</span>
 <span class="sd">        0.2176</span>
 <span class="sd">        """</span>
@@ -444,7 +444,7 @@
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2._curves import ToneCurve</span>
+<span class="sd">        &gt;&gt;&gt; from lcms2 import ToneCurve</span>
 <span class="sd">        &gt;&gt;&gt; ToneCurve.parametric(1, [2.0])(0.5)</span>
 <span class="sd">        np.float64(0.25)</span>
 <span class="sd">        """</span>
@@ -493,7 +493,7 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; import numpy as np</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2._curves import ToneCurve</span>
+<span class="sd">        &gt;&gt;&gt; from lcms2 import ToneCurve</span>
 <span class="sd">        &gt;&gt;&gt; ToneCurve.tabulated(np.array([0.0, 0.25, 1.0]))(0.5)</span>
 <span class="sd">        np.float64(0.25)</span>
 <span class="sd">        """</span>
@@ -517,7 +517,7 @@
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2._curves import ToneCurve</span>
+<span class="sd">        &gt;&gt;&gt; from lcms2 import ToneCurve</span>
 <span class="sd">        &gt;&gt;&gt; round(float(ToneCurve.srgb()(0.5)), 4)</span>
 <span class="sd">        0.214</span>
 <span class="sd">        """</span>
@@ -541,7 +541,7 @@
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2._curves import ToneCurve</span>
+<span class="sd">        &gt;&gt;&gt; from lcms2 import ToneCurve</span>
 <span class="sd">        &gt;&gt;&gt; round(float(ToneCurve.rec709()(1.0)), 4)</span>
 <span class="sd">        1.0</span>
 <span class="sd">        """</span>
@@ -565,7 +565,7 @@
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2._curves import ToneCurve</span>
+<span class="sd">        &gt;&gt;&gt; from lcms2 import ToneCurve</span>
 <span class="sd">        &gt;&gt;&gt; ToneCurve.linear().is_linear</span>
 <span class="sd">        True</span>
 <span class="sd">        """</span>
@@ -601,7 +601,7 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; import numpy as np</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2._curves import ToneCurve</span>
+<span class="sd">        &gt;&gt;&gt; from lcms2 import ToneCurve</span>
 <span class="sd">        &gt;&gt;&gt; ToneCurve.gamma(2.0)(np.array([[0.0, 1.0], [0.5, 0.5]])).shape</span>
 <span class="sd">        (2, 2)</span>
 <span class="sd">        """</span>
@@ -639,7 +639,7 @@
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2._curves import ToneCurve</span>
+<span class="sd">        &gt;&gt;&gt; from lcms2 import ToneCurve</span>
 <span class="sd">        &gt;&gt;&gt; round(float(ToneCurve.gamma(2.0).inverse()(0.25)), 4)</span>
 <span class="sd">        0.5</span>
 <span class="sd">        """</span>
@@ -673,7 +673,7 @@
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2._curves import ToneCurve</span>
+<span class="sd">        &gt;&gt;&gt; from lcms2 import ToneCurve</span>
 <span class="sd">        &gt;&gt;&gt; round(float(ToneCurve.gamma(2.0).join(ToneCurve.gamma(2.0))(0.3)), 3)</span>
 <span class="sd">        0.3</span>
 <span class="sd">        """</span>
@@ -708,7 +708,7 @@
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2._curves import ToneCurve</span>
+<span class="sd">        &gt;&gt;&gt; from lcms2 import ToneCurve</span>
 <span class="sd">        &gt;&gt;&gt; c = ToneCurve.gamma(2.0).then(ToneCurve.gamma(1.5))</span>
 <span class="sd">        &gt;&gt;&gt; round(float(c(0.5)), 3)</span>
 <span class="sd">        0.125</span>
@@ -747,7 +747,7 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; import numpy as np</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2._curves import ToneCurve</span>
+<span class="sd">        &gt;&gt;&gt; from lcms2 import ToneCurve</span>
 <span class="sd">        &gt;&gt;&gt; table = (np.linspace(0, 1, 64) ** 2.2 * 65535).astype(np.uint16)</span>
 <span class="sd">        &gt;&gt;&gt; ToneCurve.tabulated(table).smooth(1.0).is_monotonic</span>
 <span class="sd">        True</span>
@@ -771,7 +771,7 @@
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2._curves import ToneCurve</span>
+<span class="sd">        &gt;&gt;&gt; from lcms2 import ToneCurve</span>
 <span class="sd">        &gt;&gt;&gt; c = ToneCurve.gamma(2.0)</span>
 <span class="sd">        &gt;&gt;&gt; c.copy() is c</span>
 <span class="sd">        False</span>
@@ -807,7 +807,7 @@
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2._curves import ToneCurve</span>
+<span class="sd">        &gt;&gt;&gt; from lcms2 import ToneCurve</span>
 <span class="sd">        &gt;&gt;&gt; round(ToneCurve.gamma(2.2).estimate_gamma(), 1)</span>
 <span class="sd">        2.2</span>
 <span class="sd">        """</span>
