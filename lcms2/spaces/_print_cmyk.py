@@ -60,7 +60,8 @@ class PrintCMYKSpace(ColorSpace):
     tvi : sequence of float, optional
         Tone value increase at 50 % for C, M, Y and K, in percent. Defaults to the condition's.
     yule_nielsen : float, optional
-        Yule-Nielsen factor n (1 is Murray-Davies). Defaults to 1.0.
+        Yule-Nielsen factor n (1 is Murray-Davies); higher for papers that scatter more light
+        under the dots. Defaults to the condition's (1.5 coated, 2 uncoated).
     **kwargs
         Passed to `ColorSpace`.
 
@@ -104,7 +105,7 @@ class PrintCMYKSpace(ColorSpace):
         black_start: float | None = None,
         black_max: float | None = None,
         tvi: Sequence[float] | None = None,
-        yule_nielsen: float = 1.0,
+        yule_nielsen: float | None = None,
         **kwargs: Any,
     ):
         if condition not in CMYK_SPACES:
@@ -121,6 +122,7 @@ class PrintCMYKSpace(ColorSpace):
         self.black_start = float(base["black_start"] if black_start is None else black_start)
         self.black_max = float(base["black_max"] if black_max is None else black_max)
         self.tvi = tuple(float(v) for v in (base["tvi"] if tvi is None else tvi))
+        self.yule_nielsen = float(base["yule_nielsen"] if yule_nielsen is None else yule_nielsen)
         if not 0.0 <= self.gcr <= 1.0:
             raise ValueError(f"gcr must be in 0..1, got {self.gcr}")
         if not 100.0 <= self.tac <= 400.0:
@@ -132,7 +134,7 @@ class PrintCMYKSpace(ColorSpace):
         self.model = PressModel(
             prim,
             self.tvi,
-            yule_nielsen,
+            self.yule_nielsen,
             self.tac / INK_PERCENT,
             self.gcr,
             self.black_start / INK_PERCENT,
