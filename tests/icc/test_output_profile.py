@@ -136,3 +136,52 @@ def test_perceptual_chroma_grows_toward_the_primary(name, colour):
     ramp = 1.0 - np.linspace(0, 1, 33)[:, None] * (1.0 - np.array(colour))
     chroma = _chroma(lcms2.Profile(name), ramp, "perceptual")
     assert chroma[-1] > chroma.max() - 1.0
+
+
+_PALE_BLUE = np.array([0.8, 0.8, 1.0])
+_IN_GAMUT_INK = np.array(
+    [[40.0, 30, 20, 10], [10, 40, 60, 0], [0, 50, 50, 20], [30, 30, 30, 0], [20, 60, 0, 10]]
+)
+_PRIMARIES = np.array([[1.0, 0, 0], [0, 1, 0], [0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 0]])
+
+
+def _printed_lab(profile, rgb, intent):
+    return lcms2.Transform(profile, "Lab", intent="relative")(
+        lcms2.Transform("sRGB", profile, intent=intent)(rgb)
+    )
+
+
+@pytest.mark.parametrize("name", ["Coated CMYK", "Uncoated CMYK"])
+@pytest.mark.parametrize(("intent", "loss"), [("perceptual", 5.5), ("relative", 6.2)])
+def test_pale_colours_keep_their_lightness(name, intent, loss):
+    source = lcms2.Transform("sRGB", "Lab", intent="relative")(_PALE_BLUE)
+    printed = _printed_lab(lcms2.Profile(name), _PALE_BLUE, intent)
+    assert source[0] - loss < printed[0] < source[0]
+    assert np.hypot(*printed[1:]) < np.hypot(*source[1:])
+
+
+@pytest.mark.parametrize("name", ["Coated CMYK", "Uncoated CMYK"])
+def test_in_gamut_colours_are_unchanged(name):
+    p = lcms2.Profile(name)
+    lab = lcms2.Transform(p, "Lab", intent="relative")(_IN_GAMUT_INK)
+    back = lcms2.Transform(p, "Lab", intent="relative")(lcms2.Transform("Lab", p, intent="relative")(lab))
+    assert delta_e(lab, back, "76").max() < 0.5
+
+
+@pytest.mark.parametrize("name", ["Coated CMYK", "Uncoated CMYK"])
+@pytest.mark.parametrize("intent", ["perceptual", "relative"])
+def test_ramps_from_white_darken_steadily(name, intent):
+    steps = np.linspace(0, 1, 33)[:, None, None]
+    ramps = 1.0 - steps * (1.0 - _PRIMARIES)
+    lab = _printed_lab(lcms2.Profile(name), ramps.reshape(-1, 3), intent).reshape(ramps.shape)
+    chroma = np.hypot(lab[..., 1], lab[..., 2])
+    assert np.diff(lab[..., 0], axis=0).max() < 0.75
+    assert (chroma[-1] > chroma.max(axis=0) - 1.5).all()
+
+
+@pytest.mark.parametrize("name", ["Coated CMYK", "Uncoated CMYK"])
+@pytest.mark.parametrize("intent", ["perceptual", "relative"])
+def test_ramps_from_black_lighten_steadily(name, intent):
+    ramps = np.linspace(0, 1, 64)[:, None, None] * np.vstack([_PRIMARIES, np.ones(3)])
+    lab = _printed_lab(lcms2.Profile(name), ramps.reshape(-1, 3), intent).reshape(ramps.shape)
+    assert np.diff(lab[..., 0], axis=0).min() > -0.75

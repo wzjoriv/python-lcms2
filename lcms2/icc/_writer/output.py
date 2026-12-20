@@ -37,6 +37,10 @@ _LIGHTNESS_WEIGHT = 0.5
 _HUE_SLACK = 3
 _HUES = 72
 _LIGHTNESS = 41
+_OUT_OF_GAMUT = 0.5
+_PALE_WEIGHT = 4.0
+_PALE_EXCESS = (15.0, 40.0)
+_PALE_ABOVE_CUSP = 1.0
 
 
 class _NeutralAxis:
@@ -145,29 +149,68 @@ class _GamutMap:
             lo, hi = np.where(inside, mid, lo), np.where(inside, hi, mid)
         return lo
 
-    def __call__(self, lab: np.ndarray) -> np.ndarray:
-        """Compress toward a grey up to the cusp, turning hue toward the nearby hue that prints most chroma.
+    def paleness(self, lightness: np.ndarray, chroma: np.ndarray, hue: np.ndarray) -> np.ndarray:
+        """How pale a colour is, 0..1: lighter than the cusp and little outside the boundary.
 
-        The grey is a soft choice among several up to the cusp lightness, favouring the one that
-        lands closest to the colour, a lightness miss counting half a chroma miss. The boundary at
-        each hue is the widest within a few degrees; the more a colour is compressed, the further
-        its hue turns toward where it was found.
+        1 up to the first of `_PALE_EXCESS` chroma units outside the boundary, falling to 0 at
+        the second, and scaled by the lightness above the cusp over `_PALE_ABOVE_CUSP` of the
+        range from the cusp to white.
+        """
+        lo, hi = _PALE_EXCESS
+        cusp = self.cusp_lightness(hue)
+        near = np.clip((hi - chroma + self.boundary(lightness, hue)) / (hi - lo), 0.0, 1.0)
+        return near * np.clip((lightness - cusp) / (_PALE_ABOVE_CUSP * (100.0 - cusp)), 0.0, 1.0)
+
+    def _anchor(
+        self, lightness: np.ndarray, chroma: np.ndarray, hue: np.ndarray, weight: float
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Soft choice of a grey to fit a colour toward, and the fit toward it.
+
+        The greys run from near black up to the cusp, each scored by how far the colour moves to
+        reach the boundary toward it, a lightness miss counting `weight` times a chroma miss.
+        With `paleness` the greys reach up to the colour's own lightness and the weight rises to
+        `_PALE_WEIGHT`, so pale colours keep their lightness and give up chroma.
+        """
+        pale = self.paleness(lightness, chroma, hue)
+        cusp = self.cusp_lightness(hue)
+        low = _ANCHOR_LOW * cusp
+        top = cusp + pale * np.maximum(lightness - cusp, 0.0)
+        anchors = low + np.multiply.outer(np.linspace(0.0, 1.0, _ANCHORS), top - low)
+        fits = np.minimum(
+            self._fit(*np.broadcast_arrays(lightness, chroma, hue, anchors), _SEARCH_STEPS), 1.0
+        )
+        weight = weight + (_PALE_WEIGHT - weight) * pale
+        miss = (1.0 - fits) * np.hypot(weight * (lightness - anchors), chroma)
+        score = np.exp(-(miss - miss.min(axis=0)) / _ANCHOR_SOFTNESS)
+        anchor = (score * anchors).sum(axis=0) / score.sum(axis=0)
+        return anchor, self._fit(lightness, chroma, hue, anchor)
+
+    def clip(self, lab: np.ndarray) -> np.ndarray:
+        """Clip onto the boundary at constant hue, toward a grey chosen as in `_anchor` (weight 1)."""
+        lch = lab_to_lch(lab)
+        lightness, chroma, hue = np.clip(lch[..., 0], self.black, 100.0), lch[..., 1], lch[..., 2]
+        anchor, fit = self._anchor(lightness, chroma, hue, 1.0)
+        scale = np.minimum(fit, 1.0)
+        return lch_to_lab(np.stack([anchor + scale * (lightness - anchor), scale * chroma, hue], axis=-1))
+
+    def __call__(self, lab: np.ndarray) -> np.ndarray:
+        """Compress toward a grey, turning hue toward the nearby hue that prints most chroma.
+
+        The grey is a soft choice (see `_anchor`), a lightness miss counting half a chroma miss
+        unless the colour is pale. The boundary at each hue is the widest within a few degrees;
+        the more a colour that is not pale is compressed, the further its hue turns toward
+        where it was found.
         """
         lch = lab_to_lch(lab)
         lightness, chroma, hue = self.to_device_lightness(lch[..., 0]), lch[..., 1], lch[..., 2]
         anchor = _ANCHOR * self.cusp_lightness(hue)
         fit = self._fit(lightness, chroma, hue, anchor, _SEARCH_STEPS)
         out = fit < 1.0 / _KNEE
-        lo, co, ho = lightness[out], chroma[out], hue[out]
-        anchors = np.multiply.outer(np.linspace(_ANCHOR_LOW, 1.0, _ANCHORS), self.cusp_lightness(ho))
-        fits = np.minimum(self._fit(*np.broadcast_arrays(lo, co, ho, anchors), _SEARCH_STEPS), 1.0)
-        miss = (1.0 - fits) * np.hypot(_LIGHTNESS_WEIGHT * (lo - anchors), co)
-        weight = np.exp(-(miss - miss.min(axis=0)) / _ANCHOR_SOFTNESS)
-        anchor[out] = (weight * anchors).sum(axis=0) / weight.sum(axis=0)
-        fit[out] = self._fit(lo, co, ho, anchor[out])
+        anchor[out], fit[out] = self._anchor(lightness[out], chroma[out], hue[out], _LIGHTNESS_WEIGHT)
+        turn = 1.0 - self.paleness(lightness, chroma, hue)
         scale = _soft_clip(np.ones_like(chroma), fit, _KNEE)
         lightness = anchor + scale * (lightness - anchor)
-        hue = hue + (1.0 - scale) * self._sample(self.drift, lightness, hue)
+        hue = hue + turn * (1.0 - scale) * self._sample(self.drift, lightness, hue)
         return lch_to_lab(np.stack([lightness, scale * chroma, hue], axis=-1))
 
 
@@ -185,8 +228,9 @@ def write_output_profile(
 
     The space's `to_xyz`/`from_xyz` are taken as media-relative colorimetry, with `from_xyz`
     clipping into the gamut (as a separation does). A2B1/B2A1 hold them sampled over a Lab
-    PCS; the perceptual (and saturation) tables map the PCS lightness range onto the device's
-    and compress chroma smoothly into the device gamut.
+    PCS, except that pale colours outside the gamut are clipped at constant hue keeping their
+    lightness; the perceptual (and saturation) tables map the PCS lightness range onto the
+    device's and compress chroma smoothly into the device gamut.
 
     Parameters
     ----------
@@ -243,6 +287,12 @@ def write_output_profile(
 
     ref_black = 0.0 if legacy else float(xyz_to_lab(PRM_BLACK)[0])
     gamut = _GamutMap(fwd, sep, ref_black)
+    flat, targets = b2a1.reshape(-1, n), nodes.reshape(-1, 3)
+    out = np.flatnonzero(np.linalg.norm(fwd(flat) - targets, axis=-1) > _OUT_OF_GAMUT)
+    lch = lab_to_lch(targets[out])
+    pale = gamut.paleness(np.clip(lch[:, 0], gamut.black, 100.0), lch[:, 1], lch[:, 2])
+    out, pale = out[pale > 0.0], pale[pale > 0.0, None]
+    flat[out] = (1.0 - pale) * flat[out] + pale * sep(gamut.clip(targets[out]))
     b2a0 = sep(gamut(nodes))
 
     a2b1 = fwd(grid_points([(0.0, 1.0)] * n, a2b_grid).reshape(-1, n))
