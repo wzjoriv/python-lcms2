@@ -1,8 +1,11 @@
 """Color difference tests, including the Sharma, Wu & Dalal (2005) CIEDE2000 data set."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
+import lcms2
 from lcms2.colorimetry import delta_e
 
 # L1 a1 b1 L2 a2 b2 dE00 -- Table 1 of Sharma, Wu and Dalal, "The CIEDE2000 color-difference
@@ -106,3 +109,16 @@ def test_errors():
         delta_e([0, 0, 0], [0, 0, 0], method="2000", l=1)
     with pytest.raises(TypeError, match="takes no parameters"):
         delta_e([0, 0, 0], [0, 0, 0], method="76", Kl=1)
+
+
+def test_stub_declares_method_as_int():
+    import ast
+
+    stub = Path(lcms2.__file__).with_name("_lcms2.pyi")
+    node = next(
+        n
+        for n in ast.parse(stub.read_text(encoding="utf8")).body
+        if isinstance(n, ast.FunctionDef) and n.name == "delta_e"
+    )
+    annotations = {a.arg: ast.unparse(a.annotation) for a in node.args.args}
+    assert annotations["method"] == "int"

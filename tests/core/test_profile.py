@@ -215,3 +215,9 @@ def test_cmyk_builtin_bytes_are_stable(name):
     data = p.to_bytes()
     lcms2.Transform(p, "sRGB").apply(np.array([[100.0, 0.0, 0.0, 100.0]]))
     assert p.to_bytes() is data and p.description == name
+
+
+def test_profile_trc_returns_tone_curves():
+    trc = lcms2.Profile("sRGB").trc
+    assert trc
+    assert all(isinstance(c, lcms2.ToneCurve) for c in trc.values())
