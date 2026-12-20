@@ -50,8 +50,9 @@ Chains
 ------
 
 A list of profiles makes one multi-profile transform. Profiles in the middle must be abstract profiles
-(``Profile.abstract``); an RGB display profile there fails with "Wrong output color space", and a device link
-(``Profile.linearization``, ``Profile.ink_limiting``) cannot join a chain. Per-profile ``intent``, ``bpc`` and
+(``Profile.abstract``); an RGB display profile there fails with "Wrong output color space". A device link
+(``Profile.linearization``, ``Profile.ink_limiting``, a ``.cube`` LUT) can start a chain, its output going
+into the next profile as device values. Per-profile ``intent``, ``bpc`` and
 ``adaptation`` lists need one value per profile and build an extended transform.
 
 .. code-block:: python
@@ -66,6 +67,32 @@ Device links
 .. code-block:: python
 
    link = t.to_device_link()        # a Profile; save and use it in any CMS
+   lcms2.Transform(link)(img)       # a device link alone is a complete transform
+
+Transforms through a device link keep its white (``NOWHITEONWHITEFIXUP`` is added), so a look that tints
+white is applied as written.
+
+3D LUTs (.cube)
+~~~~~~~~~~~~~~~
+
+Color grading "looks" from video and photo tools come as ``.cube`` files. ``Profile("look.cube")`` (or
+``Profile.from_cube(path_or_bytes)``) reads one as an RGB device link, so applying it is one call, and it
+can be followed by a conversion or saved as ICC:
+
+.. code-block:: python
+
+   graded = lcms2.Transform("look.cube")(img)                         # uint8, uint16 or float RGB
+   on_p3 = lcms2.Transform(["look.cube", "sRGB", "Display P3"])(img)  # look graded in sRGB, shown on P3
+   lcms2.Profile("look.cube").save("look.icc")
+
+``LUT_3D_SIZE`` up to 65, ``LUT_1D_SIZE`` shapers, ``DOMAIN_MIN``/``DOMAIN_MAX`` and ``TITLE`` (which becomes
+the description) are read; the grid is stored with 16-bit precision and outputs outside 0..1 are clipped.
+The other way, ``Transform.to_cube(path, size=33)`` samples any RGB to RGB transform into a ``.cube`` file
+(or returns the text without a path):
+
+.. code-block:: python
+
+   lcms2.Transform("Display P3", "sRGB", intent="perceptual").to_cube("p3-to-srgb.cube", size=33)
 
 Explicit formats
 ----------------

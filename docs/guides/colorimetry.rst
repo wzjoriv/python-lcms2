@@ -81,3 +81,18 @@ Tone curves
 :class:`lcms2.ToneCurve` wraps LittleCMS curves: ``ToneCurve.gamma(2.2)``, ``ToneCurve.parametric(type, params)`` (the number of parameters depends on the type; ``ToneCurve.parametric(1, [2.2])`` is a pure gamma),
 ``ToneCurve.tabulated(values)``, ``ToneCurve.srgb()``. Call a curve on an array to evaluate it; ``inverse()``,
 ``estimate_gamma()``, ``is_monotonic``, ``table``.
+
+``ToneCurve.segmented(segments)`` joins pieces, each a :class:`lcms2.CurveSegment` covering ``start < x <= end``:
+parametric (``type``, ``params``) or sampled (``samples`` evenly spaced over the piece). ``curve.segments``
+reads them back, and a gamma or parametric curve is one open segment.
+
+.. code-block:: python
+
+   >>> import math
+   >>> from lcms2 import CurveSegment, ToneCurve
+   >>> toe_and_power = ToneCurve.segmented([
+   ...     CurveSegment(-math.inf, 0.04045, type=6, params=[1.0, 1 / 12.92, 0.0, 0.0]),
+   ...     CurveSegment(0.04045, math.inf, type=6, params=[2.4, 1 / 1.055, 0.055 / 1.055, 0.0]),
+   ... ])                                                # the sRGB curve, piece by piece
+   >>> [s.type for s in toe_and_power.segments]
+   [6, 6]

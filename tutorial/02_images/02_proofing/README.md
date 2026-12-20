@@ -21,12 +21,12 @@ print(lcms2.Transform("sRGB", press, intent="relative", bpc=True)(colors))
 ```
 
 ```text
-[[106 174  60]
- [228  41  37]
+[[112 181  57]
+ [230  48  37]
  [128 128 128]]
-[[176   0 255   0]
- [  0 252 255   0]
- [ 99  65  69  81]]
+[[167   0 255   0]
+ [  0 248 254   0]
+ [103  72  74  81]]
 ```
 
 `Profile.cmyk` builds a press with your own total ink limit (`tac`) and black generation (`gcr`).
@@ -40,8 +40,8 @@ print(lcms2.Transform("sRGB", press, preserve_black=True)(np.array([[0, 0, 0]], 
 ```
 
 ```text
-[[ 0.   0.   0.  65.1]
- [68.6 68.7 47.7 95. ]] [ 65.1 280. ]
+[[ 0.   0.   0.  65.3]
+ [69.4 70.7 44.9 95. ]] [ 65.3 280. ]
 [[  0   0   0 255]]
 ```
 
@@ -64,7 +64,7 @@ plt.show()
 ```
 
 ```text
-(533, 800, 3) out of gamut: 0.191
+(533, 800, 3) out of gamut: 0.207
 ```
 
 <p align="center"><img src="outputs/07-1.png" alt="Figure 1 of Soft proofing and gamut checks" width="480"></p>

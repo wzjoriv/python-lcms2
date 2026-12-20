@@ -131,6 +131,25 @@ def profile_named_colors(
 ) -> list[tuple[str, str, str, tuple[int, int, int], tuple[int, ...]]] | None:
     """Named colours as (name, prefix, suffix, pcs, colorants), or None without a ncl2 tag."""
 
+# profile_meta.c
+def profile_from_cube(path: Any, /) -> Handle:
+    """RGB device link from a .cube 3D LUT file."""
+
+def profile_detect_gamma(profile: Any, precision: float) -> float:
+    """Gamma of an RGB profile's neutral axis."""
+
+def profile_read_dict(profile: Any, /) -> list[tuple[str, str]]:
+    """Entries of the 'meta' dictionary tag."""
+
+def profile_write_dict(profile: Any, items: Any) -> None:
+    """Replace the 'meta' tag (removed when items is empty)."""
+
+def profile_get_translations(profile: Any, sig: str) -> list[tuple[str, str, str]]:
+    """(language, country, text) of every translation of a text tag."""
+
+def profile_set_translations(profile: Any, sig: str, items: Any) -> None:
+    """Write a text tag from (language, country, text) items."""
+
 # transform.c
 def transform_create(src: Any, dst: Any, in_fmt: int, out_fmt: int, intent: int, flags: int) -> Handle:
     """Create a transform."""
@@ -211,6 +230,12 @@ def curve_info(curve: Any, /) -> dict[str, Any]:
 def curve_estimate_gamma(curve: Any, precision: float = 0.01) -> float:
     """Estimate the gamma of the curve."""
 
+def curve_segmented(segments: Any, /) -> Handle:
+    """Build a curve from (start, end, type, params) segments; type 0 takes float samples spanning the segment."""
+
+def curve_segments(curve: Any, /) -> list[tuple[float, float, int, Any]]:
+    """The (start, end, type, params) segments of the curve (empty for tabulated curves)."""
+
 # Colorimetry
 def delta_e(
     lab1: Any, lab2: Any, method: int, p0: float = 1.0, p1: float = 1.0, p2: float = 1.0
@@ -276,3 +301,10 @@ def it8_get_cell(it8: Any, row: int, col: int) -> str | None:
 
 def it8_set_cell(it8: Any, row: int, col: int, value: Any) -> None:
     """Set a cell from text."""
+
+# Gamut boundary descriptors
+def gamut_new(lab: Any, /) -> Handle:
+    """Gamut boundary descriptor of (..., 3) Lab points."""
+
+def gamut_contains(gamut: Any, lab: Any) -> NDArray[Any]:
+    """Boolean array: which (..., 3) Lab points are inside."""

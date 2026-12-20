@@ -13,6 +13,7 @@ from numpy.typing import DTypeLike
 
 from . import _lcms2
 from ._builtins import builtin_names, create_builtin, lookup_builtin
+from ._cube import is_cube_data, open_cube
 from ._deprecation import warn_deprecated
 from ._errors import UnknownProfileError
 from ._names import unknown_name
@@ -35,8 +36,9 @@ class Profile(ProfileBuilders, ProfileData, ProfileHeader):
     ----------
     source : str, os.PathLike, bytes, Profile, colour space or None
         A built-in name (case-insensitive, lenient: ``"adobe rgb"``, ``"display p3"``, ``"prophoto"``;
-        see :meth:`names`), a path to an ``.icc``/``.icm`` file, raw profile bytes, an object with
-        ``to_icc_profile()`` (a ``ColorSpace``) or None for the NULL profile.
+        see :meth:`names`), a path to an ``.icc``/``.icm`` file or a ``.cube`` 3D LUT (see
+        :meth:`from_cube`), raw profile bytes, an object with ``to_icc_profile()`` (a
+        ``ColorSpace``) or None for the NULL profile.
     white_point : str or sequence of float, optional
         For ``"Lab"`` only: illuminant name (``"D65"``) or xyY of the Lab white (D50 by default).
     degrees : {2, 10}, optional
@@ -101,12 +103,13 @@ class Profile(ProfileBuilders, ProfileData, ProfileHeader):
     def load(cls, path: str | os.PathLike[str]) -> Profile:
         """Read a profile file (any path, including non-ASCII ones on Windows).
 
-        :meth:`open` is the same method under its earlier name.
+        A ``.cube`` 3D LUT (recognised by its extension or its content) becomes an RGB device
+        link, as with :meth:`from_cube`. :meth:`open` is the same method under its earlier name.
 
         Parameters
         ----------
         path : str or os.PathLike
-            Path of the ``.icc``/``.icm`` file.
+            Path of the ``.icc``/``.icm`` or ``.cube`` file.
 
         Returns
         -------
@@ -118,11 +121,12 @@ class Profile(ProfileBuilders, ProfileData, ProfileHeader):
         FileNotFoundError
             If the file does not exist.
         CMSError
-            If the file is not a valid ICC profile.
+            If the file is not a valid ICC profile or ``.cube`` LUT.
 
         See Also
         --------
         Profile.save : Write a profile to a file.
+        Profile.from_cube : Read a ``.cube`` LUT from a path or from memory.
 
         Examples
         --------
@@ -133,7 +137,54 @@ class Profile(ProfileBuilders, ProfileData, ProfileHeader):
         <ColorSpaceSignature.RGB: 'RGB'>
         """
         with open(path, "rb") as f:
-            return cls.from_bytes(f.read())
+            data = f.read()
+        if os.fspath(path).lower().endswith(".cube") or is_cube_data(data):
+            return cls._from_handle(open_cube(path))
+        return cls.from_bytes(data)
+
+    @classmethod
+    def from_cube(cls, source: str | os.PathLike[str] | bytes | bytearray | memoryview) -> Profile:
+        """An RGB device link from a ``.cube`` 3D LUT (a colour grading "look").
+
+        The LUT's ``TITLE`` becomes the :attr:`description`. Apply it with
+        ``lcms2.Transform(profile)(image)``, follow it with a conversion as in
+        ``lcms2.Transform([lut, "sRGB", "Display P3"])`` (the look is graded in sRGB, the result
+        shown on a P3 display), or save it as an ICC device link.
+        ``Profile("look.cube")`` and :meth:`load` read ``.cube`` files too.
+
+        Parameters
+        ----------
+        source : str, os.PathLike, bytes, bytearray or memoryview
+            Path of the ``.cube`` file, or its content as bytes. ``LUT_3D_SIZE`` (2 to 65),
+            ``LUT_1D_SIZE`` shapers, ``DOMAIN_MIN``/``DOMAIN_MAX`` and ``TITLE`` are supported.
+
+        Returns
+        -------
+        Profile
+            A version 4.4 RGB to RGB device link. The grid is stored with 16-bit precision, and
+            output values outside 0..1 are clipped.
+
+        Raises
+        ------
+        FileNotFoundError
+            If the path does not exist.
+        CMSError
+            If the content is not a valid ``.cube`` LUT.
+
+        See Also
+        --------
+        Transform.to_cube : Write a transform as a ``.cube`` LUT.
+
+        Examples
+        --------
+        >>> import numpy as np, lcms2
+        >>> rows = [f"{r * 0.5} {g} {b}" for b in (0, 1) for g in (0, 1) for r in (0, 1)]  # halve red
+        >>> text = "\\n".join(["LUT_3D_SIZE 2", *rows]).encode()
+        >>> lut = lcms2.Profile.from_cube(text)
+        >>> lcms2.Transform(lut)(np.array([255, 128, 0], np.uint8))
+        array([128, 128,   0], dtype=uint8)
+        """
+        return cls._from_handle(open_cube(source))
 
     @classmethod
     def open(cls, path: str | os.PathLike[str]) -> Profile:

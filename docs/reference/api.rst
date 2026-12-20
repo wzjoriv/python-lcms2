@@ -18,6 +18,8 @@ Core
    CMSError
    UnknownNameError
    ToneCurve
+   CurveSegment
+   Gamut
    CGATS
    parse_color
    parse_colors

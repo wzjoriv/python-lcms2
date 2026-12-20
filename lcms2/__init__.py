@@ -15,10 +15,11 @@ from . import _lcms2, cgats, colorimetry, colormap, icc, spaces
 from ._cms_settings import set_adaptation_state, supported_intents
 from ._constants import ColorSpaceSignature, DeviceClass, Flag, Intent
 from ._convert import convert
-from ._curves import ToneCurve
+from ._curves import CurveSegment, ToneCurve
 from ._data import RGB_SPACES, WHITE_POINTS
 from ._errors import CMSError, ICCParseError, ICCWriteError, ICCWriteWarning, UnknownNameError
 from ._formats import FORMATS
+from ._gamut import Gamut
 from ._parallel import get_threads, set_threads
 from ._parse import parse_color, parse_colors, to_hex
 from ._profile import Profile
@@ -51,6 +52,8 @@ __all__ = [
     "CIECAM02",
     "ColorSpace",
     "Colormap",
+    "CurveSegment",
+    "Gamut",
     "ToneCurve",
     "cgats",
     "colorimetry",

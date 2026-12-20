@@ -68,7 +68,7 @@ print(press.is_intent_supported("perceptual"), srgb.is_matrix_shaper)
 ```
 
 ```text
-('c', 'm', 'y', 'k') 325 [0.0129 0.0134 0.0111]
+('c', 'm', 'y', 'k') 318 [0.0138 0.0143 0.0118]
 True True
 ```
 

@@ -21,6 +21,17 @@ print(link.device_class.name)
 print(lcms2.Transform([lcms2.Profile.load("vivid_p3.icc")])(img), chain(img), sep="\n")
 
 # %% [markdown]
+# Grading tools exchange looks as `.cube` 3D LUTs. `Transform.to_cube` samples an RGB to RGB transform
+# into one; `Profile("look.cube")` reads a `.cube` back as an RGB device link, so applying a look is one call.
+
+# %%
+look = lcms2.Transform(["sRGB", lcms2.Profile.abstract(contrast=1.3), "sRGB"])
+look.to_cube("contrast.cube", size=33, title="More contrast")
+lut = lcms2.Profile("contrast.cube")
+print(lut.description, lut.device_class.name)
+print(lcms2.Transform(lut)(img), look(img), sep="\n")
+
+# %% [markdown]
 # `Profile.ink_limiting` caps total CMYK ink in percent. Float CMYK is 0..100 per channel.
 
 # %%
