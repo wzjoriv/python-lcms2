@@ -69,4 +69,17 @@ plt.show()
 
 <p align="center"><img src="outputs/07-1.png" alt="Figure 1 of Soft proofing and gamut checks" width="480"></p>
 
+`Profile.gamut()` returns a fast, approximate boundary of what a profile can reproduce. `contains` tests Lab
+colors in bulk, here the photo's. `gamut_check` above is the exact test; use this one to screen many colors.
+
+```python
+boundary = press.gamut()
+photo_lab = lcms2.Profile("sRGB").transform(photo, "Lab")
+print(boundary.contains(photo_lab[:1, :1]), "inside:", boundary.contains(photo_lab).mean().round(3))
+```
+
+```text
+[[ True]] inside: 0.638
+```
+
 Next: [2.3 Device links and options](../03_device_links/).

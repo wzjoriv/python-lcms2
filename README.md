@@ -21,13 +21,13 @@ all backed by [LittleCMS 2](https://github.com/mm2/Little-CMS).
 | Feature | What you get |
 |---|---|
 | One-call conversion | `lcms2.convert(img, "sRGB", "Display P3")`: pixel formats come from the array's dtype and shape. |
-| Profiles | 26 built-ins (sRGB, Display P3, Adobe RGB, ProPhoto, Rec.2020, Lab, XYZ, …), ICC files, bytes; read and edit header, text and tags. |
-| Transforms | Rendering intents, black-point compensation, soft proofing with gamut check, multi-profile chains, device links. |
+| Profiles | 26 built-ins (sRGB, Display P3, Adobe RGB, ProPhoto, Rec.2020, Lab, XYZ, …), ICC files, bytes; read and edit header, text (several languages), tags and a metadata dictionary; fast gamut boundary tests. |
+| Transforms | Rendering intents, black-point compensation, soft proofing with gamut check, multi-profile chains, device links, `.cube` 3D LUTs (load and write). |
 | Fast and safe | The GIL is released during transforms; any contiguity or stride; alpha channels carried through. |
 | Color spaces | OKLab, OKLCh, CIE LCh, HSV, HWB, Display P3, Rec.2100 PQ/HLG, … as NumPy functions, mixed freely with ICC profiles. |
 | ICC authoring | `lcms2.Profile(my_space)` traces your NumPy `to_xyz`/`from_xyz` into an exact ICC v4/v5 profile. |
 | Colorimetry | ΔE 76/94/2000/CMC/BFD, CIECAM02, white point ⇄ color temperature, chromatic adaptation. |
-| Tone curves | Gamma, parametric and tabulated curves; evaluate, invert, join, estimate gamma. |
+| Tone curves | Gamma, parametric and tabulated curves; segmented curves; evaluate, invert, join; estimate the gamma of RGB profiles. |
 | Colormaps | Perceptually uniform colormaps in OKLab, gamut-mapped, color-vision-deficiency simulation, matplotlib export. |
 | Measurement data | Read and write CGATS / IT8 files. |
 
