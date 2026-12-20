@@ -6,6 +6,13 @@ import pytest
 from lcms2.colorimetry import delta_e, lab_to_xyz, xyz_to_lab
 from lcms2.spaces import PrintCMYKSpace, srgb
 
+GREEN_TINT = np.array([20.0, 0.0, 20.0, 0.0])
+GREEN_TINT_AIMS = {"Coated CMYK": (91.0, 10.6), "Uncoated CMYK": (90.1, 12.7)}
+TINT_TOLERANCE = 1.5
+RAMPS = np.array(
+    [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1], [1, 1, 0, 0], [1, 0, 1, 0], [0, 1, 1, 0]]
+)
+
 
 @pytest.fixture(scope="module")
 def press():
@@ -90,3 +97,32 @@ def test_separation_reaches_the_gamut_boundary(press):
     ink = press.from_xyz(lab_to_xyz(lab))
     de = np.linalg.norm(xyz_to_lab(press.to_xyz(ink)) - lab, axis=-1)
     assert de.mean() < 55.2
+
+
+@pytest.mark.parametrize("condition", list(GREEN_TINT_AIMS))
+def test_overprint_tints_keep_their_chroma(condition):
+    lab = xyz_to_lab(PrintCMYKSpace(condition).to_xyz(GREEN_TINT))
+    lightness, chroma = GREEN_TINT_AIMS[condition]
+    assert abs(lab[0] - lightness) < TINT_TOLERANCE
+    assert abs(np.hypot(lab[1], lab[2]) - chroma) < TINT_TOLERANCE
+
+
+@pytest.mark.parametrize("n", [1.0, 1.5, 2.0, 3.0])
+def test_tone_value_increase_holds_for_any_yule_nielsen(n):
+    space = PrintCMYKSpace("Uncoated CMYK", yule_nielsen=n)
+    cube = space.model._cube.reshape(16, 3)
+    xyz = space.model.reflectance(np.vstack([np.eye(4) * 0.5, np.eye(4)]))
+    dense = np.argmin(cube[[1, 2, 4, 8]], axis=-1)
+    sharp = np.linalg.solve(space.model._to_xyz, xyz.T).T
+    half, solid = sharp[:4, dense].diagonal(), sharp[4:, dense].diagonal()
+    assert np.allclose((1.0 - half) / (1.0 - solid) - 0.5, np.array(space.tvi) / 100.0, atol=2e-3)
+
+
+@pytest.mark.parametrize("condition", list(GREEN_TINT_AIMS))
+def test_tint_ramps_darken_and_saturate_steadily(condition):
+    tints = np.linspace(0.0, 100.0, 101)[:, None, None] * RAMPS
+    lab = xyz_to_lab(PrintCMYKSpace(condition).to_xyz(tints))
+    chroma = np.hypot(lab[..., 1], lab[..., 2])
+    assert (np.diff(lab[..., 0], axis=0) < 0).all()
+    assert (np.diff(chroma[-10:, :3], axis=0) > 0).all()
+    assert (np.diff(chroma[-10:, 4:], axis=0) > 0).all()
