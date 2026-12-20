@@ -8,7 +8,7 @@ Architecture
      _profile.py    Profile            _transform.py  Transform        _convert.py  convert
      _formats.py    format inference   _constants.py  Intent, Flag     _curves.py   ToneCurve
      colorimetry    ΔE, CIECAM02, Lab/LCh/xyY, white points
-     cgats.py       CGATS / IT8
+     cgats/         CGATS / IT8
      spaces/        ColorSpace and the analytic spaces (pure NumPy)
      icc/           pure-Python ICC reader, writer and tracer
      colormap/      Colormap

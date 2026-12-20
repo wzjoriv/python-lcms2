@@ -326,15 +326,15 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">DTypeLike</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_channel_names</span><span class="p">,</span> <span class="n">default_channel_names</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_COPYRIGHT</span><span class="p">,</span> <span class="n">DEFAULT_ICC_VERSION</span><span class="p">,</span> <span class="n">DEFAULT_RENDERING_INTENT</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_circular_channels</span><span class="p">,</span> <span class="n">resolve_channels_and_domain</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">REGISTRY</span><span class="p">,</span> <span class="n">register</span><span class="p">,</span> <span class="n">registry_key</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.._profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">Profile</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">..icc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ICCWriteResult</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"ColorSpace"</span><span class="p">]</span>
-
-<span class="n">_REGISTRY</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">type</span><span class="p">[</span><span class="n">ColorSpace</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_shape</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
@@ -450,51 +450,6 @@
         <span class="n">device_domain</span><span class="p">:</span> <span class="nb">tuple</span> <span class="o">|</span> <span class="nb">list</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">channel_names</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Create a color space from callables, or as a configured subclass.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        n_channels : int, optional</span>
-<span class="sd">            Number of device channels. Defaults to the class attribute, and to the</span>
-<span class="sd">            length of `device_domain` when that lists one pair per channel.</span>
-<span class="sd">        to_xyz : callable, optional</span>
-<span class="sd">            Maps ``(..., n_channels)`` device values to ``(..., 3)`` XYZ.</span>
-<span class="sd">            Required unless a subclass overrides `to_xyz`.</span>
-<span class="sd">        from_xyz : callable, optional</span>
-<span class="sd">            Maps ``(..., 3)`` XYZ to ``(..., n_channels)`` device values.</span>
-<span class="sd">            Required unless a subclass overrides `from_xyz`.</span>
-<span class="sd">        name : str, optional</span>
-<span class="sd">            Display name. Defaults to the registered name.</span>
-<span class="sd">        device_domain : tuple or list of tuple, optional</span>
-<span class="sd">            Device value range written to ICC profiles: one ``(lo, hi)`` pair</span>
-<span class="sd">            shared by every channel, or one pair per channel. Defaults to the</span>
-<span class="sd">            class attribute, ``(0.0, 1.0)``.</span>
-<span class="sd">        channel_names : sequence of str, optional</span>
-<span class="sd">            One name per channel, unique ignoring case. Defaults to the class attribute, and to the</span>
-<span class="sd">            conventional names of the ICC data colour space.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        TypeError</span>
-<span class="sd">            If a direction has no implementation, or has both an override and a</span>
-<span class="sd">            callable, or the channel count is neither declared nor implied by</span>
-<span class="sd">            `device_domain`.</span>
-<span class="sd">        ValueError</span>
-<span class="sd">            If `n_channels` disagrees with `device_domain`, a range is invalid, or</span>
-<span class="sd">            `channel_names` is not one unique name per channel.</span>
-
-<span class="sd">        Examples</span>
-<span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2.spaces import ColorSpace</span>
-<span class="sd">        &gt;&gt;&gt; space = ColorSpace(</span>
-<span class="sd">        ...     to_xyz=lambda v: v,</span>
-<span class="sd">        ...     from_xyz=lambda xyz: xyz,</span>
-<span class="sd">        ...     device_domain=[(0.0, 1.0)] * 3,</span>
-<span class="sd">        ...     name="identity",</span>
-<span class="sd">        ... )</span>
-<span class="sd">        &gt;&gt;&gt; space.n_channels</span>
-<span class="sd">        3</span>
-<span class="sd">        """</span>
         <span class="bp">cls</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
         <span class="n">declared</span> <span class="o">=</span> <span class="n">n_channels</span> <span class="k">if</span> <span class="n">n_channels</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_channels</span>
         <span class="n">domain</span> <span class="o">=</span> <span class="n">device_domain</span> <span class="k">if</span> <span class="n">device_domain</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">device_domain</span>
@@ -534,23 +489,11 @@
         <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_abstract"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
             <span class="k">return</span>
         <span class="n">key</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span>
-        <span class="n">key</span> <span class="o">=</span> <span class="n">_key</span><span class="p">(</span><span class="n">key</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="bp">cls</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">registry_key</span><span class="p">(</span><span class="n">key</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="bp">cls</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
         <span class="bp">cls</span><span class="o">.</span><span class="n">_registry_name</span> <span class="o">=</span> <span class="n">key</span>
         <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">channel_names</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">cls</span><span class="o">.</span><span class="n">channel_names</span> <span class="o">=</span> <span class="n">check_channel_names</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">channel_names</span><span class="p">,</span> <span class="bp">cls</span><span class="o">.</span><span class="n">n_channels</span><span class="p">)</span>
-        <span class="n">existing</span> <span class="o">=</span> <span class="n">_REGISTRY</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-        <span class="n">redefined</span> <span class="o">=</span> <span class="n">existing</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="n">existing</span><span class="o">.</span><span class="vm">__module__</span><span class="p">,</span> <span class="n">existing</span><span class="o">.</span><span class="vm">__qualname__</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span>
-            <span class="bp">cls</span><span class="o">.</span><span class="vm">__module__</span><span class="p">,</span>
-            <span class="bp">cls</span><span class="o">.</span><span class="vm">__qualname__</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="k">if</span> <span class="n">existing</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">existing</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">cls</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">redefined</span><span class="p">:</span>
-            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"ColorSpace </span><span class="si">{</span><span class="bp">cls</span><span class="o">.</span><span class="vm">__module__</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="bp">cls</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2"> replaces "</span>
-                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">existing</span><span class="o">.</span><span class="vm">__module__</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">existing</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2"> as </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">; "</span>
-                <span class="s2">"set a distinct `name` class attribute to keep both"</span><span class="p">,</span>
-                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-            <span class="p">)</span>
-        <span class="n">_REGISTRY</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span>
+        <span class="n">register</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
 
 <div class="viewcode-block" id="ColorSpace.list">
 <a class="viewcode-back" href="../../../reference/generated/lcms2.spaces.html#lcms2.spaces.ColorSpace.list">[docs]</a>
@@ -573,7 +516,7 @@
 <span class="sd">        &gt;&gt;&gt; "oklab" in ColorSpace.list()</span>
 <span class="sd">        True</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">_REGISTRY</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">REGISTRY</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="ColorSpace.transform">
@@ -768,11 +711,11 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
-        <span class="n">version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">tuple</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span>
-        <span class="n">rendering_intent</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">tuple</span> <span class="o">=</span> <span class="n">DEFAULT_ICC_VERSION</span><span class="p">,</span>
+        <span class="n">rendering_intent</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_RENDERING_INTENT</span><span class="p">,</span>
         <span class="n">grid_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">copyright</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"No copyright, generated by python-lcms2"</span><span class="p">,</span>
+        <span class="n">copyright</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DEFAULT_COPYRIGHT</span><span class="p">,</span>
         <span class="n">force_clut</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ICCWriteResult</span><span class="p">:</span>
@@ -868,58 +811,6 @@
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"&lt;</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> name=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> n_channels=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_channels</span><span class="si">}</span><span class="s2">&gt;"</span></div>
-
-
-
-<span class="n">_INSTANCES</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">type</span><span class="p">,</span> <span class="n">ColorSpace</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_key</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">)</span>
-
-
-<div class="viewcode-block" id="get">
-<a class="viewcode-back" href="../../../reference/generated/lcms2.spaces.html#lcms2.spaces.get">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ColorSpace</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The registered color space called `name` (case-insensitive; ``_`` and ``-`` match), as an instance.</span>
-
-<span class="sd">    The instance is shared: repeated calls return the same object until another class is</span>
-<span class="sd">    registered under that name.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    name : str</span>
-<span class="sd">        Registered name, for example ``"oklab"`` or ``"display-p3"``.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    ColorSpace</span>
-<span class="sd">        The shared instance.</span>
-
-<span class="sd">    Raises</span>
-<span class="sd">    ------</span>
-<span class="sd">    KeyError</span>
-<span class="sd">        If no space is registered under `name`.</span>
-<span class="sd">    TypeError</span>
-<span class="sd">        If the space needs constructor arguments.</span>
-
-<span class="sd">    See Also</span>
-<span class="sd">    --------</span>
-<span class="sd">    lcms2.spaces.ColorSpace.list : The registered names.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; from lcms2.spaces import get</span>
-<span class="sd">    &gt;&gt;&gt; get("OKLab").n_channels</span>
-<span class="sd">    3</span>
-<span class="sd">    """</span>
-    <span class="bp">cls</span> <span class="o">=</span> <span class="n">_REGISTRY</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">_key</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
-    <span class="k">if</span> <span class="bp">cls</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no color space registered as </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">; registered: </span><span class="si">{</span><span class="n">ColorSpace</span><span class="o">.</span><span class="n">list</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="n">space</span> <span class="o">=</span> <span class="n">_INSTANCES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">space</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">space</span> <span class="o">=</span> <span class="n">_INSTANCES</span><span class="p">[</span><span class="bp">cls</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">space</span></div>
 
 </pre></div>
         </article>

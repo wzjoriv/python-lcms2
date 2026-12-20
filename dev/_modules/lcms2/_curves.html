@@ -327,6 +327,8 @@
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"ToneCurve"</span><span class="p">]</span>
 
+<span class="n">_TABLE_SIZE</span> <span class="o">=</span> <span class="mi">4096</span>
+
 <span class="c1"># Number of parameters each parametric curve type takes (the sign selects the inverse).</span>
 <span class="n">_PARAM_COUNTS</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">6</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">8</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">108</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">109</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>
 
@@ -620,7 +622,7 @@
     <span class="c1"># ---- Derived curves ----</span>
 <div class="viewcode-block" id="ToneCurve.inverse">
 <a class="viewcode-back" href="../../reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.inverse">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">inverse</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4096</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ToneCurve</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">inverse</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_TABLE_SIZE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ToneCurve</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Inverse curve, analytic when possible, otherwise sampled at ``n`` points.</span>
 
 <span class="sd">        Parameters</span>
@@ -648,7 +650,7 @@
 
 <div class="viewcode-block" id="ToneCurve.join">
 <a class="viewcode-back" href="../../reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.join">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">join</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">ToneCurve</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4096</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ToneCurve</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">join</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">ToneCurve</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_TABLE_SIZE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ToneCurve</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Join two curves: ``x -&gt; other.inverse()(self(x))``, sampled at ``n`` points.</span>
 
 <span class="sd">        This is the curve that, applied after ``other``, reproduces ``self``; joining a</span>
@@ -682,7 +684,7 @@
 
 <div class="viewcode-block" id="ToneCurve.then">
 <a class="viewcode-back" href="../../reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.then">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">then</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">ToneCurve</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4096</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ToneCurve</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">then</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">ToneCurve</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_TABLE_SIZE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ToneCurve</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Compose two curves: ``x -&gt; other(self(x))``, sampled at ``n`` points.</span>
 
 <span class="sd">        Parameters</span>

@@ -323,6 +323,13 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._constants</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">DEFAULT_B2A_GRID</span><span class="p">,</span>
+    <span class="n">DEFAULT_COPYRIGHT</span><span class="p">,</span>
+    <span class="n">DEFAULT_ICC_VERSION</span><span class="p">,</span>
+    <span class="n">DEFAULT_RENDERING_INTENT</span><span class="p">,</span>
+    <span class="n">INK_PERCENT</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._data</span><span class="w"> </span><span class="kn">import</span> <span class="n">CMYK_SPACES</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..colorimetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">D50</span><span class="p">,</span> <span class="n">as_float_array</span><span class="p">,</span> <span class="n">xyz_to_lab</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorSpace</span>
@@ -398,7 +405,7 @@
     <span class="n">name</span> <span class="o">=</span> <span class="s2">"print-cmyk"</span>
     <span class="n">n_channels</span> <span class="o">=</span> <span class="mi">4</span>
     <span class="n">icc_colour_space_signature</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"CMYK"</span>
-    <span class="n">device_domain</span> <span class="o">=</span> <span class="p">[(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">)]</span> <span class="o">*</span> <span class="mi">4</span>
+    <span class="n">device_domain</span> <span class="o">=</span> <span class="p">[(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">INK_PERCENT</span><span class="p">)]</span> <span class="o">*</span> <span class="mi">4</span>
     <span class="n">has_rendering_intents</span> <span class="o">=</span> <span class="kc">True</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -440,10 +447,10 @@
             <span class="n">prim</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">tvi</span><span class="p">,</span>
             <span class="n">yule_nielsen</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">tac</span> <span class="o">/</span> <span class="mf">100.0</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">tac</span> <span class="o">/</span> <span class="n">INK_PERCENT</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">gcr</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">black_start</span> <span class="o">/</span> <span class="mf">100.0</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">black_max</span> <span class="o">/</span> <span class="mf">100.0</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">black_start</span> <span class="o">/</span> <span class="n">INK_PERCENT</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">black_max</span> <span class="o">/</span> <span class="n">INK_PERCENT</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">media_white</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">paper</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
@@ -454,7 +461,7 @@
 <a class="viewcode-back" href="../../../reference/generated/lcms2.spaces.html#lcms2.spaces.PrintCMYKSpace.to_xyz">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_xyz</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cmyk</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
         <span class="n">cmyk</span> <span class="o">=</span> <span class="n">as_float_array</span><span class="p">(</span><span class="n">cmyk</span><span class="p">)</span>
-        <span class="n">flat</span> <span class="o">=</span> <span class="n">cmyk</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="o">/</span> <span class="mf">100.0</span>
+        <span class="n">flat</span> <span class="o">=</span> <span class="n">cmyk</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="o">/</span> <span class="n">INK_PERCENT</span>
         <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">reflectance</span><span class="p">(</span><span class="n">flat</span><span class="p">)</span> <span class="o">*</span> <span class="n">D50</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">cmyk</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="mi">3</span><span class="p">,))</span></div>
 
 
@@ -462,7 +469,7 @@
 <a class="viewcode-back" href="../../../reference/generated/lcms2.spaces.html#lcms2.spaces.PrintCMYKSpace.from_xyz">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_xyz</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">xyz</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
         <span class="n">xyz</span> <span class="o">=</span> <span class="n">as_float_array</span><span class="p">(</span><span class="n">xyz</span><span class="p">)</span>
-        <span class="n">ink</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">separate</span><span class="p">(</span><span class="n">xyz_to_lab</span><span class="p">(</span><span class="n">xyz</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)))</span> <span class="o">*</span> <span class="mf">100.0</span>
+        <span class="n">ink</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">separate</span><span class="p">(</span><span class="n">xyz_to_lab</span><span class="p">(</span><span class="n">xyz</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)))</span> <span class="o">*</span> <span class="n">INK_PERCENT</span>
         <span class="k">return</span> <span class="n">ink</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">xyz</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="mi">4</span><span class="p">,))</span></div>
 
 
@@ -472,11 +479,11 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
-        <span class="n">version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">tuple</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span>
-        <span class="n">rendering_intent</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">tuple</span> <span class="o">=</span> <span class="n">DEFAULT_ICC_VERSION</span><span class="p">,</span>
+        <span class="n">rendering_intent</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_RENDERING_INTENT</span><span class="p">,</span>
         <span class="n">grid_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">copyright</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"No copyright, generated by python-lcms2"</span><span class="p">,</span>
+        <span class="n">copyright</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DEFAULT_COPYRIGHT</span><span class="p">,</span>
         <span class="n">force_clut</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
@@ -538,7 +545,7 @@
         <span class="n">result</span> <span class="o">=</span> <span class="n">write_output_profile</span><span class="p">(</span>
             <span class="bp">self</span><span class="p">,</span>
             <span class="n">version</span><span class="o">=</span><span class="n">normalize_icc_version</span><span class="p">(</span><span class="n">version</span><span class="p">),</span>
-            <span class="n">b2a_grid</span><span class="o">=</span><span class="n">grid_size</span> <span class="ow">or</span> <span class="mi">33</span><span class="p">,</span>
+            <span class="n">b2a_grid</span><span class="o">=</span><span class="n">grid_size</span> <span class="ow">or</span> <span class="n">DEFAULT_B2A_GRID</span><span class="p">,</span>
             <span class="n">description</span><span class="o">=</span><span class="n">description</span><span class="p">,</span>
             <span class="n">copyright</span><span class="o">=</span><span class="n">copyright</span><span class="p">,</span>
         <span class="p">)</span>

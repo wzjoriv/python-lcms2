@@ -327,7 +327,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="lcms2.Profile">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Profile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">white_point</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">degrees</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/lcms2/_profile.html#Profile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.Profile" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">ProfileBuilders</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ProfileData</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">ProfileBuilders</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ProfileData</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ProfileHeader</span></code></p>
 <p>An ICC profile.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -763,232 +763,6 @@ the result does not change when transforms are built or tags are read.</p>
 </div>
 </dd></dl>
 
-<dl class="py property">
-<dt class="sig sig-object py" id="lcms2.Profile.description">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">description</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.description" title="Link to this definition">¶</a></dt>
-<dd><p>Profile description text (settable).</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="lcms2.Profile.manufacturer">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">manufacturer</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.manufacturer" title="Link to this definition">¶</a></dt>
-<dd><p>Device manufacturer text (settable).</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="lcms2.Profile.model">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">model</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.model" title="Link to this definition">¶</a></dt>
-<dd><p>Device model text (settable).</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="lcms2.Profile.copyright">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">copyright</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.copyright" title="Link to this definition">¶</a></dt>
-<dd><p>Copyright text (settable).</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="lcms2.Profile.header">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">header</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#lcms2.Profile.header" title="Link to this definition">¶</a></dt>
-<dd><p>Raw header fields (signatures as 4-character strings).</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="lcms2.Profile.set_header">
-<span class="sig-name descname"><span class="pre">set_header</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">fields</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/lcms2/_profile.html#Profile.set_header"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.Profile.set_header" title="Link to this definition">¶</a></dt>
-<dd><p>Change header fields in place.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>**fields</strong> – Any of <code class="docutils literal notranslate"><span class="pre">device_class</span></code>, <code class="docutils literal notranslate"><span class="pre">color_space</span></code>, <code class="docutils literal notranslate"><span class="pre">pcs</span></code>, <code class="docutils literal notranslate"><span class="pre">version</span></code>, <code class="docutils literal notranslate"><span class="pre">rendering_intent</span></code>,
-<code class="docutils literal notranslate"><span class="pre">flags</span></code>, <code class="docutils literal notranslate"><span class="pre">manufacturer</span></code>, <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">attributes</span></code> and <code class="docutils literal notranslate"><span class="pre">profile_id</span></code>.</p>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>CMSError</strong> – For an unknown field or invalid value.</p>
-</dd>
-</dl>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<dl class="simple">
-<dt><a class="reference internal" href="#lcms2.Profile.header" title="lcms2.Profile.header"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Profile.header</span></code></a></dt><dd><p>The current header fields.</p>
-</dd>
-</dl>
-</div>
-<p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">p</span> <span class="o">=</span> <span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span><span class="o">.</span><span class="n">set_header</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="mf">2.1</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span><span class="o">.</span><span class="n">version</span>
-<span class="go">2.1</span>
-</pre></div>
-</div>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="lcms2.Profile.color_space">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">color_space</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ColorSpaceSignature</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.color_space" title="Link to this definition">¶</a></dt>
-<dd><p>Data colour space (<code class="docutils literal notranslate"><span class="pre">&quot;RGB&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;CMYK&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Lab&quot;</span></code> …).</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="lcms2.Profile.pcs">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">pcs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ColorSpaceSignature</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.pcs" title="Link to this definition">¶</a></dt>
-<dd><p>Profile connection space (<code class="docutils literal notranslate"><span class="pre">&quot;XYZ&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;Lab&quot;</span></code>).</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="lcms2.Profile.device_class">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_class</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">DeviceClass</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.device_class" title="Link to this definition">¶</a></dt>
-<dd><p>Profile class (<code class="docutils literal notranslate"><span class="pre">display</span></code>, <code class="docutils literal notranslate"><span class="pre">output</span></code>, <code class="docutils literal notranslate"><span class="pre">link</span></code> …).</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="lcms2.Profile.version">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">version</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#lcms2.Profile.version" title="Link to this definition">¶</a></dt>
-<dd><p>ICC version, e.g. 4.3 or 2.1 (settable).</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="lcms2.Profile.channels">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">channels</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#lcms2.Profile.channels" title="Link to this definition">¶</a></dt>
-<dd><p>Number of channels of the data colour space.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="lcms2.Profile.channel_names">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">channel_names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#lcms2.Profile.channel_names" title="Link to this definition">¶</a></dt>
-<dd><p>Names of the data colour space channels, in channel order.</p>
-<p>The names in the <code class="docutils literal notranslate"><span class="pre">clrt</span></code> colorant table when it lists one per channel, otherwise the
-conventional lower-case names of <cite>color_space</cite>: <code class="docutils literal notranslate"><span class="pre">r,</span> <span class="pre">g,</span> <span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">c,</span> <span class="pre">m,</span> <span class="pre">y,</span> <span class="pre">k</span></code>, <code class="docutils literal notranslate"><span class="pre">l,</span> <span class="pre">a,</span> <span class="pre">b</span></code>,
-<code class="docutils literal notranslate"><span class="pre">gray</span></code> and <code class="docutils literal notranslate"><span class="pre">ch1</span></code> to <code class="docutils literal notranslate"><span class="pre">chN</span></code> for multichannel spaces.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>tuple of str</em> – One name per channel.</p>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="lcms2.icc.html#lcms2.icc.ICCParseError" title="lcms2.icc.ICCParseError"><strong>ICCParseError</strong></a> – If the <code class="docutils literal notranslate"><span class="pre">clrt</span></code> tag is malformed.</p>
-</dd>
-</dl>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<dl class="simple">
-<dt><a class="reference internal" href="#lcms2.Profile.colorant_table" title="lcms2.Profile.colorant_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Profile.colorant_table</span></code></a></dt><dd><p>The table with its PCS values, and the <code class="docutils literal notranslate"><span class="pre">clro</span></code> table of links.</p>
-</dd>
-<dt><a class="reference internal" href="lcms2.spaces.html#lcms2.spaces.ColorSpace.channel_names" title="lcms2.spaces.ColorSpace.channel_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lcms2.spaces.ColorSpace.channel_names</span></code></a></dt><dd><p>The same for color spaces.</p>
-</dd>
-</dl>
-</div>
-<p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">lcms2</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">channel_names</span>
-<span class="go">('r', 'g', 'b')</span>
-</pre></div>
-</div>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="lcms2.Profile.colorant_table">
-<span class="sig-name descname"><span class="pre">colorant_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/lcms2/_profile.html#Profile.colorant_table"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.Profile.colorant_table" title="Link to this definition">¶</a></dt>
-<dd><p>The colorant table of the device side, or of the output side of a device link.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>output</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Read the <code class="docutils literal notranslate"><span class="pre">clro</span></code> table (the output colorants of a device link) instead of <code class="docutils literal notranslate"><span class="pre">clrt</span></code>.
-Defaults to False.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>list of tuple of (str, ndarray) or None</em> – <code class="docutils literal notranslate"><span class="pre">(name,</span> <span class="pre">pcs)</span></code> per colorant, <cite>pcs</cite> being the colorant’s L*a*b* or XYZ (this profile’s
-<cite>pcs</cite>, shape <code class="docutils literal notranslate"><span class="pre">(3,)</span></code>), or None when the profile has no such table.</p>
-</dd>
-<dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="lcms2.icc.html#lcms2.icc.ICCParseError" title="lcms2.icc.ICCParseError"><strong>ICCParseError</strong></a> – If the tag is malformed.</p>
-</dd>
-</dl>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<dl class="simple">
-<dt><a class="reference internal" href="#lcms2.Profile.channel_names" title="lcms2.Profile.channel_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Profile.channel_names</span></code></a></dt><dd><p>The names alone.</p>
-</dd>
-</dl>
-</div>
-<p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">lcms2</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">colorant_table</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span>
-<span class="go">True</span>
-</pre></div>
-</div>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="lcms2.Profile.device_domain">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_domain</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#lcms2.Profile.device_domain" title="Link to this definition">¶</a></dt>
-<dd><p>Range of each data colour space channel in the float values <cite>transform</cite> takes.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">crsD</span></code> ranges of a generated profile when it has them. Otherwise 0 to 1, except ink
-spaces (CMY, CMYK, nCLR) at 0 to 100 percent (0 to 1 with <code class="docutils literal notranslate"><span class="pre">normalized=True</span></code>), Lab at
-L* 0 to 100 and a*, b* -128 to 127, and XYZ at 0 to 1.99997.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>list of tuple of float</em> – One <code class="docutils literal notranslate"><span class="pre">(lo,</span> <span class="pre">hi)</span></code> pair per channel.</p>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="lcms2.icc.html#lcms2.icc.ICCParseError" title="lcms2.icc.ICCParseError"><strong>ICCParseError</strong></a> – If the <code class="docutils literal notranslate"><span class="pre">crsD</span></code> tag is malformed.</p>
-</dd>
-</dl>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<dl class="simple">
-<dt><a class="reference internal" href="lcms2.spaces.html#lcms2.spaces.ColorSpace.device_domain" title="lcms2.spaces.ColorSpace.device_domain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lcms2.spaces.ColorSpace.device_domain</span></code></a></dt><dd><p>The same for color spaces.</p>
-</dd>
-</dl>
-</div>
-<p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">lcms2</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">device_domain</span>
-<span class="go">[(0.0, 1.0), (0.0, 1.0), (0.0, 1.0)]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"Lab"</span><span class="p">)</span><span class="o">.</span><span class="n">device_domain</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-<span class="go">(-128.0, 127.0)</span>
-</pre></div>
-</div>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="lcms2.Profile.rendering_intent">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">rendering_intent</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="lcms2.Intent.html#lcms2.Intent" title="lcms2._constants.Intent"><span class="pre">Intent</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#lcms2.Profile.rendering_intent" title="Link to this definition">¶</a></dt>
-<dd><p>Header rendering intent (settable).</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="lcms2.Profile.creation_date">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">creation_date</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime" title="(in Python v3.15)"><span class="pre">datetime</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#lcms2.Profile.creation_date" title="Link to this definition">¶</a></dt>
-<dd><p>Creation date from the header.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="lcms2.Profile.profile_id">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">profile_id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><span class="pre">bytes</span></a></span><a class="headerlink" href="#lcms2.Profile.profile_id" title="Link to this definition">¶</a></dt>
-<dd><p>The 16-byte MD5 profile ID (zeros when unset); see <a class="reference internal" href="#lcms2.Profile.compute_id" title="lcms2.Profile.compute_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compute_id()</span></code></a>.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="lcms2.Profile.compute_id">
-<span class="sig-name descname"><span class="pre">compute_id</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><span class="pre">bytes</span></a></span></span><a class="reference internal" href="../../_modules/lcms2/_profile.html#Profile.compute_id"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.Profile.compute_id" title="Link to this definition">¶</a></dt>
-<dd><p>Compute the MD5 profile ID, store it in the header and return it.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>bytes</em> – The 16-byte profile ID.</p>
-</dd>
-</dl>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<dl class="simple">
-<dt><a class="reference internal" href="#lcms2.Profile.profile_id" title="lcms2.Profile.profile_id"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Profile.profile_id</span></code></a></dt><dd><p>The stored ID.</p>
-</dd>
-</dl>
-</div>
-<p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">compute_id</span><span class="p">())</span>
-<span class="go">16</span>
-</pre></div>
-</div>
-</dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="lcms2.Profile.transform">
 <span class="sig-name descname"><span class="pre">transform</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">to</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">intent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'relative'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bpc</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proof</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gamut_check</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alarm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optimize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flags</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DTypeLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalized</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../../_modules/lcms2/_profile.html#Profile.transform"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.Profile.transform" title="Link to this definition">¶</a></dt>
@@ -1095,6 +869,44 @@ L* 0 to 100 and a*, b* -128 to 127, and XYZ at 0 to 1.99997.</p>
 </dd></dl>
 
 <dl class="py property">
+<dt class="sig sig-object py" id="lcms2.Profile.channel_names">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">channel_names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#lcms2.Profile.channel_names" title="Link to this definition">¶</a></dt>
+<dd><p>Names of the data colour space channels, in channel order.</p>
+<p>The names in the <code class="docutils literal notranslate"><span class="pre">clrt</span></code> colorant table when it lists one per channel, otherwise the
+conventional lower-case names of <cite>color_space</cite>: <code class="docutils literal notranslate"><span class="pre">r,</span> <span class="pre">g,</span> <span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">c,</span> <span class="pre">m,</span> <span class="pre">y,</span> <span class="pre">k</span></code>, <code class="docutils literal notranslate"><span class="pre">l,</span> <span class="pre">a,</span> <span class="pre">b</span></code>,
+<code class="docutils literal notranslate"><span class="pre">gray</span></code> and <code class="docutils literal notranslate"><span class="pre">ch1</span></code> to <code class="docutils literal notranslate"><span class="pre">chN</span></code> for multichannel spaces.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>tuple of str</em> – One name per channel.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="lcms2.icc.html#lcms2.icc.ICCParseError" title="lcms2.icc.ICCParseError"><strong>ICCParseError</strong></a> – If the <code class="docutils literal notranslate"><span class="pre">clrt</span></code> tag is malformed.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#lcms2.Profile.colorant_table" title="lcms2.Profile.colorant_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Profile.colorant_table</span></code></a></dt><dd><p>The table with its PCS values, and the <code class="docutils literal notranslate"><span class="pre">clro</span></code> table of links.</p>
+</dd>
+<dt><a class="reference internal" href="lcms2.spaces.html#lcms2.spaces.ColorSpace.channel_names" title="lcms2.spaces.ColorSpace.channel_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lcms2.spaces.ColorSpace.channel_names</span></code></a></dt><dd><p>The same for color spaces.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">lcms2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">channel_names</span>
+<span class="go">('r', 'g', 'b')</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="lcms2.Profile.channels">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">channels</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#lcms2.Profile.channels" title="Link to this definition">¶</a></dt>
+<dd><p>Number of channels of the data colour space.</p>
+</dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="lcms2.Profile.chromatic_adaptation">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">chromatic_adaptation</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#lcms2.Profile.chromatic_adaptation" title="Link to this definition">¶</a></dt>
 <dd><p>The <code class="docutils literal notranslate"><span class="pre">chad</span></code> 3x3 matrix, or None.</p>
@@ -1148,9 +960,127 @@ solid and overprint Lab), <code class="docutils literal notranslate"><span class
 </dd></dl>
 
 <dl class="py property">
+<dt class="sig sig-object py" id="lcms2.Profile.color_space">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">color_space</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ColorSpaceSignature</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.color_space" title="Link to this definition">¶</a></dt>
+<dd><p>Data colour space (<code class="docutils literal notranslate"><span class="pre">&quot;RGB&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;CMYK&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Lab&quot;</span></code> …).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lcms2.Profile.colorant_table">
+<span class="sig-name descname"><span class="pre">colorant_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#lcms2.Profile.colorant_table" title="Link to this definition">¶</a></dt>
+<dd><p>The colorant table of the device side, or of the output side of a device link.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>output</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Read the <code class="docutils literal notranslate"><span class="pre">clro</span></code> table (the output colorants of a device link) instead of <code class="docutils literal notranslate"><span class="pre">clrt</span></code>.
+Defaults to False.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>list of tuple of (str, ndarray) or None</em> – <code class="docutils literal notranslate"><span class="pre">(name,</span> <span class="pre">pcs)</span></code> per colorant, <cite>pcs</cite> being the colorant’s L*a*b* or XYZ (this profile’s
+<cite>pcs</cite>, shape <code class="docutils literal notranslate"><span class="pre">(3,)</span></code>), or None when the profile has no such table.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="lcms2.icc.html#lcms2.icc.ICCParseError" title="lcms2.icc.ICCParseError"><strong>ICCParseError</strong></a> – If the tag is malformed.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#lcms2.Profile.channel_names" title="lcms2.Profile.channel_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Profile.channel_names</span></code></a></dt><dd><p>The names alone.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">lcms2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">colorant_table</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="lcms2.Profile.colorants">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">colorants</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#lcms2.Profile.colorants" title="Link to this definition">¶</a></dt>
 <dd><p>3x3 array of the rXYZ, gXYZ, bXYZ rows, or None when not a matrix-shaper.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lcms2.Profile.compute_id">
+<span class="sig-name descname"><span class="pre">compute_id</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><span class="pre">bytes</span></a></span></span><a class="headerlink" href="#lcms2.Profile.compute_id" title="Link to this definition">¶</a></dt>
+<dd><p>Compute the MD5 profile ID, store it in the header and return it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>bytes</em> – The 16-byte profile ID.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#lcms2.Profile.profile_id" title="lcms2.Profile.profile_id"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Profile.profile_id</span></code></a></dt><dd><p>The stored ID.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Profile</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">compute_id</span><span class="p">())</span>
+<span class="go">16</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="lcms2.Profile.copyright">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">copyright</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.copyright" title="Link to this definition">¶</a></dt>
+<dd><p>Copyright text (settable).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="lcms2.Profile.creation_date">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">creation_date</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime" title="(in Python v3.15)"><span class="pre">datetime</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#lcms2.Profile.creation_date" title="Link to this definition">¶</a></dt>
+<dd><p>Creation date from the header.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="lcms2.Profile.description">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">description</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.description" title="Link to this definition">¶</a></dt>
+<dd><p>Profile description text (settable).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="lcms2.Profile.device_class">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_class</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">DeviceClass</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.device_class" title="Link to this definition">¶</a></dt>
+<dd><p>Profile class (<code class="docutils literal notranslate"><span class="pre">display</span></code>, <code class="docutils literal notranslate"><span class="pre">output</span></code>, <code class="docutils literal notranslate"><span class="pre">link</span></code> …).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="lcms2.Profile.device_domain">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_domain</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#lcms2.Profile.device_domain" title="Link to this definition">¶</a></dt>
+<dd><p>Range of each data colour space channel in the float values <cite>transform</cite> takes.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">crsD</span></code> ranges of a generated profile when it has them. Otherwise 0 to 1, except ink
+spaces (CMY, CMYK, nCLR) at 0 to 100 percent (0 to 1 with <code class="docutils literal notranslate"><span class="pre">normalized=True</span></code>), Lab at
+L* 0 to 100 and a*, b* -128 to 127, and XYZ at 0 to 1.99997.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>list of tuple of float</em> – One <code class="docutils literal notranslate"><span class="pre">(lo,</span> <span class="pre">hi)</span></code> pair per channel.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="lcms2.icc.html#lcms2.icc.ICCParseError" title="lcms2.icc.ICCParseError"><strong>ICCParseError</strong></a> – If the <code class="docutils literal notranslate"><span class="pre">crsD</span></code> tag is malformed.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="lcms2.spaces.html#lcms2.spaces.ColorSpace.device_domain" title="lcms2.spaces.ColorSpace.device_domain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lcms2.spaces.ColorSpace.device_domain</span></code></a></dt><dd><p>The same for color spaces.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">lcms2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">device_domain</span>
+<span class="go">[(0.0, 1.0), (0.0, 1.0), (0.0, 1.0)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"Lab"</span><span class="p">)</span><span class="o">.</span><span class="n">device_domain</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="go">(-128.0, 127.0)</span>
+</pre></div>
+</div>
 </dd></dl>
 
 <dl class="py method">
@@ -1209,6 +1139,12 @@ solid and overprint Lab), <code class="docutils literal notranslate"><span class
 <span class="go">True</span>
 </pre></div>
 </div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="lcms2.Profile.header">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">header</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#lcms2.Profile.header" title="Link to this definition">¶</a></dt>
+<dd><p>Raw header fields (signatures as 4-character strings).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1390,15 +1326,39 @@ solid and overprint Lab), <code class="docutils literal notranslate"><span class
 </dd></dl>
 
 <dl class="py property">
+<dt class="sig sig-object py" id="lcms2.Profile.manufacturer">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">manufacturer</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.manufacturer" title="Link to this definition">¶</a></dt>
+<dd><p>Device manufacturer text (settable).</p>
+</dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="lcms2.Profile.media_white_point">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">media_white_point</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#lcms2.Profile.media_white_point" title="Link to this definition">¶</a></dt>
 <dd><p>XYZ of the media white point tag, or None.</p>
 </dd></dl>
 
 <dl class="py property">
+<dt class="sig sig-object py" id="lcms2.Profile.model">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">model</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.model" title="Link to this definition">¶</a></dt>
+<dd><p>Device model text (settable).</p>
+</dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="lcms2.Profile.named_colors">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">named_colors</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#lcms2.Profile.named_colors" title="Link to this definition">¶</a></dt>
 <dd><p>Named colours <code class="docutils literal notranslate"><span class="pre">(name,</span> <span class="pre">prefix,</span> <span class="pre">suffix,</span> <span class="pre">pcs,</span> <span class="pre">colorants)</span></code> or None.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="lcms2.Profile.pcs">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">pcs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ColorSpaceSignature</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.pcs" title="Link to this definition">¶</a></dt>
+<dd><p>Profile connection space (<code class="docutils literal notranslate"><span class="pre">&quot;XYZ&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;Lab&quot;</span></code>).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="lcms2.Profile.profile_id">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">profile_id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><span class="pre">bytes</span></a></span><a class="headerlink" href="#lcms2.Profile.profile_id" title="Link to this definition">¶</a></dt>
+<dd><p>The 16-byte MD5 profile ID (zeros when unset); see <a class="reference internal" href="#lcms2.Profile.compute_id" title="lcms2.Profile.compute_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compute_id()</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1429,6 +1389,12 @@ solid and overprint Lab), <code class="docutils literal notranslate"><span class
 <span class="go">b'XYZ '</span>
 </pre></div>
 </div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="lcms2.Profile.rendering_intent">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">rendering_intent</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="lcms2.Intent.html#lcms2.Intent" title="lcms2._constants.Intent"><span class="pre">Intent</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#lcms2.Profile.rendering_intent" title="Link to this definition">¶</a></dt>
+<dd><p>Header rendering intent (settable).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1469,6 +1435,36 @@ such as <code class="docutils literal notranslate"><span class="pre">&quot;RGB</
 <span class="gp">&gt;&gt;&gt; </span><span class="n">p</span> <span class="o">=</span> <span class="n">Profile</span><span class="o">.</span><span class="n">rgb</span><span class="p">(</span><span class="s2">"D65"</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">2.2</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"my RGB"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">p</span><span class="o">.</span><span class="n">description</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">is_matrix_shaper</span>
 <span class="go">('my RGB', True)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lcms2.Profile.set_header">
+<span class="sig-name descname"><span class="pre">set_header</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">fields</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#lcms2.Profile.set_header" title="Link to this definition">¶</a></dt>
+<dd><p>Change header fields in place.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>**fields</strong> – Any of <code class="docutils literal notranslate"><span class="pre">device_class</span></code>, <code class="docutils literal notranslate"><span class="pre">color_space</span></code>, <code class="docutils literal notranslate"><span class="pre">pcs</span></code>, <code class="docutils literal notranslate"><span class="pre">version</span></code>, <code class="docutils literal notranslate"><span class="pre">rendering_intent</span></code>,
+<code class="docutils literal notranslate"><span class="pre">flags</span></code>, <code class="docutils literal notranslate"><span class="pre">manufacturer</span></code>, <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">attributes</span></code> and <code class="docutils literal notranslate"><span class="pre">profile_id</span></code>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>CMSError</strong> – For an unknown field or invalid value.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#lcms2.Profile.header" title="lcms2.Profile.header"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Profile.header</span></code></a></dt><dd><p>The current header fields.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lcms2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Profile</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span> <span class="o">=</span> <span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span><span class="o">.</span><span class="n">set_header</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="mf">2.1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span><span class="o">.</span><span class="n">version</span>
+<span class="go">2.1</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1519,6 +1515,12 @@ such as <code class="docutils literal notranslate"><span class="pre">&quot;RGB</
 <dt class="sig sig-object py" id="lcms2.Profile.trc">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">trc</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#lcms2.Profile.trc" title="Link to this definition">¶</a></dt>
 <dd><p>Tone curves by tag (<code class="docutils literal notranslate"><span class="pre">rTRC</span></code>, <code class="docutils literal notranslate"><span class="pre">gTRC</span></code>, <code class="docutils literal notranslate"><span class="pre">bTRC</span></code>, <code class="docutils literal notranslate"><span class="pre">kTRC</span></code>) that are present.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="lcms2.Profile.version">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">version</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#lcms2.Profile.version" title="Link to this definition">¶</a></dt>
+<dd><p>ICC version, e.g. 4.3 or 2.1 (settable).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1644,32 +1646,25 @@ such as <code class="docutils literal notranslate"><span class="pre">&quot;RGB</
 <li><a class="reference internal" href="#lcms2.Profile.space"><code class="docutils literal notranslate"><span class="pre">Profile.space</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.to_bytes"><code class="docutils literal notranslate"><span class="pre">Profile.to_bytes()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.save"><code class="docutils literal notranslate"><span class="pre">Profile.save()</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.description"><code class="docutils literal notranslate"><span class="pre">Profile.description</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.manufacturer"><code class="docutils literal notranslate"><span class="pre">Profile.manufacturer</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.model"><code class="docutils literal notranslate"><span class="pre">Profile.model</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.copyright"><code class="docutils literal notranslate"><span class="pre">Profile.copyright</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.header"><code class="docutils literal notranslate"><span class="pre">Profile.header</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.set_header"><code class="docutils literal notranslate"><span class="pre">Profile.set_header()</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.color_space"><code class="docutils literal notranslate"><span class="pre">Profile.color_space</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.pcs"><code class="docutils literal notranslate"><span class="pre">Profile.pcs</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.device_class"><code class="docutils literal notranslate"><span class="pre">Profile.device_class</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.version"><code class="docutils literal notranslate"><span class="pre">Profile.version</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.channels"><code class="docutils literal notranslate"><span class="pre">Profile.channels</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.channel_names"><code class="docutils literal notranslate"><span class="pre">Profile.channel_names</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.colorant_table"><code class="docutils literal notranslate"><span class="pre">Profile.colorant_table()</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.device_domain"><code class="docutils literal notranslate"><span class="pre">Profile.device_domain</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.rendering_intent"><code class="docutils literal notranslate"><span class="pre">Profile.rendering_intent</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.creation_date"><code class="docutils literal notranslate"><span class="pre">Profile.creation_date</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.profile_id"><code class="docutils literal notranslate"><span class="pre">Profile.profile_id</span></code></a></li>
-<li><a class="reference internal" href="#lcms2.Profile.compute_id"><code class="docutils literal notranslate"><span class="pre">Profile.compute_id()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.transform"><code class="docutils literal notranslate"><span class="pre">Profile.transform()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.abstract"><code class="docutils literal notranslate"><span class="pre">Profile.abstract()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.black_point"><code class="docutils literal notranslate"><span class="pre">Profile.black_point()</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.channel_names"><code class="docutils literal notranslate"><span class="pre">Profile.channel_names</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.channels"><code class="docutils literal notranslate"><span class="pre">Profile.channels</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.chromatic_adaptation"><code class="docutils literal notranslate"><span class="pre">Profile.chromatic_adaptation</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.cmyk"><code class="docutils literal notranslate"><span class="pre">Profile.cmyk()</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.color_space"><code class="docutils literal notranslate"><span class="pre">Profile.color_space</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.colorant_table"><code class="docutils literal notranslate"><span class="pre">Profile.colorant_table()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.colorants"><code class="docutils literal notranslate"><span class="pre">Profile.colorants</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.compute_id"><code class="docutils literal notranslate"><span class="pre">Profile.compute_id()</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.copyright"><code class="docutils literal notranslate"><span class="pre">Profile.copyright</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.creation_date"><code class="docutils literal notranslate"><span class="pre">Profile.creation_date</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.description"><code class="docutils literal notranslate"><span class="pre">Profile.description</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.device_class"><code class="docutils literal notranslate"><span class="pre">Profile.device_class</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.device_domain"><code class="docutils literal notranslate"><span class="pre">Profile.device_domain</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.gray"><code class="docutils literal notranslate"><span class="pre">Profile.gray()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.has_tag"><code class="docutils literal notranslate"><span class="pre">Profile.has_tag()</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.header"><code class="docutils literal notranslate"><span class="pre">Profile.header</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.ink_limiting"><code class="docutils literal notranslate"><span class="pre">Profile.ink_limiting()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.is_clut"><code class="docutils literal notranslate"><span class="pre">Profile.is_clut()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.is_intent_supported"><code class="docutils literal notranslate"><span class="pre">Profile.is_intent_supported()</span></code></a></li>
@@ -1677,15 +1672,22 @@ such as <code class="docutils literal notranslate"><span class="pre">&quot;RGB</
 <li><a class="reference internal" href="#lcms2.Profile.lab"><code class="docutils literal notranslate"><span class="pre">Profile.lab()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.linearization"><code class="docutils literal notranslate"><span class="pre">Profile.linearization()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.luminance"><code class="docutils literal notranslate"><span class="pre">Profile.luminance</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.manufacturer"><code class="docutils literal notranslate"><span class="pre">Profile.manufacturer</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.media_white_point"><code class="docutils literal notranslate"><span class="pre">Profile.media_white_point</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.model"><code class="docutils literal notranslate"><span class="pre">Profile.model</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.named_colors"><code class="docutils literal notranslate"><span class="pre">Profile.named_colors</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.pcs"><code class="docutils literal notranslate"><span class="pre">Profile.pcs</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.profile_id"><code class="docutils literal notranslate"><span class="pre">Profile.profile_id</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.read_tag_raw"><code class="docutils literal notranslate"><span class="pre">Profile.read_tag_raw()</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.rendering_intent"><code class="docutils literal notranslate"><span class="pre">Profile.rendering_intent</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.rgb"><code class="docutils literal notranslate"><span class="pre">Profile.rgb()</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.set_header"><code class="docutils literal notranslate"><span class="pre">Profile.set_header()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.srgb"><code class="docutils literal notranslate"><span class="pre">Profile.srgb()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.supported_intents"><code class="docutils literal notranslate"><span class="pre">Profile.supported_intents</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.tac"><code class="docutils literal notranslate"><span class="pre">Profile.tac</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.tags"><code class="docutils literal notranslate"><span class="pre">Profile.tags</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.trc"><code class="docutils literal notranslate"><span class="pre">Profile.trc</span></code></a></li>
+<li><a class="reference internal" href="#lcms2.Profile.version"><code class="docutils literal notranslate"><span class="pre">Profile.version</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.write_tag_raw"><code class="docutils literal notranslate"><span class="pre">Profile.write_tag_raw()</span></code></a></li>
 <li><a class="reference internal" href="#lcms2.Profile.xyz"><code class="docutils literal notranslate"><span class="pre">Profile.xyz()</span></code></a></li>
 </ul>

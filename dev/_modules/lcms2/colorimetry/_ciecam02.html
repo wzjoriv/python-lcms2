@@ -372,33 +372,6 @@
         <span class="n">surround</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"average"</span><span class="p">,</span>
         <span class="n">degree</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Fix the viewing conditions.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        white_point : array_like</span>
-<span class="sd">            XYZ of the adopted white, with ``Y = 1`` (for example :data:`D65`).</span>
-<span class="sd">        adapting_luminance : float, optional</span>
-<span class="sd">            Luminance of the adapting field ``La`` in cd/m2. Defaults to 64.</span>
-<span class="sd">        background : float, optional</span>
-<span class="sd">            Relative luminance of the background ``Yb`` in percent of the white. Defaults to 20.</span>
-<span class="sd">        surround : {"average", "dim", "dark", "cutsheet"}, optional</span>
-<span class="sd">            Viewing surround. Defaults to ``"average"``.</span>
-<span class="sd">        degree : float or "auto", optional</span>
-<span class="sd">            Degree of adaptation D in 0..1, or ``"auto"``. Defaults to ``"auto"``.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        ValueError</span>
-<span class="sd">            If `white_point` is not an XYZ triple with ``Y &gt; 0``, `surround` is unknown, or</span>
-<span class="sd">            `degree` is outside 0..1.</span>
-
-<span class="sd">        Examples</span>
-<span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from lcms2.colorimetry import CIECAM02, D65</span>
-<span class="sd">        &gt;&gt;&gt; CIECAM02(D65, surround="dim").surround</span>
-<span class="sd">        'dim'</span>
-<span class="sd">        """</span>
         <span class="n">white</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">white_point</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">white</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="mi">3</span><span class="p">,)</span> <span class="ow">or</span> <span class="n">white</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"white_point must be an XYZ triple with Y &gt; 0, got </span><span class="si">{</span><span class="n">white_point</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
