@@ -47,4 +47,4 @@ print(press.channel_names, round(press.tac), press.black_point("relative").round
 print(press.is_intent_supported("perceptual"), srgb.is_matrix_shaper)
 
 # %% [markdown]
-# Next: [2.1 Transforms](../../02_images/01_transforms/transforms.py).
+# Next: [1.3 Tone curves](../03_tone_curves/tone_curves.py).

@@ -78,4 +78,4 @@ except lcms2.ICCWriteError as error:
     print("strict:", type(error).__name__)
 
 # %% [markdown]
-# Next: [4.2 Tone curves](../02_tone_curves/tone_curves.py).
+# Next: [4.2 Print CMYK](../02_print_cmyk/print_cmyk.py).

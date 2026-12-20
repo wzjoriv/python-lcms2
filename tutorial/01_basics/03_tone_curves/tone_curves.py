@@ -33,7 +33,8 @@ print(round(srgb.estimate_gamma(precision=0.5), 3))
 
 # %% [markdown]
 # `gamma=` on `Profile.rgb` and `Profile.gray` takes a number, a curve or one per channel.
-# `Profile.linearization` makes a device link of per-channel curves.
+# `Profile.linearization` makes a device link of per-channel curves; a `Transform` applies it. Both come back
+# in [2.1 Transforms](../../02_images/01_transforms/) and [2.3 Device links](../../02_images/03_device_links/).
 
 # %%
 rgb = lcms2.Profile.rgb("D65", gamma=srgb, description="Curve RGB")
@@ -54,4 +55,4 @@ ax.legend()
 plt.show()
 
 # %% [markdown]
-# Next: [4.3 Device links and options](../03_device_links/device_links.py).
+# Next: [2.1 Transforms](../../02_images/01_transforms/transforms.py).

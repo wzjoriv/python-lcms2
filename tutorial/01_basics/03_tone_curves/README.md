@@ -43,7 +43,8 @@ print(round(srgb.estimate_gamma(precision=0.5), 3))
 ```
 
 `gamma=` on `Profile.rgb` and `Profile.gray` takes a number, a curve or one per channel.
-`Profile.linearization` makes a device link of per-channel curves.
+`Profile.linearization` makes a device link of per-channel curves; a `Transform` applies it. Both come back
+in [2.1 Transforms](../../02_images/01_transforms/) and [2.3 Device links](../../02_images/03_device_links/).
 
 ```python
 rgb = lcms2.Profile.rgb("D65", gamma=srgb, description="Curve RGB")
@@ -72,4 +73,4 @@ plt.show()
 
 <p align="center"><img src="outputs/08-1.png" alt="Figure 1 of Tone curves" width="398"></p>
 
-Next: [4.3 Device links and options](../03_device_links/).
+Next: [2.1 Transforms](../../02_images/01_transforms/).

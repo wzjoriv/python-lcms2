@@ -38,8 +38,8 @@ print(np.array_equal(buffer, to_p3(img)))
 
 # %% [markdown]
 # `intent` takes a name or an `lcms2.Intent`, and `bpc=True` maps the source black point to the target's.
-# Here a profile with black lifted to 5% shows the difference; [tone curves](../../04_icc_authoring/02_tone_curves/tone_curves.py)
-# covers `ToneCurve` and abstract profiles.
+# Here a profile with black lifted to 5% shows the difference; its curve is a table, as in
+# [tone curves](../../01_basics/03_tone_curves/tone_curves.py).
 
 # %%
 lifted = lcms2.Profile.rgb("D50", gamma=lcms2.ToneCurve.tabulated(np.linspace(0.05, 1.0, 32)))
@@ -48,7 +48,9 @@ for bpc in (False, True):
     print("bpc", bpc, lcms2.convert(black, lifted, "sRGB", intent="relative", bpc=bpc))
 
 # %% [markdown]
-# A list of profiles is one transform, here through an abstract profile that adds contrast.
+# A list of profiles is one transform. `Profile.abstract` makes a profile that only adjusts colors
+# (`brightness`, `contrast`, `hue`, `saturation`); here it adds contrast between sRGB and Display P3.
+# [Device links](../03_device_links/device_links.py) bake such a chain into one profile.
 
 # %%
 chain = lcms2.Transform(["sRGB", lcms2.Profile.abstract(contrast=1.3), "Display P3"])

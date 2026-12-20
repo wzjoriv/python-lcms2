@@ -47,4 +47,4 @@ for ax, image, title in zip(axes, (photo, preview, checked), ("Photo", "Soft pro
 plt.show()
 
 # %% [markdown]
-# Next: [3.1 Spaces](../../03_color_spaces/01_spaces/spaces.py).
+# Next: [2.3 Device links and options](../03_device_links/device_links.py).

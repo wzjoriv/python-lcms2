@@ -102,4 +102,4 @@ except lcms2.ICCWriteError as error:
 strict: ICCWriteError
 ```
 
-Next: [4.2 Tone curves](../02_tone_curves/).
+Next: [4.2 Print CMYK](../02_print_cmyk/).

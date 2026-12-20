@@ -39,3 +39,5 @@ docs/tutorial/
 tutorial/*/*/dusk.json
 tutorial/*/*/my_display.icc
 tutorial/*/*/photo.png
+tutorial/*/*/predicted.txt
+tutorial/*/*/rough_press.icc
