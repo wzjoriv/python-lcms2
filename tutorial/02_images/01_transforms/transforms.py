@@ -71,4 +71,13 @@ with Image.open("photo.png") as photo:
     print(embedded.description, lcms2.convert(np.asarray(photo), embedded, "sRGB")[0, -1])
 
 # %% [markdown]
+# Large arrays are split across threads. `set_threads(1)` keeps the work on the calling thread and
+# `set_threads(None)` restores the default.
+
+# %%
+lcms2.set_threads(1)
+print(lcms2.get_threads())
+lcms2.set_threads(None)
+
+# %% [markdown]
 # Next: [2.2 Soft proofing and gamut checks](../02_proofing/proofing.py).

@@ -21,17 +21,22 @@ print(lcms2.convert([1.0, 0.0, 0.0], "sRGB", "oklab").round(4))
 [0.6279 0.2249 0.1258]
 ```
 
-Colors can be CSS strings: `parse_color` gives floats in 0..1 and `to_hex` goes back.
+Colors can be CSS strings: `parse_color` gives floats in 0..1 and `to_hex` goes back. `parse_colors` reads
+a list into an `(n, 3)` array.
 
 ```python
 rgb = lcms2.parse_color("rebeccapurple")
 print(rgb.round(3), lcms2.to_hex(rgb))
 print(lcms2.convert(rgb, "sRGB", "Display P3").round(4))
+print(lcms2.convert(lcms2.parse_colors(["red", "#00f", "rgb(0 128 0)"]), "sRGB", "Lab").round(1))
 ```
 
 ```text
 [0.4 0.2 0.6] #663399
 [0.3737 0.2103 0.5791]
+[[  54.3   80.8   69.9]
+ [  29.6   68.3 -112. ]
+ [  46.3  -47.6   48.6]]
 ```
 
 Arrays keep their shape, with channels on the last axis. The input dtype picks the pixel format: an ICC

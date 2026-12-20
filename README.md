@@ -82,24 +82,22 @@ cmyk.save("press-v2.icc")
 
 ```python
 proof = lcms2.Transform(srgb, srgb, proof=cmyk, gamut_check=True)
-proof(img)                                    # how img prints; out-of-gamut pixels marked gray
+proof(img)                                    # how img prints; out-of-gamut pixels marked magenta
 ```
 
 ### Your own color space, as an ICC profile
 
 ```python
-from lcms2.spaces import ColorSpace
-
 M = np.array([[0.4360747, 0.3850649, 0.1430804],   # sRGB primaries → XYZ (D50)
               [0.2225045, 0.7168786, 0.0606169],
               [0.0139322, 0.0971045, 0.7141733]])
 M_inv = np.linalg.inv(M)
 
-class Gamma18(ColorSpace):
+class Gamma18(lcms2.ColorSpace):
     n_channels = 3
-    def to_xyz(self, rgb):
+    def to_xyz(self, rgb, /):
         return rgb ** 1.8 @ M.T
-    def from_xyz(self, xyz):
+    def from_xyz(self, xyz, /):
         return np.clip(xyz @ M_inv.T, 0, None) ** (1 / 1.8)
 
 profile = lcms2.Profile(Gamma18())            # exact matrix/TRC profile, usable in any CMS

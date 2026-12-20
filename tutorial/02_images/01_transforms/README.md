@@ -95,4 +95,17 @@ with Image.open("photo.png") as photo:
 Display P3 [255   0 128]
 ```
 
+Large arrays are split across threads. `set_threads(1)` keeps the work on the calling thread and
+`set_threads(None)` restores the default.
+
+```python
+lcms2.set_threads(1)
+print(lcms2.get_threads())
+lcms2.set_threads(None)
+```
+
+```text
+1
+```
+
 Next: [2.2 Soft proofing and gamut checks](../02_proofing/).

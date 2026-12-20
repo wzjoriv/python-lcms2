@@ -51,14 +51,14 @@ arrays. Subclasses register themselves by ``name`` (default: the class name).
 .. code-block:: python
 
    import numpy as np
-   from lcms2.spaces import ColorSpace
+   import lcms2
 
-   class Gamma18(ColorSpace):
+   class Gamma18(lcms2.ColorSpace):
        n_channels = 3
-       def to_xyz(self, rgb):
-           return np.asarray(rgb) ** 1.8 @ M.T
-       def from_xyz(self, xyz):
-           return np.clip(np.asarray(xyz) @ M_inv.T, 0, None) ** (1 / 1.8)
+       def to_xyz(self, rgb, /):
+           return rgb ** 1.8 @ M.T
+       def from_xyz(self, xyz, /):
+           return np.clip(xyz @ M_inv.T, 0, None) ** (1 / 1.8)
 
 :class:`~lcms2.spaces.RGBSpace` is a shortcut for RGB spaces: give it a ``matrix`` and per-channel
 ``decode``/``encode``. ``device_domain`` declares the valid range per channel and ``circular_device_channels`` marks

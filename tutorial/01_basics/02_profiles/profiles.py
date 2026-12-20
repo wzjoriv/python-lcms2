@@ -38,4 +38,13 @@ print(wide, gray)
 print(wide.transform([[255, 128, 0], [10, 200, 30]], "sRGB"))
 
 # %% [markdown]
+# Profiles also report what they can do: the black point for an intent, the channel names, the total ink limit
+# of a CMYK press and whether an intent is supported.
+
+# %%
+press = lcms2.Profile("Coated CMYK")
+print(press.channel_names, round(press.tac), press.black_point("relative").round(4))
+print(press.is_intent_supported("perceptual"), srgb.is_matrix_shaper)
+
+# %% [markdown]
 # Next: [2.1 Transforms](../../02_images/01_transforms/transforms.py).
