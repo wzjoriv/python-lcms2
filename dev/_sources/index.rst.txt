@@ -27,7 +27,7 @@ and Pyodide 314+. NumPy is the only dependency.
    lcms2.delta_e(red, lcms2.convert([250, 10, 5], "sRGB", "Lab", intent="relative"))
    # 0.96  (CIEDE2000, vectorized)
 
-   lcms2.Profile(lcms2.spaces.oklab).save("oklab.icc")   # an ICC profile of OKLab
+   lcms2.spaces.oklab.to_icc_profile("oklab.icc", version=5)   # an exact ICC profile of OKLab
 
 .. image:: /_static/examples/readme_colormap.png
    :alt: A heatmap in a built-in colormap and its deuteranopia preview
@@ -110,14 +110,14 @@ Links: `PyPI <https://pypi.org/project/python-lcms2/>`_ ·
 
 .. toctree::
    :hidden:
-   :caption: Explanation
+   :caption: Development
 
    explanation/formats
    explanation/architecture
+   reference/api
 
 .. toctree::
    :hidden:
-   :caption: Reference
+   :caption: Project
 
-   reference/api
    contributing
