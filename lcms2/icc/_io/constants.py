@@ -25,4 +25,5 @@ CS_GRAY = b"GRAY"
 
 CLASS_INPUT = b"scnr"
 CLASS_DISPLAY = b"mntr"
+CLASS_OUTPUT = b"prtr"
 CLASS_COLORSPACE = b"spac"

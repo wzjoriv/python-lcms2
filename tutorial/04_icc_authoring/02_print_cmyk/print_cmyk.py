@@ -19,7 +19,17 @@ from lcms2 import spaces
 
 # %%
 press = spaces.PrintCMYKSpace()
-print(press.condition, "| tac", press.tac, "| gcr", press.gcr, "| black", press.black_start, "-", press.black_max)
+print(
+    press.condition,
+    "| tac",
+    press.tac,
+    "| gcr",
+    press.gcr,
+    "| black",
+    press.black_start,
+    "-",
+    press.black_max,
+)
 print("dot gain at 50%:", press.tvi, "| paper XYZ", press.media_white.round(3))
 
 # %% [markdown]
@@ -61,8 +71,19 @@ print(reloaded.media_white_point.round(3), lcms2.Profile("Uncoated CMYK").media_
 
 # %%
 swatches = np.array(
-    [[230, 40, 40], [240, 150, 30], [240, 220, 40], [40, 170, 70], [40, 170, 220], [60, 60, 200], [200, 60, 170],
-     [150, 100, 70], [128, 128, 128], [20, 20, 20], [255, 255, 255]],
+    [
+        [230, 40, 40],
+        [240, 150, 30],
+        [240, 220, 40],
+        [40, 170, 70],
+        [40, 170, 220],
+        [60, 60, 200],
+        [200, 60, 170],
+        [150, 100, 70],
+        [128, 128, 128],
+        [20, 20, 20],
+        [255, 255, 255],
+    ],
     np.uint8,
 )[None]
 coated = lcms2.Profile("Coated CMYK")

@@ -12,8 +12,11 @@ from ..colorimetry import lab_to_lch
 from ..colorimetry import lch_to_lab as _lch_to_lab
 from ..spaces import ColorSpace, get, oklab, srgb
 
-GAMUTS = ("chroma", "clip", "none")
+_GAMUTS = ("chroma", "clip", "none")
 _EPS = 1e-9
+_BISECTIONS = 32
+_ACHROMATIC = 1e-3
+_STOP_TOL = 1e-12
 
 
 def resolve_space(space: Any) -> ColorSpace:
@@ -34,14 +37,14 @@ def _inside(rgb: np.ndarray) -> np.ndarray:
     return np.all((rgb >= -_EPS) & (rgb <= 1 + _EPS), axis=-1)
 
 
-def gamut_map_oklab(lab: np.ndarray, mode: str = "chroma") -> np.ndarray:
+def _gamut_map_oklab(lab: np.ndarray, mode: str = "chroma") -> np.ndarray:
     """Map OKLab colours to sRGB.
 
     ``"chroma"`` shrinks OKLCh chroma at constant lightness and hue (vectorised
     bisection) until the colour fits; ``"clip"`` clips; ``"none"`` leaves values.
     """
-    if mode not in GAMUTS:
-        raise ValueError(f"gamut must be one of {GAMUTS}, got {mode!r}")
+    if mode not in _GAMUTS:
+        raise ValueError(f"gamut must be one of {_GAMUTS}, got {mode!r}")
     lab = np.asarray(lab, dtype=np.float64)
     xyz = oklab.to_xyz(lab)
     rgb = srgb.from_xyz(xyz)
@@ -55,13 +58,13 @@ def gamut_map_oklab(lab: np.ndarray, mode: str = "chroma") -> np.ndarray:
         lch[:, 0] = np.clip(lch[:, 0], 0.0, 1.0)
         lo = np.zeros(len(lch))
         hi = lch[:, 1].copy()
-        for _ in range(32):
+        for _ in range(_BISECTIONS):
             mid = 0.5 * (lo + hi)
-            trial = srgb.from_xyz(oklab.to_xyz(lch_to_lab(np.stack([lch[:, 0], mid, lch[:, 2]], -1))))
+            trial = srgb.from_xyz(oklab.to_xyz(_turns_to_lab(np.stack([lch[:, 0], mid, lch[:, 2]], -1))))
             ok = _inside(trial)
             lo = np.where(ok, mid, lo)
             hi = np.where(ok, hi, mid)
-        mapped = srgb.from_xyz(oklab.to_xyz(lch_to_lab(np.stack([lch[:, 0], lo, lch[:, 2]], -1))))
+        mapped = srgb.from_xyz(oklab.to_xyz(_turns_to_lab(np.stack([lch[:, 0], lo, lch[:, 2]], -1))))
         rgb[bad] = mapped
     return np.clip(rgb, 0.0, 1.0)
 
@@ -73,7 +76,7 @@ def oklab_to_lch(lab: np.ndarray) -> np.ndarray:
     return lch
 
 
-def lch_to_lab(lch: np.ndarray) -> np.ndarray:
+def _turns_to_lab(lch: np.ndarray) -> np.ndarray:
     """(L, C, h) with h in turns to (L, a, b)."""
     deg = np.array(lch, dtype=np.float64)
     deg[..., 2] *= 360.0
@@ -82,7 +85,7 @@ def lch_to_lab(lch: np.ndarray) -> np.ndarray:
 
 def oklch_to_srgb(lch: np.ndarray, mode: str = "chroma") -> np.ndarray:
     """Gamut-map OKLCh (hue in turns) colours to sRGB."""
-    return gamut_map_oklab(lch_to_lab(np.asarray(lch, dtype=np.float64)), mode)
+    return _gamut_map_oklab(_turns_to_lab(np.asarray(lch, dtype=np.float64)), mode)
 
 
 def _unwrap_hue(h: np.ndarray, achromatic: np.ndarray) -> np.ndarray:
@@ -119,7 +122,9 @@ def interpolate(
         period = space.device_domain[ch][1] - space.device_domain[ch][0]
         if ch in circular and len(col) > 1:
             lo, hi = space.device_domain[1] if len(space.device_domain) > 1 else (0.0, 1.0)
-            achromatic = vals[:, 1] <= 1e-3 * (hi - lo) if vals.shape[1] > 1 else np.zeros(len(col), bool)
+            achromatic = (
+                vals[:, 1] <= _ACHROMATIC * (hi - lo) if vals.shape[1] > 1 else np.zeros(len(col), bool)
+            )
             col = _unwrap_hue(np.mod(col / period, 1.0), achromatic) * period
         out[:, ch] = np.interp(t, positions, col)
         if ch in circular:
@@ -128,14 +133,14 @@ def interpolate(
     if gamut == "chroma":
         bad = ~_inside(rgb)
         if bad.any():
-            rgb[bad] = gamut_map_oklab(space.transform(out[bad], oklab), "chroma")
+            rgb[bad] = _gamut_map_oklab(space.transform(out[bad], oklab), "chroma")
         rgb = np.clip(rgb, 0.0, 1.0)
     elif gamut == "clip":
         rgb = np.clip(rgb, 0.0, 1.0)
     elif gamut != "none":
-        raise ValueError(f"gamut must be one of {GAMUTS}, got {gamut!r}")
+        raise ValueError(f"gamut must be one of {_GAMUTS}, got {gamut!r}")
     # Control points that land exactly on a sample are reproduced bit for bit.
     k = np.rint(positions * (n - 1)).astype(int)
-    hit = np.isclose(t[k], positions, atol=1e-12)
+    hit = np.isclose(t[k], positions, atol=_STOP_TOL)
     rgb[k[hit]] = colors[hit]
     return rgb

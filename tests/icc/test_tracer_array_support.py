@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from lcms2.icc._tracer.chain import _compile_scalar_expr, _find_unique_select
+from lcms2.icc._tracer.chain_curves import compile_scalar_expr, find_unique_select
 from lcms2.icc._tracer.tracing import TraceAbort, trace_function
 
 
@@ -12,9 +12,9 @@ def _trace_and_eval_scalar(fn, x_val: float) -> float:
     assert out_ch == 1
     assert node.op == "stack" and len(node.args) == 1
     inner = node.args[0]
-    select_node = _find_unique_select(inner)
+    select_node = find_unique_select(inner)
     assert select_node is not None
-    compiled = _compile_scalar_expr(inner, select_node)
+    compiled = compile_scalar_expr(inner, select_node)
     return float(compiled(np.array([x_val]))[0])
 
 

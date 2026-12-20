@@ -7,11 +7,12 @@ from __future__ import annotations
 import numpy as np
 from numpy.typing import ArrayLike
 
+from ..._constants import DEFAULT_A2B_GRID, DEFAULT_B2A_GRID, XYZ_U1F15_SCALE
 from ...colorimetry import D50
 from .._interp import sample_clut
 from .._io import mpe
 from .._io.constants import CS_LAB, CS_XYZ
-from .._reader import XYZ_U1F15_SCALE, LutStage
+from .._reader import LutStage
 from . import curves as cv
 from .context import Context
 from .hue import hue_b2a, lab_pcs_tables
@@ -30,9 +31,9 @@ def cube_root(t: ArrayLike) -> np.ndarray:
 
 _A2B_GRID = {1: 255, 2: 65, 3: 33}
 
-_A2B_GRID_DEFAULT = 17
+_A2B_GRID_DEFAULT = DEFAULT_A2B_GRID
 
-_B2A_GRID = 33
+_B2A_GRID = DEFAULT_B2A_GRID
 
 _A2B_GRID_DENSE = {1: 255, 2: 97, 3: 45}
 

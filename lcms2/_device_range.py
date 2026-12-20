@@ -14,11 +14,11 @@ from typing import Any
 
 import numpy as np
 
+from ._constants import INK_PERCENT, XYZ_U1F15_SCALE
 from ._errors import ICCParseError
 
 __all__ = [
     "INK_SIGNATURES",
-    "MAX_ENCODEABLE_XYZ",
     "default_device_domain",
     "from_unit",
     "is_ink_signature",
@@ -33,10 +33,6 @@ __all__ = [
 
 #: Ink data colour spaces, whose float values are percent of ink in Little CMS (``IsInkSpace``).
 INK_SIGNATURES = frozenset({b"CMY ", b"CMYK"} | {f"{c}CLR".encode() for c in "56789ABCDEF"})
-
-
-#: Largest XYZ value a 16-bit PCS code holds, and the top of Little CMS float XYZ.
-MAX_ENCODEABLE_XYZ = 1.0 + 32767.0 / 32768.0
 
 
 def is_ink_signature(signature: bytes | str) -> bool:
@@ -75,7 +71,7 @@ def default_device_domain(signature: bytes | str, n_channels: int) -> list[tuple
     -------
     list of tuple of float
         One ``(lo, hi)`` pair per channel: 0 to 100 for ink spaces, L* 0 to 100 and a*, b* -128 to
-        127 for Lab, 0 to `MAX_ENCODEABLE_XYZ` for XYZ, and 0 to 1 otherwise.
+        127 for Lab, 0 to ``1 + 32767/32768`` for XYZ, and 0 to 1 otherwise.
 
     See Also
     --------
@@ -88,11 +84,11 @@ def default_device_domain(signature: bytes | str, n_channels: int) -> list[tuple
     """
     raw = (signature.encode("ascii") if isinstance(signature, str) else bytes(signature)).ljust(4)[:4]
     if is_ink_signature(raw):
-        return [(0.0, 100.0)] * n_channels
+        return [(0.0, INK_PERCENT)] * n_channels
     if raw == b"Lab ":
         return [(0.0, 100.0), (-128.0, 127.0), (-128.0, 127.0)]
     if raw == b"XYZ ":
-        return [(0.0, MAX_ENCODEABLE_XYZ)] * 3
+        return [(0.0, XYZ_U1F15_SCALE)] * 3
     return [(0.0, 1.0)] * n_channels
 
 

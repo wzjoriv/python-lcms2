@@ -16,10 +16,24 @@ from ._builtins import lookup_builtin
 from ._constants import Intent
 from ._parallel import parallel_worthwhile, run_chunks
 from ._parse import parse_color_text
-from ._profile import Profile, shared_builtin
-from ._transform import Transform, is_ink, scale_ink_in, scale_ink_out
+from ._profile import Profile
+from ._transform import Transform
+from ._transform_inputs import is_ink, scale_ink_in, scale_ink_out
 
 __all__ = ["convert"]
+
+_shared: dict[str, Profile] = {}
+_shared_lock = threading.Lock()
+
+
+def _shared_builtin(name: str) -> Profile:
+    """One cached Profile per built-in name, shared by conversions that never modify it."""
+    with _shared_lock:
+        profile = _shared.get(name)
+        if profile is None:
+            profile = _shared[name] = Profile.builtin(name)
+        return profile
+
 
 _OPTIONS = (
     "intent",
@@ -64,7 +78,7 @@ def _resolve_space(obj: Any) -> Profile | Any:
     if isinstance(obj, str):
         name = lookup_builtin(obj)
         if name is not None:
-            return shared_builtin(name)
+            return _shared_builtin(name)
         space = _lookup_space_name(obj)
         if space is not None:
             return space
@@ -241,11 +255,11 @@ def _convert(
             "preserve_black needs profiles at both ends; a colour space endpoint goes through XYZ"
         )
     elif s_profile:
-        xyz = _transform(s, shared_builtin("XYZ"), options).apply(data, out_dtype=np.float64)
+        xyz = _transform(s, _shared_builtin("XYZ"), options).apply(data, out_dtype=np.float64)
         result = np.asarray(d.from_xyz(xyz))
     else:
         xyz = np.asarray(s.to_xyz(np.asarray(data, dtype=np.float64)), dtype=np.float64)
-        return _transform(shared_builtin("XYZ"), d, options).apply(xyz, out, out_dtype=out_dtype)
+        return _transform(_shared_builtin("XYZ"), d, options).apply(xyz, out, out_dtype=out_dtype)
     if out_dtype is not None:
         result = result.astype(out_dtype)
     if out is not None:

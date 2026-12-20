@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from .. import colorimetry as col
+from .._constants import XYZ_U1F15_SCALE
 from .._device_range import unpack_circular_channels, unpack_device_domain
 from .._errors import ICCParseError
 from .._lcms2 import mat3
@@ -40,8 +41,6 @@ from ._io.constants import (
 
 if TYPE_CHECKING:
     from ._io.profile import ICCProfile
-
-XYZ_U1F15_SCALE = 65535.0 / 32768.0
 
 _A2B_PREFERENCE = (b"A2B1", b"A2B0", b"A2B2")
 _B2A_PREFERENCE = (b"B2A1", b"B2A0", b"B2A2")

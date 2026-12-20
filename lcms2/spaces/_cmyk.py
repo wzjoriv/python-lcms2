@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from .._constants import INK_PERCENT
 from ..colorimetry import as_float_array
 from ._base import ColorSpace
 from ._srgb import srgb
@@ -31,10 +32,10 @@ class CMYKSpace(ColorSpace):
     name = "cmyk"
     n_channels = 4
     icc_colour_space_signature = b"CMYK"
-    device_domain = [(0.0, 100.0)] * 4
+    device_domain = [(0.0, INK_PERCENT)] * 4
 
     def to_xyz(self, cmyk: np.ndarray) -> np.ndarray:
-        cmyk = as_float_array(cmyk) / 100.0
+        cmyk = as_float_array(cmyk) / INK_PERCENT
         k = 1.0 - cmyk[..., 3]
         rgb = np.stack([(1.0 - cmyk[..., i]) * k for i in range(3)], axis=-1)
         return srgb.to_xyz(rgb)
@@ -45,7 +46,7 @@ class CMYKSpace(ColorSpace):
         ink = k < 1.0 - 1e-12
         denom = np.where(ink, 1.0 - k, 1.0)
         c, m, y = (np.where(ink, (cmy[..., i] - k) / denom, 0.0) for i in range(3))
-        return np.stack([c, m, y, k], axis=-1) * 100.0
+        return np.stack([c, m, y, k], axis=-1) * INK_PERCENT
 
 
 cmyk = CMYKSpace()
