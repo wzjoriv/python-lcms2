@@ -21,6 +21,19 @@ from ._transform import Transform, is_ink, scale_ink_in, scale_ink_out
 
 __all__ = ["convert"]
 
+_OPTIONS = (
+    "intent",
+    "bpc",
+    "proof",
+    "proof_intent",
+    "gamut_check",
+    "alarm",
+    "preserve_black",
+    "optimize",
+    "precision",
+    "flags",
+    "adaptation",
+)
 _CACHE_SIZE = 64
 _cache: OrderedDict[tuple, tuple[tuple, Transform]] = OrderedDict()
 _lock = threading.Lock()
@@ -118,8 +131,9 @@ def _check_options(options: dict[str, Any]) -> None:
         used.insert(0, "intent")
     if used:
         raise ValueError(
-            f"{', '.join(used)} need an ICC profile endpoint; between two colour spaces the "
-            "conversion is analytic. Convert to or from a Profile (for example Profile.from_space(space))"
+            f"{', '.join(used)} {'needs' if len(used) == 1 else 'need'} an ICC profile endpoint; between two "
+            "colour spaces the conversion is analytic. Convert to or from a Profile "
+            "(for example Profile.from_space(space))"
         )
 
 
@@ -154,7 +168,7 @@ def convert(
         Take and return float ink (CMYK, CMY, nCLR) in 0..1 instead of 0..100. Defaults to False.
     **options
         :class:`Transform` keywords: ``intent``, ``bpc``, ``proof``, ``gamut_check``, ``alarm``,
-        ``preserve_black``, ``optimize``, ``precision``, ``flags``. With a colour space at one
+        ``preserve_black``, ``optimize``, ``precision``, ``flags``, ``proof_intent``, ``adaptation``. With a colour space at one
         end the profile side honours them (``preserve_black`` needs profiles at both ends);
         between two colour spaces the conversion is analytic, run in parallel chunks for large
         arrays.
@@ -170,6 +184,8 @@ def convert(
     ------
     KeyError
         For a name that is neither a built-in profile, a registered colour space nor a file.
+    TypeError
+        For an option that `convert` does not accept.
     ValueError
         For a non-default ``intent``, ``bpc``, ``proof``, ``gamut_check`` or ``preserve_black``
         between two colour spaces, and ``preserve_black`` with any colour space endpoint.
@@ -193,6 +209,12 @@ def convert(
     >>> lcms2.convert([1.0, 0.0, 0.0], "sRGB", "cmyk", normalized=True).round(2)
     array([0., 1., 1., 0.])
     """
+    unknown = sorted(set(options) - set(_OPTIONS))
+    if unknown:
+        raise TypeError(
+            f"convert() got unexpected option(s) {', '.join(map(repr, unknown))}; "
+            f"valid options are {', '.join(_OPTIONS)}"
+        )
     data = parse_color_text(data)
     s, d = _resolve_space(src), _resolve_space(dst)
     if normalized:

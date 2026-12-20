@@ -44,7 +44,7 @@ class ToneCurve:
     Examples
     --------
     >>> import numpy as np
-    >>> from lcms2._curves import ToneCurve
+    >>> from lcms2 import ToneCurve
     >>> g = ToneCurve.gamma(2.0)
     >>> g(np.array([0.0, 0.5, 1.0])).round(4).tolist()
     [0.0, 0.25, 1.0]
@@ -85,7 +85,7 @@ class ToneCurve:
 
         Examples
         --------
-        >>> from lcms2._curves import ToneCurve
+        >>> from lcms2 import ToneCurve
         >>> round(float(ToneCurve.gamma(2.2)(0.5)), 4)
         0.2176
         """
@@ -120,7 +120,7 @@ class ToneCurve:
 
         Examples
         --------
-        >>> from lcms2._curves import ToneCurve
+        >>> from lcms2 import ToneCurve
         >>> ToneCurve.parametric(1, [2.0])(0.5)
         np.float64(0.25)
         """
@@ -166,7 +166,7 @@ class ToneCurve:
         Examples
         --------
         >>> import numpy as np
-        >>> from lcms2._curves import ToneCurve
+        >>> from lcms2 import ToneCurve
         >>> ToneCurve.tabulated(np.array([0.0, 0.25, 1.0]))(0.5)
         np.float64(0.25)
         """
@@ -187,7 +187,7 @@ class ToneCurve:
 
         Examples
         --------
-        >>> from lcms2._curves import ToneCurve
+        >>> from lcms2 import ToneCurve
         >>> round(float(ToneCurve.srgb()(0.5)), 4)
         0.214
         """
@@ -208,7 +208,7 @@ class ToneCurve:
 
         Examples
         --------
-        >>> from lcms2._curves import ToneCurve
+        >>> from lcms2 import ToneCurve
         >>> round(float(ToneCurve.rec709()(1.0)), 4)
         1.0
         """
@@ -229,7 +229,7 @@ class ToneCurve:
 
         Examples
         --------
-        >>> from lcms2._curves import ToneCurve
+        >>> from lcms2 import ToneCurve
         >>> ToneCurve.linear().is_linear
         True
         """
@@ -264,7 +264,7 @@ class ToneCurve:
         Examples
         --------
         >>> import numpy as np
-        >>> from lcms2._curves import ToneCurve
+        >>> from lcms2 import ToneCurve
         >>> ToneCurve.gamma(2.0)(np.array([[0.0, 1.0], [0.5, 0.5]])).shape
         (2, 2)
         """
@@ -300,7 +300,7 @@ class ToneCurve:
 
         Examples
         --------
-        >>> from lcms2._curves import ToneCurve
+        >>> from lcms2 import ToneCurve
         >>> round(float(ToneCurve.gamma(2.0).inverse()(0.25)), 4)
         0.5
         """
@@ -331,7 +331,7 @@ class ToneCurve:
 
         Examples
         --------
-        >>> from lcms2._curves import ToneCurve
+        >>> from lcms2 import ToneCurve
         >>> round(float(ToneCurve.gamma(2.0).join(ToneCurve.gamma(2.0))(0.3)), 3)
         0.3
         """
@@ -363,7 +363,7 @@ class ToneCurve:
 
         Examples
         --------
-        >>> from lcms2._curves import ToneCurve
+        >>> from lcms2 import ToneCurve
         >>> c = ToneCurve.gamma(2.0).then(ToneCurve.gamma(1.5))
         >>> round(float(c(0.5)), 3)
         0.125
@@ -399,7 +399,7 @@ class ToneCurve:
         Examples
         --------
         >>> import numpy as np
-        >>> from lcms2._curves import ToneCurve
+        >>> from lcms2 import ToneCurve
         >>> table = (np.linspace(0, 1, 64) ** 2.2 * 65535).astype(np.uint16)
         >>> ToneCurve.tabulated(table).smooth(1.0).is_monotonic
         True
@@ -420,7 +420,7 @@ class ToneCurve:
 
         Examples
         --------
-        >>> from lcms2._curves import ToneCurve
+        >>> from lcms2 import ToneCurve
         >>> c = ToneCurve.gamma(2.0)
         >>> c.copy() is c
         False
@@ -453,7 +453,7 @@ class ToneCurve:
 
         Examples
         --------
-        >>> from lcms2._curves import ToneCurve
+        >>> from lcms2 import ToneCurve
         >>> round(ToneCurve.gamma(2.2).estimate_gamma(), 1)
         2.2
         """

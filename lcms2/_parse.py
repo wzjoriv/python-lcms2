@@ -123,7 +123,9 @@ def parse_color(value: Any) -> np.ndarray:
     value : str or sequence or ndarray
         ``"#rgb"``, ``"#rgba"``, ``"#rrggbb"``, ``"#rrggbbaa"``, a CSS4 colour name
         (case-insensitive), ``"rgb(...)"`` / ``"rgba(...)"`` (numbers 0..255 or
-        percentages), or 3 or 4 numbers: floats in 0..1, or integers in 0..255.
+        percentages), or 3 or 4 numbers. The scale follows the type, never the values:
+        floats are 0..1 and integers are 0..255, so ``(1, 0, 0)`` is nearly black
+        and ``(1.0, 0.0, 0.0)`` is red.
 
     Returns
     -------
@@ -137,7 +139,7 @@ def parse_color(value: Any) -> np.ndarray:
 
     Examples
     --------
-    >>> from lcms2._parse import parse_color
+    >>> from lcms2 import parse_color
     >>> parse_color("#ff8000").round(3)
     array([1.   , 0.502, 0.   ])
     >>> parse_color("RebeccaPurple").round(3)
@@ -179,7 +181,7 @@ def parse_colors(values: Any) -> np.ndarray:
 
     Examples
     --------
-    >>> from lcms2._parse import parse_colors
+    >>> from lcms2 import parse_colors
     >>> parse_colors(["red", "#00f"]).shape
     (2, 3)
     """
@@ -218,30 +220,43 @@ def parse_color_text(data: Any) -> Any:
 
 
 def to_hex(rgb: Any) -> str | list[str]:
-    """Format sRGB floats in 0..1 as ``"#rrggbb"`` (``"#rrggbbaa"`` with alpha).
+    """Format sRGB colours as ``"#rrggbb"`` (``"#rrggbbaa"`` with alpha).
 
     Parameters
     ----------
     rgb : array_like, shape (3,), (4,) or (N, 3|4)
-        Colours as floats in 0..1; out-of-range values are clipped.
+        Floats are read as 0..1 and integers (Python ints or integer arrays) as 0..255,
+        the same rule as `parse_color`. Out-of-range values are clipped.
 
     Returns
     -------
     str or list of str
         One string for a single colour, a list for an array of colours.
 
+    Raises
+    ------
+    ValueError
+        If the shape is not (3,), (4,) or (N, 3|4), or the values are not numbers.
+
     Examples
     --------
-    >>> from lcms2._parse import to_hex
+    >>> from lcms2 import to_hex
     >>> to_hex([1.0, 0.5, 0.0])
     '#ff8000'
-    >>> to_hex([[0, 0, 0], [1, 1, 1]])
+    >>> to_hex([255, 128, 0])
+    '#ff8000'
+    >>> to_hex([[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]])
     ['#000000', '#ffffff']
     """
-    arr = np.asarray(rgb, dtype=np.float64)
-    if arr.ndim not in (1, 2) or arr.shape[-1] not in (3, 4):
-        raise ValueError(f"expected shape (3,), (4,) or (N, 3|4), got {arr.shape}")
-    b = np.rint(np.clip(arr, 0.0, 1.0) * 255).astype(int)
-    if arr.ndim == 1:
+    raw = np.asarray(rgb)
+    if raw.dtype.kind not in "iufb":
+        raise ValueError(f"cannot format {rgb!r}: components must be numbers")
+    if raw.ndim not in (1, 2) or raw.shape[-1] not in (3, 4):
+        raise ValueError(f"expected shape (3,), (4,) or (N, 3|4), got {raw.shape}")
+    if raw.dtype.kind == "f":
+        b = np.rint(np.clip(raw, 0.0, 1.0) * 255).astype(int)
+    else:
+        b = np.clip(raw.astype(np.int64), 0, 255)
+    if raw.ndim == 1:
         return "#" + "".join(f"{v:02x}" for v in b)
     return ["#" + "".join(f"{v:02x}" for v in row) for row in b]

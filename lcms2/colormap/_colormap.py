@@ -111,7 +111,7 @@ class Colormap(GeneratorsMixin, DiagnosticsMixin, ExportMixin):
         Parameters
         ----------
         colors : sequence
-            Two or more colours in any form `lcms2._parse.parse_color` accepts.
+            Two or more colours in any form `lcms2.parse_color` accepts.
         space : str or ColorSpace, optional
             Space the colours are interpolated in. Cylindrical spaces (``oklch``,
             ``lch``, ``hsv``) interpolate hue along the shorter arc. Defaults to ``"oklab"``.

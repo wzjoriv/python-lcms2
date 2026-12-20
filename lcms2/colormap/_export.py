@@ -278,7 +278,7 @@ class ExportMixin:
     def load(cls, path: str | os.PathLike[str]) -> Colormap:
         """Read a colormap written by `save` (``.csv``, ``.json`` or ``.txt``).
 
-        ``.txt`` holds one colour per line in any form `lcms2._parse.parse_color` accepts.
+        ``.txt`` holds one colour per line in any form `lcms2.parse_color` accepts.
 
         Parameters
         ----------

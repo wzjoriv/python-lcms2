@@ -17,15 +17,10 @@ _DIRECTIONS = {"input": 0, "output": 1, "proof": 2}
 
 
 def _wrap_curve(cap: Any) -> Any:
-    """A ToneCurve for a curve capsule when the ToneCurve class is available, else the capsule."""
-    try:
-        from ._curves import ToneCurve  # type: ignore[import-not-found]
-    except ImportError:
-        return cap
-    for ctor in ("_from_handle", "from_handle"):
-        if hasattr(ToneCurve, ctor):
-            return getattr(ToneCurve, ctor)(cap)
-    return cap
+    """A `ToneCurve` wrapping the curve capsule `cap`."""
+    from ._curves import ToneCurve
+
+    return ToneCurve._from_handle(cap)
 
 
 def _direction(direction: str | int) -> int:

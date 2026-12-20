@@ -79,8 +79,26 @@ def test_parse_colors():
 
 def test_to_hex():
     assert to_hex([1, 0.5, 0]) == "#ff8000"
-    assert to_hex([0, 0, 0, 1]) == "#000000ff"
-    assert to_hex([[0, 0, 0], [2, 2, 2]]) == ["#000000", "#ffffff"]
+    assert to_hex([0.0, 0.0, 0.0, 1.0]) == "#000000ff"
+    assert to_hex([[0.0, 0.0, 0.0], [2.0, 2.0, 2.0]]) == ["#000000", "#ffffff"]
     assert parse_color(to_hex(parse_color("#12ab9f"))).tolist() == parse_color("#12ab9f").tolist()
     with pytest.raises(ValueError):
         to_hex([1, 2])
+
+
+def test_to_hex_integers_are_0_255():
+    assert to_hex([255, 0, 0]) == "#ff0000"
+    assert to_hex([1, 1, 1]) == "#010101"
+    assert to_hex(np.array([1, 1, 1], dtype=np.uint8)) == "#010101"
+    assert to_hex(np.array([[255, 0, 0], [0, 0, 255]], dtype=np.uint8)) == ["#ff0000", "#0000ff"]
+    assert to_hex([1.0, 1.0, 1.0]) == "#ffffff"
+    with pytest.raises(ValueError, match="numbers"):
+        to_hex(["a", "b", "c"])
+
+
+def test_numeric_scale_follows_type_not_values():
+    assert parse_color((1, 0, 0)).tolist() == pytest.approx([1 / 255, 0.0, 0.0])
+    assert parse_color((1.0, 0.0, 0.0)).tolist() == [1.0, 0.0, 0.0]
+    assert parse_color((255, 0, 0)).tolist() == [1.0, 0.0, 0.0]
+    assert parse_colors(np.array([[1, 1, 1]], dtype=np.uint8))[0].tolist() == pytest.approx([1 / 255] * 3)
+    assert parse_colors(np.array([[1.0, 1.0, 1.0]]))[0].tolist() == [1.0, 1.0, 1.0]

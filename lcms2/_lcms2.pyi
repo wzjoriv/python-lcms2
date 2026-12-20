@@ -213,7 +213,7 @@ def curve_estimate_gamma(curve: Any, precision: float = 0.01) -> float:
 
 # Colorimetry
 def delta_e(
-    lab1: Any, lab2: Any, method: str, p0: float = 1.0, p1: float = 1.0, p2: float = 1.0
+    lab1: Any, lab2: Any, method: int, p0: float = 1.0, p1: float = 1.0, p2: float = 1.0
 ) -> NDArray[Any]:
     """Color difference over two equally-shaped (..., 3) Lab arrays. method: 0=76, 1=94, 2=2000 (p0..p2 = Kl, Kc, Kh), 3=CMC (p0, p1 = l, c), 4=BFD."""
 
