@@ -4,6 +4,9 @@ One-dimensional tone curves (gamma, parametric and tabulated).
 
 from __future__ import annotations
 
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -11,12 +14,91 @@ from numpy.typing import ArrayLike
 
 from . import _lcms2
 
-__all__ = ["ToneCurve"]
+__all__ = ["CurveSegment", "ToneCurve"]
 
 _TABLE_SIZE = 4096
 
 # Number of parameters each parametric curve type takes (the sign selects the inverse).
 _PARAM_COUNTS = {1: 1, 2: 3, 3: 4, 4: 5, 5: 7, 6: 4, 7: 5, 8: 5, 108: 1, 109: 1}
+
+# LittleCMS's stand-in for an unbounded segment end.
+_INF = 1e22
+
+
+@dataclass(frozen=True)
+class CurveSegment:
+    """One piece of a segmented :class:`ToneCurve`, covering ``start < x <= end``.
+
+    A segment is either parametric (``type`` and ``params`` as in :meth:`ToneCurve.parametric`)
+    or sampled (``type=0`` and ``samples``, evenly spaced from ``start`` to ``end``).
+
+    Parameters
+    ----------
+    start, end : float
+        The domain of the segment; ``-math.inf`` / ``math.inf`` leave it open.
+    type : int, optional
+        Parametric curve type, or 0 for a sampled segment. Defaults to 0.
+    params : sequence of float, optional
+        The parameters of a parametric segment. Defaults to ().
+    samples : array_like, optional
+        For ``type=0``: at least 2 output values spanning the (finite) segment. Defaults to None.
+
+    Raises
+    ------
+    ValueError
+        For ``end <= start``, a sampled segment without samples or with an open end, or the wrong
+        parameter count.
+
+    See Also
+    --------
+    ToneCurve.segmented : Build a curve from segments.
+
+    Examples
+    --------
+    >>> from lcms2 import CurveSegment
+    >>> CurveSegment(0.0, 1.0, type=1, params=[2.2])
+    CurveSegment(start=0.0, end=1.0, type=1, params=(2.2,), samples=None)
+    """
+
+    start: float
+    end: float
+    type: int = 0
+    params: tuple[float, ...] = ()
+    samples: np.ndarray | None = field(default=None, compare=False)
+
+    def __post_init__(self) -> None:
+        set_ = object.__setattr__
+        set_(self, "start", float(self.start))
+        set_(self, "end", float(self.end))
+        set_(self, "type", int(self.type))
+        set_(self, "params", tuple(float(p) for p in np.atleast_1d(np.asarray(self.params, np.float64))))
+        if not self.end > self.start:
+            raise ValueError(f"a segment needs start < end, got {self.start} and {self.end}")
+        if self.type == 0:
+            if self.samples is None:
+                raise ValueError("a sampled segment (type=0) needs samples")
+            if math.isinf(self.start) or math.isinf(self.end):
+                raise ValueError("a sampled segment needs a finite start and end")
+            samples = np.asarray(self.samples, dtype=np.float32)
+            if samples.ndim != 1 or samples.size < 2:
+                raise ValueError(f"samples must be 1-D with at least 2 values, got shape {samples.shape}")
+            samples.setflags(write=False)
+            set_(self, "samples", samples)
+            return
+        count = _PARAM_COUNTS.get(abs(self.type))
+        if count is None:
+            raise ValueError(
+                f"unsupported segment type {self.type}; use 0 (sampled) or one of {sorted(_PARAM_COUNTS)}"
+            )
+        if len(self.params) != count:
+            raise ValueError(f"segment type {self.type} takes {count} parameter(s), got {len(self.params)}")
+        if self.samples is not None:
+            raise ValueError("samples only apply to sampled segments (type=0)")
+
+    def _spec(self) -> tuple[float, float, int, Any]:
+        lo = -_INF if math.isinf(self.start) else self.start
+        hi = _INF if math.isinf(self.end) else self.end
+        return (lo, hi, self.type, self.samples if self.type == 0 else self.params)
 
 
 class ToneCurve:
@@ -173,6 +255,58 @@ class ToneCurve:
         np.float64(0.25)
         """
         return cls(_lcms2.curve_tabulated(_table_array(values)))
+
+    @classmethod
+    def segmented(cls, segments: Sequence[CurveSegment | tuple]) -> ToneCurve:
+        """Curve made of consecutive parametric and sampled segments.
+
+        This is the ICC multi-segment curve: for example a linear toe joined to a power law, or a
+        curve defined beyond 0..1 for floating point data.
+
+        Parameters
+        ----------
+        segments : sequence of CurveSegment or tuple
+            The pieces in increasing order, each a :class:`CurveSegment` or a tuple of its
+            arguments ``(start, end, type, params)``, where a ``type`` 0 tuple takes its samples
+            in place of ``params``. Each ``start`` should equal the previous ``end``.
+
+        Returns
+        -------
+        ToneCurve
+            The segmented curve; :attr:`segments` returns the pieces.
+
+        Raises
+        ------
+        ValueError
+            For an invalid segment, or segments that do not follow each other.
+        CMSError
+            If LittleCMS cannot build the curve.
+
+        See Also
+        --------
+        CurveSegment : One piece.
+        ToneCurve.segments : The pieces of an existing curve.
+
+        Examples
+        --------
+        >>> import math
+        >>> from lcms2 import CurveSegment, ToneCurve
+        >>> c = ToneCurve.segmented([
+        ...     CurveSegment(-math.inf, 0.5, type=6, params=[1.0, 0.5, 0.0, 0.0]),  # y = 0.5 x
+        ...     CurveSegment(0.5, 1.0, samples=[0.25, 1.0]),  # then a steeper line to (1, 1)
+        ... ])
+        >>> c([0.2, 0.5, 0.75]).round(3).tolist()
+        [0.1, 0.25, 0.625]
+        """
+        pieces = [s if isinstance(s, CurveSegment) else _segment_from_tuple(s) for s in segments]
+        if not pieces:
+            raise ValueError("a segmented curve needs at least one segment")
+        for a, b in zip(pieces, pieces[1:], strict=False):
+            if not math.isclose(a.end, b.start, rel_tol=1e-6, abs_tol=1e-9):
+                raise ValueError(
+                    f"segments must follow each other: one ends at {a.end}, the next starts at {b.start}"
+                )
+        return cls(_lcms2.curve_segmented([s._spec() for s in pieces]))
 
     @classmethod
     def srgb(cls) -> ToneCurve:
@@ -496,6 +630,23 @@ class ToneCurve:
         return _lcms2.curve_info(self._handle)["parametric_type"]
 
     @property
+    def segments(self) -> list[CurveSegment]:
+        """The pieces of the curve, as :class:`CurveSegment` (``-math.inf`` / ``math.inf`` for open ends).
+
+        A gamma or parametric curve is one open segment; a float table is a sampled segment on
+        0..1 between two constant ones; a 16-bit table has none.
+        """
+        out = []
+        for lo, hi, kind, params in _lcms2.curve_segments(self._handle):
+            lo = -math.inf if lo <= -_INF * 0.999 else lo
+            hi = math.inf if hi >= _INF * 0.999 else hi
+            if kind == 0:
+                out.append(CurveSegment(lo, hi, samples=params))
+            else:
+                out.append(CurveSegment(lo, hi, type=kind, params=params))
+        return out
+
+    @property
     def table(self) -> np.ndarray:
         """The curve as a ``uint16`` table (4096 entries for parametric curves)."""
         return _lcms2.curve_table(self._handle)
@@ -508,6 +659,15 @@ class ToneCurve:
         except _lcms2.LCMSError:
             gamma = ""
         return f"ToneCurve({kind}, {info['entries']} entries{gamma})"
+
+
+def _segment_from_tuple(spec: Any) -> CurveSegment:
+    if not isinstance(spec, (tuple, list)) or len(spec) != 4:
+        raise TypeError(f"a segment is a CurveSegment or a (start, end, type, params) tuple, got {spec!r}")
+    start, end, kind, params = spec
+    if int(kind) == 0:
+        return CurveSegment(start, end, samples=params)
+    return CurveSegment(start, end, type=kind, params=params)
 
 
 def _is_capsule(obj: object) -> bool:

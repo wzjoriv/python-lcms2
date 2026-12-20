@@ -472,5 +472,19 @@ PyMethodDef lcms2_profile_methods[] = {
     {"profile_named_colors", lcms2_profile_named_colors, METH_O,
      "profile_named_colors(profile, /) -> list | None\n\n"
      "Named colours as (name, prefix, suffix, pcs, colorants), or None without a ncl2 tag."},
+    {"profile_from_cube", lcms2_profile_from_cube, METH_O,
+     "profile_from_cube(path, /) -> object\n\nRGB device link from a .cube 3D LUT file."},
+    {"profile_detect_gamma", lcms2_profile_detect_gamma, METH_VARARGS,
+     "profile_detect_gamma(profile, precision) -> float\n\nGamma of an RGB profile's neutral axis."},
+    {"profile_read_dict", lcms2_profile_read_dict, METH_O,
+     "profile_read_dict(profile, /) -> list[tuple[str, str]]\n\nEntries of the 'meta' dictionary tag."},
+    {"profile_write_dict", lcms2_profile_write_dict, METH_VARARGS,
+     "profile_write_dict(profile, items) -> None\n\nReplace the 'meta' tag (removed when items is empty)."},
+    {"profile_get_translations", lcms2_profile_get_translations, METH_VARARGS,
+     "profile_get_translations(profile, sig) -> list[tuple[str, str, str]]\n\n"
+     "(language, country, text) of every translation of a text tag."},
+    {"profile_set_translations", lcms2_profile_set_translations, METH_VARARGS,
+     "profile_set_translations(profile, sig, items) -> None\n\n"
+     "Write a text tag from (language, country, text) items."},
     {NULL, NULL, 0, NULL},
 };

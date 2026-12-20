@@ -36,6 +36,7 @@ docs/reference/generated/
 docs/tutorial/
 
 # Files the tutorial lessons write when run by hand
+tutorial/*/*/contrast.cube
 tutorial/*/*/dusk.json
 tutorial/*/*/my_display.icc
 tutorial/*/*/photo.png

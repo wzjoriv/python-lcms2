@@ -26,6 +26,7 @@
 #define LCMS2_CAPSULE_TRANSFORM "lcms2.transform"
 #define LCMS2_CAPSULE_CURVE     "lcms2.curve"
 #define LCMS2_CAPSULE_IT8       "lcms2.it8"
+#define LCMS2_CAPSULE_GAMUT     "lcms2.gamut"
 
 /* errors.c ------------------------------------------------------------------------------- */
 
@@ -62,6 +63,7 @@ extern PyMethodDef lcms2_transform_methods[];
 extern PyMethodDef lcms2_curves_methods[];
 extern PyMethodDef lcms2_colorimetry_methods[];
 extern PyMethodDef lcms2_cgats_methods[];
+extern PyMethodDef lcms2_gamut_methods[];
 
 /* Optional per-file module setup (constants, tables). Return 0 on success, -1 with an
  * exception set. */

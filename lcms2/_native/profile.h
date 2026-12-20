@@ -32,4 +32,12 @@ PyObject *lcms2_profile_detect_black_point(PyObject *self, PyObject *args, PyObj
 PyObject *lcms2_profile_detect_tac(PyObject *self, PyObject *arg);
 PyObject *lcms2_profile_named_colors(PyObject *self, PyObject *arg);
 
+/* Defined in profile_meta.c, registered in profile.c's method table. */
+PyObject *lcms2_profile_from_cube(PyObject *self, PyObject *arg);
+PyObject *lcms2_profile_detect_gamma(PyObject *self, PyObject *args);
+PyObject *lcms2_profile_read_dict(PyObject *self, PyObject *arg);
+PyObject *lcms2_profile_write_dict(PyObject *self, PyObject *args);
+PyObject *lcms2_profile_get_translations(PyObject *self, PyObject *args);
+PyObject *lcms2_profile_set_translations(PyObject *self, PyObject *args);
+
 #endif

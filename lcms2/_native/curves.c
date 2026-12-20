@@ -287,6 +287,120 @@ py_curve_info(PyObject *self, PyObject *arg)
                          "entries", (int)cmsGetToneCurveEstimatedTableEntries(c));
 }
 
+/* Segmented curves ------------------------------------------------------------------------------ */
+
+#define CURVE_MAX_SEGMENTS 64
+
+static PyObject *
+py_curve_segmented(PyObject *self, PyObject *arg)
+{
+    (void)self;
+    PyObject *seq = PySequence_Fast(arg, "segments must be a sequence of (start, end, type, params)");
+    if (seq == NULL)
+        return NULL;
+    Py_ssize_t n = PySequence_Fast_GET_SIZE(seq);
+    if (n < 1 || n > CURVE_MAX_SEGMENTS) {
+        Py_DECREF(seq);
+        PyErr_Format(PyExc_ValueError, "a segmented curve needs 1 to %d segments, got %zd", CURVE_MAX_SEGMENTS, n);
+        return NULL;
+    }
+    cmsCurveSegment segs[CURVE_MAX_SEGMENTS];
+    PyArrayObject *samples[CURVE_MAX_SEGMENTS] = {NULL};
+    PyObject *result = NULL;
+    memset(segs, 0, sizeof(segs));
+    for (Py_ssize_t i = 0; i < n; i++) {
+        double x0, x1;
+        int type;
+        PyObject *params;
+        if (!PyArg_ParseTuple(PySequence_Fast_GET_ITEM(seq, i), "ddiO;a segment is (start, end, type, params)", &x0,
+                              &x1, &type, &params))
+            goto done;
+        segs[i].x0 = (cmsFloat32Number)x0;
+        segs[i].x1 = (cmsFloat32Number)x1;
+        segs[i].Type = type;
+        if (type == 0) {
+            samples[i] = (PyArrayObject *)PyArray_FROMANY(params, NPY_FLOAT32, 1, 1,
+                                                          NPY_ARRAY_C_CONTIGUOUS | NPY_ARRAY_ALIGNED);
+            if (samples[i] == NULL)
+                goto done;
+            if (PyArray_SIZE(samples[i]) < 2) {
+                PyErr_SetString(PyExc_ValueError, "a sampled segment needs at least 2 samples");
+                goto done;
+            }
+            segs[i].nGridPoints = (cmsUInt32Number)PyArray_SIZE(samples[i]);
+            segs[i].SampledPoints = PyArray_DATA(samples[i]);
+        }
+        else {
+            int want = expected_param_count(type);
+            PyArrayObject *p = (PyArrayObject *)PyArray_FROMANY(params, NPY_DOUBLE, 0, 1,
+                                                                NPY_ARRAY_C_CONTIGUOUS | NPY_ARRAY_ALIGNED);
+            if (p == NULL)
+                goto done;
+            if (want < 0 || PyArray_SIZE(p) != want) {
+                PyErr_Format(PyExc_ValueError, "segment %zd: parametric type %d takes %d parameter(s), got %zd", i,
+                             type, want, (Py_ssize_t)PyArray_SIZE(p));
+                Py_DECREF(p);
+                goto done;
+            }
+            memcpy(segs[i].Params, PyArray_DATA(p), (size_t)want * sizeof(double));
+            Py_DECREF(p);
+        }
+    }
+    lcms2_clear_error();
+    result = lcms2_wrap_curve(cmsBuildSegmentedToneCurve(NULL, (cmsUInt32Number)n, segs));
+done:
+    for (Py_ssize_t i = 0; i < n; i++)
+        Py_XDECREF(samples[i]);
+    Py_DECREF(seq);
+    return result;
+}
+
+static PyObject *
+py_curve_segments(PyObject *self, PyObject *arg)
+{
+    (void)self;
+    cmsToneCurve *c = lcms2_get_curve(arg);
+    if (c == NULL)
+        return NULL;
+    PyObject *out = PyList_New(0);
+    if (out == NULL)
+        return NULL;
+    for (cmsInt32Number i = 0;; i++) {
+        const cmsCurveSegment *s = cmsGetToneCurveSegment(i, c);
+        if (s == NULL)
+            break;
+        PyObject *params;
+        if (s->Type == 0) {
+            npy_intp k = (npy_intp)s->nGridPoints;
+            params = PyArray_SimpleNew(1, &k, NPY_FLOAT32);
+            if (params != NULL && k > 0)
+                memcpy(PyArray_DATA((PyArrayObject *)params), s->SampledPoints, (size_t)k * sizeof(float));
+        }
+        else {
+            int want = expected_param_count(s->Type);
+            if (want < 0)
+                want = 10;
+            params = PyTuple_New(want);
+            for (int j = 0; params != NULL && j < want; j++) {
+                PyObject *v = PyFloat_FromDouble(s->Params[j]);
+                if (v == NULL) {
+                    Py_CLEAR(params);
+                    break;
+                }
+                PyTuple_SET_ITEM(params, j, v);
+            }
+        }
+        PyObject *item = params ? Py_BuildValue("(ddiN)", (double)s->x0, (double)s->x1, (int)s->Type, params) : NULL;
+        if (item == NULL || PyList_Append(out, item) < 0) {
+            Py_XDECREF(item);
+            Py_DECREF(out);
+            return NULL;
+        }
+        Py_DECREF(item);
+    }
+    return out;
+}
+
 PyMethodDef lcms2_curves_methods[] = {
     {"curve_gamma", py_curve_gamma, METH_VARARGS,
      "curve_gamma(gamma) -> capsule\n\nBuild a pure power-law tone curve Y = X ** gamma."},
@@ -316,5 +430,11 @@ PyMethodDef lcms2_curves_methods[] = {
     {"curve_info", py_curve_info, METH_O,
      "curve_info(curve, /) -> dict\n\nFlags and sizes: linear, monotonic, descending, multisegment, "
      "parametric_type, entries."},
+    {"curve_segmented", py_curve_segmented, METH_O,
+     "curve_segmented(segments, /) -> capsule\n\nBuild a curve from (start, end, type, params) segments; "
+     "type 0 takes float samples spanning the segment."},
+    {"curve_segments", py_curve_segments, METH_O,
+     "curve_segments(curve, /) -> list\n\nThe (start, end, type, params) segments of the curve (empty "
+     "for tabulated curves)."},
     {NULL, NULL, 0, NULL},
 };

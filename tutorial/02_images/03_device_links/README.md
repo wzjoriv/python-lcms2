@@ -28,6 +28,25 @@ LINK
  [250   0  86]]
 ```
 
+Grading tools exchange looks as `.cube` 3D LUTs. `Transform.to_cube` samples an RGB to RGB transform
+into one; `Profile("look.cube")` reads a `.cube` back as an RGB device link, so applying a look is one call.
+
+```python
+look = lcms2.Transform(["sRGB", lcms2.Profile.abstract(contrast=1.3), "sRGB"])
+look.to_cube("contrast.cube", size=33, title="More contrast")
+lut = lcms2.Profile("contrast.cube")
+print(lut.description, lut.device_class.name)
+print(lcms2.Transform(lut)(img), look(img), sep="\n")
+```
+
+```text
+More contrast LINK
+[[ 72 131 236]
+ [255  95 130]]
+[[ 72 131 236]
+ [255  95 130]]
+```
+
 `Profile.ink_limiting` caps total CMYK ink in percent. Float CMYK is 0..100 per channel.
 
 ```python

@@ -4,8 +4,10 @@ Colour transforms between profiles.
 
 from __future__ import annotations
 
+import os
 import threading
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -14,6 +16,7 @@ from numpy.typing import DTypeLike
 from . import _lcms2
 from ._cms_settings import alarm_codes
 from ._constants import MAX_CHANNELS, ColorSpaceSignature, DeviceClass, Flag, Intent
+from ._cube import write_cube
 from ._device_range import from_unit, is_ink_signature, split_domain, to_unit
 from ._formats import as_array, dtype_spec, format_info, format_name, is_format_name, parse_format
 from ._preserve_black import black_ink, put_black
@@ -267,6 +270,10 @@ class Transform:
         flags = int(self.flags)
         if format_info(in_fmt).extra:
             flags |= Flag.COPY_ALPHA
+        if any(x.device_class == DeviceClass.LINK for x in self.profiles):
+            # A device link (a .cube look, say) decides where white goes; LittleCMS would otherwise
+            # force white to white in 8- and 16-bit transforms.
+            flags |= Flag.NOWHITEONWHITEFIXUP
         p = [private_copy(x) for x in self.profiles]
         proof = None if self.proof is None else private_copy(self.proof)
         if self._per_profile:
@@ -518,6 +525,56 @@ class Transform:
         return Profile._from_handle(
             _lcms2.transform_to_device_link(h, float(version), int(Flag.parse(flags)))
         )
+
+    def to_cube(
+        self, path: str | os.PathLike[str] | None = None, size: int = 33, *, title: str | None = None
+    ) -> Path | str:
+        """Write an RGB to RGB transform as a ``.cube`` 3D LUT, for video and photo editors.
+
+        The transform is sampled on a ``size`` x ``size`` x ``size`` grid of float RGB in 0..1;
+        outputs are clipped to 0..1. :meth:`Profile.from_cube` reads the file back.
+
+        Parameters
+        ----------
+        path : str or os.PathLike, optional
+            Destination file. Defaults to None, which returns the text instead.
+        size : int, optional
+            Grid points per axis, 2 to 65 (17, 33 and 65 are usual). Defaults to 33.
+        title : str, optional
+            The ``TITLE`` line. Defaults to None (no title).
+
+        Returns
+        -------
+        pathlib.Path or str
+            The path written, or the ``.cube`` text when ``path`` is None.
+
+        Raises
+        ------
+        ValueError
+            If the transform is not RGB to RGB, or ``size`` is outside 2..65.
+
+        See Also
+        --------
+        Profile.from_cube : Read a ``.cube`` LUT as a device link.
+        Transform.to_device_link : Save the transform as an ICC device link instead.
+
+        Examples
+        --------
+        >>> import lcms2
+        >>> text = lcms2.Transform("Display P3", "sRGB").to_cube(size=17, title="P3 to sRGB")
+        >>> text.splitlines()[:2]
+        ['TITLE "P3 to sRGB"', 'LUT_3D_SIZE 17']
+        """
+        first = self.profiles[0]
+        src = first.color_space
+        if first.device_class == DeviceClass.LINK and len(self.profiles) == 1:
+            dst = first.pcs
+        else:
+            dst = self._out_space()
+        if src != ColorSpaceSignature.RGB or dst != ColorSpaceSignature.RGB:
+            raise ValueError(f"to_cube needs an RGB to RGB transform, not {src} to {dst}")
+        apply = self if self._formats is None else Transform(self.to_device_link())
+        return write_cube(apply, path, size, title)
 
     def __repr__(self) -> str:
         chain = " -> ".join(repr(p.description) for p in self.profiles)

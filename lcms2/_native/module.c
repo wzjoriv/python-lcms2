@@ -10,6 +10,7 @@ static PyMethodDef *method_tables[] = {
     lcms2_curves_methods,
     lcms2_colorimetry_methods,
     lcms2_cgats_methods,
+    lcms2_gamut_methods,
 };
 
 static PyMethodDef *all_methods = NULL;
