@@ -18,7 +18,7 @@ chain = lcms2.Transform(["sRGB", lcms2.Profile.abstract(saturation=20), "Display
 link = chain.to_device_link()
 link.save("vivid_p3.icc")
 print(link.device_class.name)
-print(lcms2.Transform([lcms2.Profile.open("vivid_p3.icc")])(img), chain(img), sep="\n")
+print(lcms2.Transform([lcms2.Profile.load("vivid_p3.icc")])(img), chain(img), sep="\n")
 
 # %% [markdown]
 # `Profile.ink_limiting` caps total CMYK ink in percent. Float CMYK is 0..100 per channel.

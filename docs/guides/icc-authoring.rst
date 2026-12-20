@@ -1,7 +1,7 @@
 ICC authoring
 =============
 
-``lcms2.Profile(space)`` turns any :class:`~lcms2.spaces.ColorSpace` into an ICC profile that other color
+``lcms2.Profile(space)`` turns any :class:`~lcms2.ColorSpace` into an ICC profile that other color
 management systems (Photoshop, browsers, OS color pipelines) can use.
 
 How it works

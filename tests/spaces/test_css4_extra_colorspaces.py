@@ -24,7 +24,7 @@ def _sample_unit(n_channels, n, seed=0, lo=0.0, hi=1.0):
 
 
 def test_registered_names():
-    names = set(ColorSpace.list())
+    names = set(ColorSpace.names())
     for n in (
         "srgb-linear",
         "display-p3-linear",

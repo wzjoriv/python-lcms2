@@ -32,10 +32,10 @@ class LChSpace(ColorSpace):
     device_domain = [(0.0, 100.0), (0.0, 150.0), (0.0, 360.0)]
 
     def to_xyz(self, lch: np.ndarray) -> np.ndarray:
-        return lab_to_xyz(lch_to_lab(as_float_array(lch)), white=D50)
+        return lab_to_xyz(lch_to_lab(as_float_array(lch)), white_point=D50)
 
     def from_xyz(self, xyz: np.ndarray) -> np.ndarray:
-        return lab_to_lch(xyz_to_lab(as_float_array(xyz), white=D50))
+        return lab_to_lch(xyz_to_lab(as_float_array(xyz), white_point=D50))
 
 
 lch = LChSpace()

@@ -17,6 +17,8 @@ from .._constants import (
     INK_PERCENT,
 )
 from .._data import CMYK_SPACES
+from .._deprecation import renamed_keywords
+from .._types import IntentLike
 from ..colorimetry import D50, as_float_array, xyz_to_lab
 from ._base import ColorSpace
 from ._press import INKS, PressModel
@@ -151,12 +153,13 @@ class PrintCMYKSpace(ColorSpace):
         ink = self.model.separate(xyz_to_lab(xyz.reshape(-1, 3))) * INK_PERCENT
         return ink.reshape(xyz.shape[:-1] + (4,))
 
+    @renamed_keywords("PrintCMYKSpace.to_icc_profile", rendering_intent="intent")
     def to_icc_profile(
         self,
         path: str | None = None,
         *,
         version: int | tuple = DEFAULT_ICC_VERSION,
-        rendering_intent: int = DEFAULT_RENDERING_INTENT,
+        intent: IntentLike = DEFAULT_RENDERING_INTENT,
         grid_size: int | None = None,
         description: str | None = None,
         copyright: str = DEFAULT_COPYRIGHT,
@@ -172,8 +175,9 @@ class PrintCMYKSpace(ColorSpace):
             File to write the profile to.
         version : int or tuple of int, optional
             ``2`` or ``4`` (or a ``(major, minor, bugfix)`` revision). Defaults to 4.
-        rendering_intent : int, optional
-            Accepted for compatibility; the profile carries tables for every intent. Defaults to 1.
+        intent : Intent, int or str, optional
+            Accepted for compatibility; the profile carries tables for every intent. Defaults to
+            relative colorimetric.
         grid_size : int, optional
             Grid points per axis of the Lab to CMYK tables. Defaults to 33.
         description : str, optional

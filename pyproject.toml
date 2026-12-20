@@ -100,6 +100,10 @@ lcms2 = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--tb=short"
+filterwarnings = [
+    # the suite uses only the current API; tests/test_deprecations.py checks the deprecated aliases
+    "error:.*is deprecated; use .* removed in 1.0:DeprecationWarning",
+]
 
 [tool.coverage.run]
 source = ["lcms2"]

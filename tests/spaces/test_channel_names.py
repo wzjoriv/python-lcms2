@@ -7,7 +7,7 @@ from lcms2.icc import ICCSpace
 from lcms2.spaces import ColorSpace
 
 
-@pytest.mark.parametrize("name", ColorSpace.list())
+@pytest.mark.parametrize("name", ColorSpace.names())
 def test_every_registered_space_has_valid_names(name):
     try:
         space = spaces.get(name)

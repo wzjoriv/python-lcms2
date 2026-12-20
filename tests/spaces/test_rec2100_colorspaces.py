@@ -18,7 +18,7 @@ def _sample_unit(n_channels, n, seed=0, lo=0.0, hi=1.0):
 
 
 def test_registered_names():
-    names = set(ColorSpace.list())
+    names = set(ColorSpace.names())
     for n in ("rec2100-linear", "rec2100-pq", "rec2100-hlg"):
         assert n in names
 

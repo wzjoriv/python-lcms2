@@ -25,8 +25,8 @@ Profiles
 .. code-block:: python
 
    srgb = lcms2.Profile("sRGB")                  # built-in name, case-insensitive
-   cmyk = lcms2.Profile("press.icc")             # file
-   lcms2.Profile.builtins()                      # the 26 built-in names
+   cmyk = lcms2.Profile("press.icc")             # file, or lcms2.Profile.load("press.icc")
+   lcms2.Profile.names()                         # the 26 built-in names; Profile.get(name) builds one
 
 ``Profile.transform`` converts from that profile to another:
 

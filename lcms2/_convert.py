@@ -10,15 +10,17 @@ from collections import OrderedDict
 from typing import Any
 
 import numpy as np
-from numpy.typing import DTypeLike
+from numpy.typing import ArrayLike, DTypeLike
 
 from ._builtins import lookup_builtin
 from ._constants import Intent
+from ._errors import UnknownNameError
 from ._parallel import parallel_worthwhile, run_chunks
 from ._parse import parse_color_text
 from ._profile import Profile
 from ._transform import Transform
 from ._transform_inputs import is_ink, scale_ink_in, scale_ink_out
+from ._types import ColorSpaceLike, ProfileLike
 
 __all__ = ["convert"]
 
@@ -31,7 +33,7 @@ def _shared_builtin(name: str) -> Profile:
     with _shared_lock:
         profile = _shared.get(name)
         if profile is None:
-            profile = _shared[name] = Profile.builtin(name)
+            profile = _shared[name] = Profile.get(name)
         return profile
 
 
@@ -86,9 +88,9 @@ def _resolve_space(obj: Any) -> Profile | Any:
             if not os.path.splitext(obj)[1] and not any(c in obj for c in "/\\"):
                 from .spaces import ColorSpace
 
-                raise KeyError(
+                raise UnknownNameError(
                     f"unknown color space or profile {obj!r}. Built-in profiles: "
-                    f"{', '.join(Profile.builtins())}. Color spaces: {', '.join(ColorSpace.list())}. "
+                    f"{', '.join(Profile.names())}. Color spaces: {', '.join(ColorSpace.names())}. "
                     "Or pass a path to an ICC file."
                 )
         return Profile(obj)
@@ -152,9 +154,9 @@ def _check_options(options: dict[str, Any]) -> None:
 
 
 def convert(
-    data: Any,
-    src: Any,
-    dst: Any,
+    data: ArrayLike | str,
+    src: ProfileLike | ColorSpaceLike,
+    dst: ProfileLike | ColorSpaceLike,
     *,
     out: np.ndarray | None = None,
     out_dtype: DTypeLike | None = None,
@@ -196,8 +198,8 @@ def convert(
 
     Raises
     ------
-    KeyError
-        For a name that is neither a built-in profile, a registered colour space nor a file.
+    UnknownNameError
+        For a name that is neither a built-in profile, a registered colour space nor a file (a :class:`KeyError`).
     TypeError
         For an option that `convert` does not accept.
     ValueError

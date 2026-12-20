@@ -9,7 +9,7 @@ from lcms2.icc._io.colorant_tags import encode_colorant_table
 from lcms2.icc._pcs import encode_lab_pcs
 
 
-@pytest.mark.parametrize("name", lcms2.Profile.builtins())
+@pytest.mark.parametrize("name", lcms2.Profile.names())
 def test_builtin_names_match_channel_count(name):
     p = lcms2.Profile(name)
     assert len(p.channel_names) == p.channels == len(p.device_domain)

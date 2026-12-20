@@ -184,8 +184,8 @@ def test_rgbspace_subclass_is_registered_and_exact():
         name = "test-wide-rgb"
         matrix = M * 1.0
 
-    assert "test-wide-rgb" in ColorSpace.list()
-    assert "rgbspace" not in ColorSpace.list()
+    assert "test-wide-rgb" in ColorSpace.names()
+    assert "rgbspace" not in ColorSpace.names()
     assert Wide().to_icc_profile().method == "exact_matrix_trc"
 
 

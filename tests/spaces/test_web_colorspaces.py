@@ -30,7 +30,7 @@ def _sample(cs, n, seed=0):
 
 
 def test_registered_names():
-    names = set(ColorSpace.list())
+    names = set(ColorSpace.names())
     for n in ("hwb", "cmyk", "lch", "oklch", "display-p3"):
         assert n in names
 

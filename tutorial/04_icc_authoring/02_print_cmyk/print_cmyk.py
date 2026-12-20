@@ -60,7 +60,7 @@ for tac in (200, 330):
 rough = lcms2.Profile.cmyk("Uncoated CMYK", tac=240, gcr=0.8, primaries={"paper": (90, 0, 6)})
 rough.description = "Rough press"
 rough.save("rough_press.icc")
-reloaded = lcms2.Profile.open("rough_press.icc")
+reloaded = lcms2.Profile.load("rough_press.icc")
 print(reloaded.description, reloaded.device_class.name, reloaded.channel_names, round(reloaded.tac))
 print(reloaded.media_white_point.round(3), lcms2.Profile("Uncoated CMYK").media_white_point.round(3))
 

@@ -11,9 +11,11 @@ from typing import Any
 import numpy as np
 
 from .._channels import check_channel_names, default_channel_names
-from .._constants import DEFAULT_COPYRIGHT, DEFAULT_ICC_VERSION
+from .._constants import DEFAULT_COPYRIGHT, DEFAULT_ICC_VERSION, Intent
+from .._deprecation import renamed_keywords
 from .._device_range import from_unit, is_ink_signature, split_domain, to_unit
 from .._errors import ICCParseError
+from .._types import IntentLike
 from ..spaces import ColorSpace
 from ._io import colorant_tags
 from ._io import tagtypes as tt
@@ -141,12 +143,13 @@ class ICCSpace(ColorSpace):
         except (ValueError, IndexError, struct.error):
             return None
 
+    @renamed_keywords("ICCSpace.to_icc_profile", rendering_intent="intent")
     def to_icc_profile(
         self,
         path: str | None = None,
         *,
         version: int | tuple = DEFAULT_ICC_VERSION,
-        rendering_intent: int | None = None,
+        intent: IntentLike | None = None,
         grid_size: int | None = None,
         description: str | None = None,
         copyright: str = DEFAULT_COPYRIGHT,
@@ -166,8 +169,9 @@ class ICCSpace(ColorSpace):
             File to write the profile to. Defaults to None.
         version : int or tuple, optional
             ICC version, e.g. 2, 4, 5 or (4, 3). Defaults to 4.
-        rendering_intent : int, optional
-            Header rendering intent. Defaults to None, which keeps the profile's own (or 1 when re-authored).
+        intent : Intent, int or str, optional
+            Header rendering intent, as for :meth:`lcms2.Intent.parse`. Defaults to None, which
+            keeps the profile's own (or relative colorimetric when re-authored).
         grid_size : int, optional
             CLUT grid points when re-authored. Defaults to None (automatic).
         description : str, optional
@@ -205,7 +209,7 @@ class ICCSpace(ColorSpace):
             return super().to_icc_profile(
                 path,
                 version=version,
-                rendering_intent=1 if rendering_intent is None else rendering_intent,
+                intent=1 if intent is None else intent,
                 grid_size=grid_size,
                 description=description,
                 copyright=copyright,
@@ -217,7 +221,7 @@ class ICCSpace(ColorSpace):
             device_class=header.device_class,
             data_colour_space=header.data_colour_space,
             pcs=header.pcs,
-            rendering_intent=header.rendering_intent if rendering_intent is None else rendering_intent,
+            rendering_intent=header.rendering_intent if intent is None else int(Intent.parse(intent)),
             pcs_illuminant=header.pcs_illuminant,
             tags=dict(self.icc.tags),
         )

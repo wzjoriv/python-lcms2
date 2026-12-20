@@ -121,7 +121,7 @@ lcms2.delta_e(lab1, lab2, method="cmc", l=2, c=1)
 import matplotlib.pyplot as plt
 
 cm = lcms2.Colormap.from_colors(["#0b1a3a", "#f08a24", "#fff6d5"])   # interpolated in OKLab
-cm = lcms2.Colormap.get("sunrise")            # built-ins: lcms2.colormap.list()
+cm = lcms2.Colormap.get("sunrise")            # Colormap.names() lists the built-ins
 
 rgb = cm(np.linspace(0, 1, 256))              # (256, 3) floats; bytes=True for uint8
 cm.is_lightness_monotonic(), cm.uniformity()

@@ -11,7 +11,7 @@ steps in data look like equal steps in color.
    cm = lcms2.Colormap.diverging("#2b5fb4", "#b4352b")
    cm = lcms2.Colormap.cyclic()                              # constant lightness, hue rotation
    cm = lcms2.Colormap.qualitative(8)                        # distinct categories
-   cm = lcms2.Colormap.get("glacier")                        # built-ins: lcms2.colormap.list()
+   cm = lcms2.Colormap.get("glacier")                        # Colormap.names() lists the built-ins
 
 ``from_colors`` takes ``space=`` (the space to interpolate in, ``"oklab"`` by default; cylindrical spaces such as
 ``"oklch"`` take the shorter hue arc), ``n=`` (samples, 256 by default) and ``positions=`` (where each color sits

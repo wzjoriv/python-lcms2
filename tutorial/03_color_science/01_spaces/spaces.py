@@ -15,7 +15,7 @@ from lcms2 import spaces
 # `space.transform(values, target)` converts. Hue channels are in degrees, as in CSS.
 
 # %%
-print(lcms2.ColorSpace.list())
+print(lcms2.ColorSpace.names())
 orange = np.array([1.0, 0.5, 0.0])
 for name in ("hsv", "oklab", "oklch", "display-p3", "rec2100-pq"):
     print(f"{name:11s}", spaces.srgb.transform(orange, spaces.get(name)).round(4))
@@ -39,7 +39,7 @@ class Linear709(spaces.RGBSpace):
     matrix = spaces.srgb.matrix
 
 
-print(Linear709().transform([0.5, 0.5, 0.5], spaces.srgb).round(4), "linear709" in lcms2.ColorSpace.list())
+print(Linear709().transform([0.5, 0.5, 0.5], spaces.srgb).round(4), "linear709" in lcms2.ColorSpace.names())
 
 # %% [markdown]
 # The space you mix in changes the result: one blue-to-yellow blend in sRGB, linear light and OKLab.

@@ -8,19 +8,19 @@ from lcms2.spaces import ColorSpace, GraySpace, HSVSpace, ICCSpace, SRGBSpace
 
 
 def test_bundled_spaces_are_registered_by_import_alone():
-    names = ColorSpace.list()
+    names = ColorSpace.names()
     for expected in ("srgb", "hsv", "gray", "oklab", "loggray", "twochannelchroma"):
         assert expected in names
 
 
 def test_list_is_sorted_list_of_str():
-    names = ColorSpace.list()
+    names = ColorSpace.names()
     assert names == sorted(names)
     assert all(isinstance(n, str) for n in names)
 
 
 def test_colorspace_base_and_iccspace_are_not_registered():
-    names = ColorSpace.list()
+    names = ColorSpace.names()
     assert "colorspace" not in names
     assert "iccspace" not in names
 
@@ -35,12 +35,12 @@ def test_new_subclass_is_registered_automatically_no_manual_call():
         def from_xyz(self, xyz):
             return xyz[..., :1]
 
-    assert "mynewspace" in ColorSpace.list()
-    assert ColorSpace.list().count("mynewspace") == 1
+    assert "mynewspace" in ColorSpace.names()
+    assert ColorSpace.names().count("mynewspace") == 1
 
 
 def test_subclass_can_set_explicit_lowercase_name():
-    assert "srgb" in ColorSpace.list()
+    assert "srgb" in ColorSpace.names()
     from lcms2.spaces._registry import REGISTRY
 
     assert REGISTRY["srgb"] is SRGBSpace
@@ -109,4 +109,4 @@ def test_iccspace_exposes_description_and_is_not_registered(tmp_path):
     loaded = ICCSpace(path)
     assert loaded.description == "My Test sRGB Profile"
     assert loaded.name == "My Test sRGB Profile"
-    assert "my test srgb profile" not in ColorSpace.list()
+    assert "my test srgb profile" not in ColorSpace.names()

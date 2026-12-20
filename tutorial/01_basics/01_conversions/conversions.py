@@ -38,11 +38,11 @@ print(lcms2.convert(img, "sRGB", "Display P3", out_dtype=np.float32)[0, 0].round
 print(lcms2.convert(img.astype(np.uint16) * 257, "sRGB", "srgb-linear")[0, 0].round(4))
 
 # %% [markdown]
-# Names are case-insensitive. `Profile.builtins()` lists the profiles and `ColorSpace.list()` the spaces.
+# Names are case-insensitive. `Profile.names()` lists the profiles and `ColorSpace.names()` the spaces.
 
 # %%
-print(lcms2.Profile.builtins()[:6])
-print(lcms2.ColorSpace.list()[:6])
+print(lcms2.Profile.names()[:6])
+print(lcms2.ColorSpace.names()[:6])
 
 # %% [markdown]
 # Next: [1.2 Profiles](../02_profiles/profiles.py).

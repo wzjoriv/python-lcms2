@@ -29,6 +29,7 @@ extensions = [
     "myst_parser",
     "sphinx_design",
     "tutorial_pages",
+    "top_level_aliases",
 ]
 
 source_suffix = {".rst": "restructuredtext", ".md": "markdown"}

@@ -10,7 +10,7 @@ from lcms2.spaces import oklab
 
 def test_srgb_to_coated_cmyk_from_bytes():
     srgb = lcms2.Profile.from_bytes(lcms2.Profile.srgb().to_bytes())
-    cmyk = lcms2.Profile.from_bytes(lcms2.Profile.builtin("Coated CMYK").to_bytes())
+    cmyk = lcms2.Profile.from_bytes(lcms2.Profile.get("Coated CMYK").to_bytes())
     t = lcms2.Transform(srgb, cmyk, intent="perceptual")
     out = t.apply(np.array([[1.0, 0.0, 0.0], [1.0, 1.0, 1.0]]))
     assert out.shape == (2, 4) and np.all(out[1] < 0.02)

@@ -28,7 +28,7 @@ def test_builtin_header(coated):
         assert coated.is_clut(intent, "output") and coated.is_clut(intent, "input")
     assert "approximation" in coated.copyright.lower()
     assert lcms2.Profile("uncoated").description == "Uncoated CMYK"
-    assert {"Coated CMYK", "Uncoated CMYK"} <= set(lcms2.Profile.builtins())
+    assert {"Coated CMYK", "Uncoated CMYK"} <= set(lcms2.Profile.names())
 
 
 @pytest.mark.parametrize("intent", ["perceptual", "relative", "saturation", "absolute"])

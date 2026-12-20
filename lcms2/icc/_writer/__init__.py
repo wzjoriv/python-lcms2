@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from ..._constants import DEFAULT_COPYRIGHT, DEFAULT_RENDERING_INTENT
+from ..._deprecation import stacklevel_past_wrappers
 from ..._device_range import INK_SIGNATURES, is_unit_domain, pack_circular_channels, pack_device_domain
 from ..._errors import ICCWriteError, ICCWriteWarning
 from ...colorimetry import D50
@@ -144,11 +145,15 @@ def write_icc_bytes(
                 f"{colorspace.name!r} written as sampled lookup tables ({error}): "
                 + "; ".join(ctx.trace_failures.values()),
                 ICCWriteWarning,
-                stacklevel=3,
+                stacklevel=stacklevel_past_wrappers(3),
             )
     if method == "clipped_lut":
         notes.append(clip_reason(ctx))
-        warnings.warn(f"{colorspace.name!r}: {clip_reason(ctx)}", ICCWriteWarning, stacklevel=3)
+        warnings.warn(
+            f"{colorspace.name!r}: {clip_reason(ctx)}",
+            ICCWriteWarning,
+            stacklevel=stacklevel_past_wrappers(3),
+        )
     if ctx.major == 4 and ctx.one_way is None and method not in ("exact_matrix_trc", "exact_gray_trc"):
         perceptual = Context(PerceptualMedium(colorspace), ctx.major, grid_size)
         ptags: dict = {}

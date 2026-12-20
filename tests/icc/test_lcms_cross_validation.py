@@ -40,7 +40,7 @@ def _lcms_lab_from_rgb(profile_bytes_or_path, rgb: np.ndarray) -> np.ndarray:
 
 def _lcms_xyz_from_rgb(profile_bytes_or_path, rgb: np.ndarray) -> np.ndarray:
     lab = _lcms_lab_from_rgb(profile_bytes_or_path, rgb)
-    return lab_to_xyz(lab, white=D50)
+    return lab_to_xyz(lab, white_point=D50)
 
 
 def test_lcms_loads_crs_written_srgb_v4_profile():

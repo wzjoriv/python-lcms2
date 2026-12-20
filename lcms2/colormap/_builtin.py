@@ -4,8 +4,12 @@ A small set of named colormaps made by this package's own generators.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from typing import Any
+
+from .._deprecation import warn_deprecated
+from .._names import normalize_name, unknown_name
 
 _SPECS: dict[str, Callable[[Any], Any]] = {
     "glacier": lambda c: c.sequential(250, name="glacier"),
@@ -35,22 +39,34 @@ def names() -> list[str]:
 
     Examples
     --------
-    >>> from lcms2.colormap import list as colormap_names
-    >>> "glacier" in colormap_names()
+    >>> from lcms2.colormap import names
+    >>> "glacier" in names()
     True
     """
     return sorted(_SPECS)
 
 
+def build(name: str, cls: Any) -> Any:
+    """The built-in colormap `name` as an instance of `cls` (a ``_r`` suffix reverses it)."""
+    key = normalize_name(name)
+    match = re.fullmatch(r"(.+?)[\s_-]*r", name.strip().lower())
+    reverse = key not in _SPECS and match is not None and normalize_name(match.group(1)) in _SPECS
+    base = normalize_name(match.group(1)) if reverse else key
+    if base not in _SPECS:
+        raise unknown_name("colormap", name, names(), "Colormap.names()")
+    cm = _SPECS[base](cls)
+    return cm.reversed() if reverse else cm
+
+
 def get(name: str, cls: type | None = None) -> Any:
-    """Build the named colormap (a ``_r`` suffix reverses it).
+    """Build the named colormap (a ``_r`` suffix reverses it); the same as `Colormap.get`.
 
     Parameters
     ----------
     name : str
-        Built-in name, case-insensitive, optionally ending in ``_r``.
+        Built-in name, optionally ending in ``_r``. Case, spaces, ``-`` and ``_`` are ignored.
     cls : type, optional
-        Colormap class to build. Defaults to `Colormap`.
+        Deprecated: call ``Subclass.get(name)`` instead. Removed in 1.0.
 
     Returns
     -------
@@ -59,12 +75,12 @@ def get(name: str, cls: type | None = None) -> Any:
 
     Raises
     ------
-    KeyError
-        For an unknown name; the message lists the available ones.
+    UnknownNameError
+        For an unknown name (a :class:`KeyError`); the message suggests close matches.
 
     See Also
     --------
-    lcms2.colormap.list : The built-in names.
+    lcms2.colormap.names : The built-in names.
 
     Examples
     --------
@@ -72,12 +88,21 @@ def get(name: str, cls: type | None = None) -> Any:
     >>> get("glacier").name
     'glacier'
     """
-    if cls is None:
-        from ._colormap import Colormap as cls
-    key = name.lower()
-    reverse = key.endswith("_r") and key not in _SPECS
-    base = key[:-2] if reverse else key
-    if base not in _SPECS:
-        raise KeyError(f"no built-in colormap {name!r}; available: {names()}")
-    cm = _SPECS[base](cls)
-    return cm.reversed() if reverse else cm
+    if cls is not None:
+        warn_deprecated("lcms2.colormap.get(name, cls)", "cls.get(name)")
+        return build(name, cls)
+    from ._colormap import Colormap
+
+    return build(name, Colormap)
+
+
+def list() -> list[str]:  # noqa: A001
+    """Deprecated alias of `names`; removed in 1.0.
+
+    Returns
+    -------
+    list of str
+        The built-in names.
+    """
+    warn_deprecated("lcms2.colormap.list()", "lcms2.colormap.names()")
+    return names()

@@ -17,8 +17,9 @@ def _key(text: str) -> str:
 class Intent(IntEnum):
     """ICC rendering intents plus LittleCMS's black-preserving intents.
 
-    Strings are accepted wherever an intent is expected, case-insensitively, with the short
-    aliases ``"relative"`` and ``"absolute"``.
+    Strings are accepted wherever an intent is expected, case-insensitively and with ``-`` or a
+    space for ``_``, plus the short aliases ``"perc"``, ``"relative"``/``"rel"``/``"colorimetric"``,
+    ``"sat"`` and ``"absolute"``/``"abs"``.
 
     Attributes
     ----------
@@ -61,7 +62,8 @@ class Intent(IntEnum):
         Parameters
         ----------
         value : Intent, int or str
-            The intent, its number, or its name (``"relative"`` and ``"absolute"`` are accepted).
+            The intent, its number, or its name (short aliases such as ``"relative"``,
+            ``"absolute"``, ``"perc"`` and ``"sat"`` are accepted).
 
         Returns
         -------
@@ -95,15 +97,21 @@ class Intent(IntEnum):
             except ValueError:
                 pass
         names = ", ".join(m.name.lower() for m in cls)
+        aliases = ", ".join(f"{a.lower()!r}" for a in _INTENT_ALIASES)
         raise ValueError(
-            f"unknown rendering intent {value!r}; use one of: {names} (or 'relative'/'absolute')"
+            f"unknown rendering intent {value!r}; use one of: {names} or the numbers 0-3 and 10-15. "
+            f"Short aliases: {aliases}. Case is ignored and '-' or ' ' may replace '_'."
         )
 
 
 _INTENT_ALIASES = {
+    "PERC": "PERCEPTUAL",
     "RELATIVE": "RELATIVE_COLORIMETRIC",
-    "ABSOLUTE": "ABSOLUTE_COLORIMETRIC",
+    "REL": "RELATIVE_COLORIMETRIC",
     "COLORIMETRIC": "RELATIVE_COLORIMETRIC",
+    "SAT": "SATURATION",
+    "ABSOLUTE": "ABSOLUTE_COLORIMETRIC",
+    "ABS": "ABSOLUTE_COLORIMETRIC",
 }
 
 

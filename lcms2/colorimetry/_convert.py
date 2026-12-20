@@ -8,7 +8,9 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from .._constants import CIE_DELTA, CIE_EPSILON, CIE_INV_SLOPE, CIE_OFFSET, CIE_SLOPE
-from ._core import D50, D50_xyY, _triple
+from .._deprecation import renamed_keywords
+from .._white_points import white_xyz
+from ._core import D50_xyY, _triple
 
 __all__ = [
     "adapt",
@@ -22,19 +24,16 @@ __all__ = [
 ]
 
 
-def _white(white: ArrayLike | None) -> np.ndarray:
-    return D50 if white is None else _triple(white, "white")
-
-
-def xyz_to_lab(xyz: ArrayLike, white: ArrayLike | None = None) -> np.ndarray:
+@renamed_keywords("xyz_to_lab", white="white_point")
+def xyz_to_lab(xyz: ArrayLike, white_point: ArrayLike | str | None = None) -> np.ndarray:
     """XYZ to CIELAB (same formulas as LittleCMS).
 
     Parameters
     ----------
     xyz : array_like
         XYZ of shape ``(..., 3)`` with ``Y = 1`` at the white.
-    white : array_like, optional
-        Reference white XYZ. Defaults to D50.
+    white_point : str or array_like, optional
+        Reference white: an illuminant name (``"D65"``) or XYZ with ``Y = 1``. Defaults to D50.
 
     Returns
     -------
@@ -51,22 +50,23 @@ def xyz_to_lab(xyz: ArrayLike, white: ArrayLike | None = None) -> np.ndarray:
     >>> xyz_to_lab(D50).round(6).tolist()
     [100.0, 0.0, 0.0]
     """
-    t = _triple(xyz, "xyz") / _white(white)
+    t = _triple(xyz, "xyz") / white_xyz(white_point)
     f = np.where(t > CIE_EPSILON, np.cbrt(t), CIE_SLOPE * t + CIE_OFFSET)
     return np.stack(
         [116.0 * f[..., 1] - 16.0, 500.0 * (f[..., 0] - f[..., 1]), 200.0 * (f[..., 1] - f[..., 2])], axis=-1
     )
 
 
-def lab_to_xyz(lab: ArrayLike, white: ArrayLike | None = None) -> np.ndarray:
+@renamed_keywords("lab_to_xyz", white="white_point")
+def lab_to_xyz(lab: ArrayLike, white_point: ArrayLike | str | None = None) -> np.ndarray:
     """CIELAB to XYZ; inverse of :func:`xyz_to_lab`.
 
     Parameters
     ----------
     lab : array_like
         Lab of shape ``(..., 3)``, with L in 0..100.
-    white : array_like, optional
-        Reference white XYZ. Defaults to D50.
+    white_point : str or array_like, optional
+        Reference white: an illuminant name (``"D65"``) or XYZ with ``Y = 1``. Defaults to D50.
 
     Returns
     -------
@@ -87,7 +87,7 @@ def lab_to_xyz(lab: ArrayLike, white: ArrayLike | None = None) -> np.ndarray:
     fy = (lab[..., 0] + 16.0) / 116.0
     f = np.stack([fy + lab[..., 1] / 500.0, fy, fy - lab[..., 2] / 200.0], axis=-1)
     t = np.where(f > CIE_DELTA, f**3, CIE_INV_SLOPE * (f - CIE_OFFSET))
-    return t * _white(white)
+    return t * white_xyz(white_point)
 
 
 def lab_to_lch(lab: ArrayLike) -> np.ndarray:
@@ -221,13 +221,16 @@ _CAT = {
 _CAT_INV = {key: np.linalg.inv(m) for key, m in _CAT.items()}
 
 
-def adaptation_matrix(src_white: ArrayLike, dst_white: ArrayLike, method: str = "bradford") -> np.ndarray:
+@renamed_keywords("adaptation_matrix", src_white="src_white_point", dst_white="dst_white_point")
+def adaptation_matrix(
+    src_white_point: ArrayLike | str, dst_white_point: ArrayLike | str, method: str = "bradford"
+) -> np.ndarray:
     """The 3x3 chromatic adaptation matrix between two white points.
 
     Parameters
     ----------
-    src_white, dst_white : array_like
-        XYZ of the source and destination whites.
+    src_white_point, dst_white_point : str or array_like
+        Source and destination whites: illuminant names (``"D65"``) or XYZ with ``Y = 1``.
     method : {"bradford", "von_kries", "xyz_scaling"}, optional
         Adaptation transform. Defaults to ``"bradford"``.
 
@@ -235,7 +238,7 @@ def adaptation_matrix(src_white: ArrayLike, dst_white: ArrayLike, method: str = 
     -------
     numpy.ndarray
         Matrix ``M`` of shape ``(3, 3)`` such that ``M @ xyz`` adapts a single color from
-        `src_white` to `dst_white`.
+        `src_white_point` to `dst_white_point`.
 
     Raises
     ------
@@ -256,19 +259,26 @@ def adaptation_matrix(src_white: ArrayLike, dst_white: ArrayLike, method: str = 
     if key not in _CAT:
         raise ValueError(f"unknown adaptation method {method!r}; use one of {sorted(_CAT)}")
     m = _CAT[key]
-    gain = (m @ _triple(dst_white, "dst_white")) / (m @ _triple(src_white, "src_white"))
+    dst = white_xyz(dst_white_point, "dst_white_point")
+    gain = (m @ dst) / (m @ white_xyz(src_white_point, "src_white_point"))
     return _CAT_INV[key] @ np.diag(gain) @ m
 
 
-def adapt(xyz: ArrayLike, src_white: ArrayLike, dst_white: ArrayLike, method: str = "bradford") -> np.ndarray:
+@renamed_keywords("adapt", src_white="src_white_point", dst_white="dst_white_point")
+def adapt(
+    xyz: ArrayLike,
+    src_white_point: ArrayLike | str,
+    dst_white_point: ArrayLike | str,
+    method: str = "bradford",
+) -> np.ndarray:
     """Chromatic adaptation of XYZ colors from one white point to another.
 
     Parameters
     ----------
     xyz : array_like
         XYZ of shape ``(..., 3)``.
-    src_white, dst_white : array_like
-        XYZ of the source and destination whites.
+    src_white_point, dst_white_point : str or array_like
+        Source and destination whites: illuminant names (``"D65"``) or XYZ with ``Y = 1``.
     method : {"bradford", "von_kries", "xyz_scaling"}, optional
         Adaptation transform. Defaults to ``"bradford"``.
 
@@ -292,4 +302,4 @@ def adapt(xyz: ArrayLike, src_white: ArrayLike, dst_white: ArrayLike, method: st
     >>> adapt(D65, D65, D50).round(4).tolist()
     [0.9642, 1.0, 0.8249]
     """
-    return _triple(xyz, "xyz") @ adaptation_matrix(src_white, dst_white, method).T
+    return _triple(xyz, "xyz") @ adaptation_matrix(src_white_point, dst_white_point, method).T

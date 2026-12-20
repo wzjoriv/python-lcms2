@@ -238,7 +238,7 @@ class ToneCurve:
         return cls.gamma(1.0)
 
     # ---- Evaluation ----
-    def __call__(self, x: ArrayLike) -> np.ndarray | np.generic:
+    def __call__(self, x: ArrayLike) -> np.ndarray | np.float64 | np.uint16:
         """Evaluate the curve over an array (or scalar) of any shape.
 
         Floating point input (0..1) gives ``float64`` output; ``uint16`` input gives
@@ -251,8 +251,9 @@ class ToneCurve:
 
         Returns
         -------
-        numpy.ndarray or numpy.generic
-            The curve values, with the shape of ``x``.
+        numpy.ndarray, numpy.float64 or numpy.uint16
+            The curve values, with the shape of ``x``; a NumPy scalar (``float64``, or ``uint16``
+            for ``uint16`` input) when ``x`` is a scalar.
 
         Raises
         ------
