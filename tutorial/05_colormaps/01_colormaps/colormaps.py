@@ -66,4 +66,12 @@ cmap.save("dusk.json")
 print(Colormap.load("dusk.json"), type(cmap.to_matplotlib()).__name__)
 
 # %% [markdown]
+# `reversed` and `resampled` return new maps, `perceptual_deltas` gives the OKLab step between neighbouring
+# entries, `to_image` renders a strip, and `Colormap.qualitative(k)` makes `k` distinct colors for categories.
+
+# %%
+print(cmap.reversed().name, cmap.resampled(8).hex()[:2], cmap.perceptual_deltas().std().round(4))
+print(cmap.to_image(width=64, height=8).shape, Colormap.qualitative(4).hex())
+
+# %% [markdown]
 # That's the tutorial. The [guides in the docs](https://wzjoriv.github.io/python-lcms2/stable/index.html) go deeper on each topic.

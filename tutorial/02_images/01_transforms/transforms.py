@@ -38,8 +38,8 @@ print(np.array_equal(buffer, to_p3(img)))
 
 # %% [markdown]
 # `intent` takes a name or an `lcms2.Intent`, and `bpc=True` maps the source black point to the target's.
-# Here a profile with black lifted to 5% shows the difference; [tone curves](../../04_icc_authoring/02_tone_curves/tone_curves.py)
-# covers `ToneCurve` and abstract profiles.
+# Here a profile with black lifted to 5% shows the difference; its curve is a table, as in
+# [tone curves](../../01_basics/03_tone_curves/tone_curves.py).
 
 # %%
 lifted = lcms2.Profile.rgb("D50", gamma=lcms2.ToneCurve.tabulated(np.linspace(0.05, 1.0, 32)))
@@ -48,7 +48,9 @@ for bpc in (False, True):
     print("bpc", bpc, lcms2.convert(black, lifted, "sRGB", intent="relative", bpc=bpc))
 
 # %% [markdown]
-# A list of profiles is one transform, here through an abstract profile that adds contrast.
+# A list of profiles is one transform. `Profile.abstract` makes a profile that only adjusts colors
+# (`brightness`, `contrast`, `hue`, `saturation`); here it adds contrast between sRGB and Display P3.
+# [Device links](../03_device_links/device_links.py) bake such a chain into one profile.
 
 # %%
 chain = lcms2.Transform(["sRGB", lcms2.Profile.abstract(contrast=1.3), "Display P3"])
@@ -69,6 +71,15 @@ Image.fromarray(img).save("photo.png", icc_profile=lcms2.Profile("Display P3").t
 with Image.open("photo.png") as photo:
     embedded = lcms2.Profile.from_bytes(photo.info["icc_profile"])
     print(embedded.description, lcms2.convert(np.asarray(photo), embedded, "sRGB")[0, -1])
+
+# %% [markdown]
+# Large arrays are split across threads. `set_threads(1)` keeps the work on the calling thread and
+# `set_threads(None)` restores the default.
+
+# %%
+lcms2.set_threads(1)
+print(lcms2.get_threads())
+lcms2.set_threads(None)
 
 # %% [markdown]
 # Next: [2.2 Soft proofing and gamut checks](../02_proofing/proofing.py).

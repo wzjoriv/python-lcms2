@@ -4,13 +4,10 @@
 Write a color space as two NumPy functions and turn it into an ICC profile of version 2, 4 or 5.
 """
 
-from pathlib import Path
-
 import numpy as np
 
 import lcms2
 from lcms2.icc import ICCSpace
-from lcms2.spaces import ColorSpace
 
 # %% [markdown]
 # A color space is `to_xyz` and `from_xyz` on `(..., n_channels)` arrays, with XYZ relative to D50. This one
@@ -21,13 +18,13 @@ M = lcms2.spaces.srgb.matrix
 M_inv = np.linalg.inv(M)
 
 
-class Gamma18(ColorSpace):
+class Gamma18(lcms2.ColorSpace):
     n_channels = 3
 
-    def to_xyz(self, rgb):
+    def to_xyz(self, rgb, /):
         return (rgb**1.8) @ M.T
 
-    def from_xyz(self, xyz):
+    def from_xyz(self, xyz, /):
         return np.clip(xyz @ M_inv.T, 0, None) ** (1 / 1.8)
 
 
@@ -52,8 +49,33 @@ for version in (2, 4, 5):
 profile = lcms2.Profile(gamma18)
 profile.save("gamma18.icc")
 print(lcms2.convert(rgb, profile, "sRGB").round(5))
-print(ICCSpace(Path("gamma18.icc").read_bytes()).transform(rgb, lcms2.spaces.srgb).round(5))
+print(ICCSpace("gamma18.icc").transform(rgb, lcms2.spaces.srgb).round(5))
 print(ICCSpace(gamma18.to_icc_profile(version=5).data).transform(rgb, lcms2.spaces.srgb).round(5))
 
 # %% [markdown]
-# Next: [4.2 Tone curves](../02_tone_curves/tone_curves.py).
+# `to_icc_profile` tells you how exact the profile is. A v2 or v4 profile holds exactly only per-channel
+# curves and a matrix; anything else is sampled onto a lookup table, and `strict=True` raises
+# `lcms2.ICCWriteError` instead. Version 5 compiles the functions into calculator elements and stays exact.
+
+
+# %%
+class Boosted(lcms2.ColorSpace):
+    n_channels = 3
+
+    def to_xyz(self, rgb, /):
+        return 2.5 * rgb * (1 + rgb.mean(axis=-1, keepdims=True))
+
+    def from_xyz(self, xyz, /):
+        return xyz / 2.5 / (1 + xyz.mean(axis=-1, keepdims=True) / 2.5)
+
+
+for version in (4, 5):
+    info = Boosted().to_icc_profile(version=version)
+    print(version, info.method, "exact:", info.exact)
+try:
+    Boosted().to_icc_profile(version=4, strict=True)
+except lcms2.ICCWriteError as error:
+    print("strict:", type(error).__name__)
+
+# %% [markdown]
+# Next: [4.2 Print CMYK](../02_print_cmyk/print_cmyk.py).

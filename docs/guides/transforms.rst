@@ -14,11 +14,15 @@ Options
    * - Option
      - Meaning
    * - ``intent``
-     - ``"relative"`` (default; in-gamut colors are kept exactly), ``"perceptual"`` (compresses the gamut, for photos through printer profiles), ``"saturation"``, ``"absolute"``, the K-preserving intents, or :class:`lcms2.Intent`.
+     - ``"relative"`` (default; in-gamut colors are kept exactly), ``"perceptual"`` (compresses the gamut, for photos through printer profiles), ``"saturation"``, ``"absolute"``, the K-preserving intents (CMYK to CMYK only: ``"preserve_k_only_perceptual"``, ``"preserve_k_only_relative_colorimetric"``, ``"preserve_k_only_saturation"`` and the ``preserve_k_plane_*`` forms), or :class:`lcms2.Intent`. To keep black text in black ink from RGB, use ``preserve_black=``.
    * - ``bpc``
      - Black-point compensation.
    * - ``proof``, ``proof_intent``, ``gamut_check``
-     - Soft proofing through a third profile: colors outside its gamut are clipped (RGB matrix profiles too), so the result previews what the proof device can show; ``gamut_check=True`` paints out-of-gamut pixels with the ``alarm`` color instead (magenta by default for RGB and CMYK output).
+     - Soft proofing (see :doc:`../tutorial/02_images/02_proofing/index`) through a third profile: colors outside its gamut are clipped (RGB matrix profiles too), so the result previews what the proof device can show; ``gamut_check=True`` paints out-of-gamut pixels with the ``alarm`` color instead (magenta by default for RGB and CMYK output).
+   * - ``normalized``
+     - Float ink (CMYK, CMY, nCLR) in 0..1 instead of the ICC convention of 0..100.
+   * - ``preserve_black``
+     - RGB or gray to CMYK. ``True`` prints pure black (all channels 0) in black ink alone, ``0/0/0/100``, instead of rich black; ``"gray"`` does so for every neutral (R = G = B), with the K that matches its lightness.
    * - ``optimize``
      - ``False`` disables LittleCMS optimization (slower, sometimes more exact).
    * - ``precision``
@@ -35,15 +39,26 @@ Options
    )
    preview = proof(img)
 
+Choosing an intent
+------------------
+
+Use ``"perceptual"`` for photos going to a smaller gamut, print included: the perceptual CMYK tables are
+gamut-mapped per color and keep chroma. Use ``"relative"`` for proofs and logos that fit the destination gamut.
+Use ``"absolute"`` to simulate paper white, and ``"saturation"`` for charts and graphics.
+
 Chains
 ------
 
-A list of profiles makes one multi-profile transform; per-profile ``intent``, ``bpc`` and ``adaptation`` lists
-build an extended transform.
+A list of profiles makes one multi-profile transform. Profiles in the middle must be abstract profiles
+(``Profile.abstract``); an RGB display profile there fails with "Wrong output color space", and a device link
+(``Profile.linearization``, ``Profile.ink_limiting``) cannot join a chain. Per-profile ``intent``, ``bpc`` and
+``adaptation`` lists need one value per profile and build an extended transform.
 
 .. code-block:: python
 
    t = lcms2.Transform(["sRGB", lcms2.Profile.abstract(contrast=1.2), "press.icc"])
+   t = lcms2.Transform(["sRGB", lcms2.Profile.abstract(contrast=1.2), "press.icc"],
+                       intent=["perceptual", "relative", "relative"], bpc=[True, False, True])
 
 Device links
 ------------
@@ -60,7 +75,7 @@ names; see ``lcms2.FORMATS`` for all 178:
 
 .. code-block:: python
 
-   t = lcms2.Transform(srgb, "RGB_8", prophoto, "RGB_16")
+   t = lcms2.Transform("sRGB", "RGB_8", "ProPhoto RGB", "RGB_16")
 
 Threads
 -------

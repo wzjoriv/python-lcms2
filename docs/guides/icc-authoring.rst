@@ -13,19 +13,25 @@ recorded graph is then matched against ICC building blocks, in order of exactnes
 1. **matrix/TRC**: a 3x3 matrix with per-channel curves (classic RGB display profiles);
 2. **gray TRC**: one curve;
 3. **LUT** (``mAB``/``mBA``): curves, matrix and CLUT stages in exact composition;
-4. **v5 multiProcessElement / calculator**: exact formulas for spaces like OKLab that no v2/v4 element can express;
+4. **v5 multiProcessElement / calculator** (``version=5``): exact formulas for spaces like OKLab that no v2/v4 element can express;
 5. **CLUT fallback**: a sampled grid, used when nothing exact fits.
 
 The result is verified by evaluating the written profile against your functions.
 
 .. code-block:: python
 
-   result = lcms2.spaces.oklab.to_icc_profile()
-   result.method, result.notes          # which representation was chosen, and why
+   result = lcms2.spaces.oklab.to_icc_profile(version=5)
+   result.method, result.exact          # ('exact_mpet', True)
+   result.notes                         # how the profile was built, and why
    result.data                          # the profile bytes (also bytes(result))
    result.sampled_error                 # measured error of sampled tables, None when exact
 
-``to_icc_profile`` returns an :class:`~lcms2.icc.ICCWriteResult`.
+``to_icc_profile`` returns an :class:`~lcms2.icc.ICCWriteResult`. ``result.exact`` is True for the ``exact_*``
+methods.
+
+With the default ``version=4``, OKLab's XYZ goes beyond the 0 to 1.99997 range that v2 and v4 can store, so the
+writer emits ``clipped_lut`` tables and issues an :class:`lcms2.ICCWriteWarning` (``strict=True`` raises
+instead). ``version=5`` keeps the full range.
 
 Writing traceable functions
 ---------------------------
@@ -55,8 +61,8 @@ and ``result.sampled_error`` and ``notes`` give their measured XYZ error. Pass `
    space itself (``lcms2.convert(x, "sRGB", "oklch")``) is exact, and so is a transform into
    ``space.profile``, which finishes with the space's own math.
 
-Sampled grids are accurate to about 1–2 dE2000 for HSV, HWB, LCh and OKLCh at the default 33 points per
-axis. ``to_icc_profile(grid_size=65)`` roughly halves that, at about 3 MB per profile. Profiles that only
+Sampled grids are accurate to about 1 to 2 dE2000 for HSV and HWB, and under 1.5 for LCh and OKLCh, at the
+default 33 points per axis (measured on sRGB colors). ``to_icc_profile(grid_size=65)`` roughly halves that, at about 3 MB per profile. Profiles that only
 convert one way (no ``from_xyz``) are written as input profiles with an A2B0 table only.
 
 Device values
@@ -74,8 +80,12 @@ negative or above 1 (an extended-range RGB, say) must declare a wider range, for
 Versions
 --------
 
-``version=4`` (default) writes v4.4; ``version=2`` writes v2.4 for older software; ``version=5`` allows the exact
-calculator elements. LittleCMS reads v2 and v4; v5 profiles are read by :class:`lcms2.icc.ICCSpace`.
+``version=4`` (default) writes v4.4; ``version=2`` writes v2.4 for older software. ``version=5`` allows exact
+multiProcessElement and calculator elements (``exact_mpet``, ``exact_calc``) and any XYZ range. LittleCMS reads v2
+and v4; v5 profiles are read by :class:`lcms2.icc.ICCSpace`.
+
+``ICCWriteResult.method`` is one of ``exact_matrix_trc``, ``exact_gray_trc``, ``exact_lut``, ``exact_mpet``,
+``exact_calc``, ``clipped_lut``, ``clut_fallback``, ``output_clut`` or ``verbatim_tags``.
 
 Reading back without LittleCMS
 ------------------------------

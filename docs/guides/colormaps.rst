@@ -13,11 +13,20 @@ steps in data look like equal steps in color.
    cm = lcms2.Colormap.qualitative(8)                        # distinct categories
    cm = lcms2.Colormap.get("glacier")                        # built-ins: lcms2.colormap.list()
 
+``from_colors`` takes ``space=`` (the space to interpolate in, ``"oklab"`` by default; cylindrical spaces such as
+``"oklch"`` take the shorter hue arc), ``n=`` (samples, 256 by default) and ``positions=`` (where each color sits
+on 0..1; ``"uniform"`` spaces them by perceived distance so each step looks the same size):
+
+.. code-block:: python
+
+   cm = lcms2.Colormap.from_colors(["#0b1a3a", "#f08a24", "#fff6d5"], n=64, positions=[0, 0.3, 1])
+   cm = lcms2.Colormap.from_colors(["red", "yellow", "blue"], space="oklch", positions="uniform")
+
 Colors may be hex strings, CSS names, ``rgb(...)`` strings, 0-1 floats or 0-255 integers
 (:func:`lcms2.parse_colors`).
 
 Colors that interpolate outside sRGB are brought back by reducing chroma at constant lightness and hue
-(``gamut="chroma"``, default); ``gamut="clip"`` clips.
+(``gamut="chroma"``, default); ``gamut="clip"`` clips each channel and ``gamut="none"`` leaves them alone.
 
 Using one
 ---------
@@ -28,7 +37,12 @@ Using one
    rgba = cm(values, alpha=0.8, bytes=True)     # (..., 4) uint8
    cm.reversed(), cm.resampled(16), cm[64:192]
    plt.imshow(data, cmap=cm.to_matplotlib())    # or cm.register() then cmap="name"
-   cm.save("map.png")                           # .png, .csv, .json, .txt
+   cm(values, nan_color="#888888")              # color for NaN values
+   cm.hex()                                     # ['#0b1a3a', ...]
+   cm.lightness()                               # OKLab L of each entry
+   cm.to_image(256, 32)                         # (32, 256, 3) uint8 swatch
+   cm.save("map.json")                          # .png, .csv, .json, .txt
+   cm = lcms2.Colormap.load("map.json")         # read one back
 
 In Jupyter a colormap displays as a swatch.
 

@@ -1,8 +1,7 @@
 """
 # Colorimetry
 
-Color differences, Lab and LCh, white points, chromatic adaptation, and CIECAM02. Measurement files are covered in the
-[CGATS guide](https://wzjoriv.github.io/python-lcms2/stable/guides/cgats.html).
+Color differences, Lab and LCh, white points, chromatic adaptation, and CIECAM02.
 """
 
 import matplotlib.pyplot as plt
@@ -55,4 +54,4 @@ fig.colorbar(heat, ax=axes[1], label="CIEDE2000")
 plt.show()
 
 # %% [markdown]
-# Next: [4.1 Custom spaces as ICC profiles](../../04_icc_authoring/01_custom_spaces/custom_spaces.py).
+# Next: [3.3 Measurement files](../03_measurement/measurement.py).

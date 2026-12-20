@@ -82,24 +82,22 @@ cmyk.save("press-v2.icc")
 
 ```python
 proof = lcms2.Transform(srgb, srgb, proof=cmyk, gamut_check=True)
-proof(img)                                    # how img prints; out-of-gamut pixels marked gray
+proof(img)                                    # how img prints; out-of-gamut pixels marked magenta
 ```
 
 ### Your own color space, as an ICC profile
 
 ```python
-from lcms2.spaces import ColorSpace
-
 M = np.array([[0.4360747, 0.3850649, 0.1430804],   # sRGB primaries → XYZ (D50)
               [0.2225045, 0.7168786, 0.0606169],
               [0.0139322, 0.0971045, 0.7141733]])
 M_inv = np.linalg.inv(M)
 
-class Gamma18(ColorSpace):
+class Gamma18(lcms2.ColorSpace):
     n_channels = 3
-    def to_xyz(self, rgb):
+    def to_xyz(self, rgb, /):
         return rgb ** 1.8 @ M.T
-    def from_xyz(self, xyz):
+    def from_xyz(self, xyz, /):
         return np.clip(xyz @ M_inv.T, 0, None) ** (1 / 1.8)
 
 profile = lcms2.Profile(Gamma18())            # exact matrix/TRC profile, usable in any CMS
@@ -140,12 +138,12 @@ plt.imshow(field, cmap=cm.simulate("deuteranopia").to_matplotlib())   # color-vi
 
 ## Tutorial
 
-[`tutorial/`](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial) is a short course in five chapters: basics, images, color spaces, ICC authoring and colormaps. Each lesson folder holds a runnable script, a notebook and a README that shows every step with its output. Figures from the tutorial:
+[`tutorial/`](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial) is a short course in five chapters: basics, images, color science, ICC authoring and colormaps. Each lesson folder holds a runnable script, a notebook and a README that shows every step with its output. Figures from the tutorial:
 
 | | | |
 |:---:|:---:|:---:|
-| [![Soft proof and out-of-gamut pixels](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/tutorial/02_images/02_proofing/outputs/07-1.png)](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/02_images/02_proofing)<br>[Soft proof and out-of-gamut pixels](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/02_images/02_proofing) | [![Gradients mixed in sRGB vs OKLab](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/tutorial/03_color_spaces/01_spaces/outputs/09-1.png)](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/03_color_spaces/01_spaces)<br>[Gradients mixed in sRGB vs OKLab](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/03_color_spaces/01_spaces) | [![CIEDE2000 heatmap](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/tutorial/03_color_spaces/02_colorimetry/outputs/09-1.png)](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/03_color_spaces/02_colorimetry)<br>[CIEDE2000 heatmap](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/03_color_spaces/02_colorimetry) |
-| [![Tone curves](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/tutorial/04_icc_authoring/02_tone_curves/outputs/08-1.png)](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/04_icc_authoring/02_tone_curves)<br>[Tone curves](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/04_icc_authoring/02_tone_curves) | [![Built-in perceptual colormaps](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/tutorial/05_colormaps/01_colormaps/outputs/05-1.png)](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/05_colormaps/01_colormaps)<br>[Built-in perceptual colormaps](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/05_colormaps/01_colormaps) | [![Color-vision-deficiency preview](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/tutorial/05_colormaps/01_colormaps/outputs/09-1.png)](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/05_colormaps/01_colormaps)<br>[Color-vision-deficiency preview](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/05_colormaps/01_colormaps) |
+| [![Soft proof and out-of-gamut pixels](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/tutorial/02_images/02_proofing/outputs/07-1.png)](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/02_images/02_proofing)<br>[Soft proof and out-of-gamut pixels](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/02_images/02_proofing) | [![Gradients mixed in sRGB vs OKLab](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/tutorial/03_color_science/01_spaces/outputs/09-1.png)](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/03_color_science/01_spaces)<br>[Gradients mixed in sRGB vs OKLab](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/03_color_science/01_spaces) | [![CIEDE2000 heatmap](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/tutorial/03_color_science/02_colorimetry/outputs/09-1.png)](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/03_color_science/02_colorimetry)<br>[CIEDE2000 heatmap](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/03_color_science/02_colorimetry) |
+| [![Tone curves](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/tutorial/01_basics/03_tone_curves/outputs/08-1.png)](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/01_basics/03_tone_curves)<br>[Tone curves](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/01_basics/03_tone_curves) | [![Built-in perceptual colormaps](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/tutorial/05_colormaps/01_colormaps/outputs/05-1.png)](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/05_colormaps/01_colormaps)<br>[Built-in perceptual colormaps](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/05_colormaps/01_colormaps) | [![Color-vision-deficiency preview](https://raw.githubusercontent.com/wzjoriv/python-lcms2/main/tutorial/05_colormaps/01_colormaps/outputs/09-1.png)](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/05_colormaps/01_colormaps)<br>[Color-vision-deficiency preview](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/05_colormaps/01_colormaps) |
 
 ## Documentation
 

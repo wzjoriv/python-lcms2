@@ -67,4 +67,4 @@ plt.show()
 
 <p align="center"><img src="outputs/07-1.png" alt="Figure 1 of Soft proofing and gamut checks" width="480"></p>
 
-Next: [3.1 Spaces](../../03_color_spaces/01_spaces/).
+Next: [2.3 Device links and options](../03_device_links/).
