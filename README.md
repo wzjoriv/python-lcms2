@@ -31,7 +31,9 @@ all backed by [LittleCMS 2](https://github.com/mm2/Little-CMS).
 | Colormaps | Perceptually uniform colormaps in OKLab, gamut-mapped, color-vision-deficiency simulation, matplotlib export. |
 | Measurement data | Read and write CGATS / IT8 files. |
 
-Wheels for Windows, Linux and macOS (x86-64 and ARM64) on Python 3.10 and later, including free-threaded 3.14t and 3.15t, and PyPy 3.11; Pyodide 314+ wheels on PyPI. NumPy is the only dependency.
+Wheels on PyPI for Windows (x86-64, ARM64, 32-bit), Linux (glibc and musl, x86-64 and ARM64) and macOS (Intel and Apple
+silicon): CPython 3.10 and later, including free-threaded 3.14t and 3.15t, PyPy 3.11, and Pyodide 314+ in the browser.
+NumPy 2.0+ is the only dependency; LittleCMS is compiled in.
 
 ## Install
 

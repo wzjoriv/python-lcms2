@@ -9,8 +9,8 @@ all backed by `LittleCMS 2 <https://github.com/mm2/Little-CMS>`_.
 
    pip install python-lcms2
 
-Wheels for Windows, Linux and macOS on Python 3.10 and later, including free-threaded 3.14t and 3.15t, PyPy 3.11
-and Pyodide 314+. NumPy is the only dependency.
+Wheels for Windows, Linux (glibc and musl) and macOS on Python 3.10 and later, including free-threaded 3.14t and
+3.15t, PyPy 3.11 and Pyodide 314+. NumPy 2.0+ is the only dependency.
 
 .. code-block:: python
 
