@@ -263,6 +263,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.Intent.html">lcms2.Intent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.Flag.html">lcms2.Flag</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
@@ -277,6 +278,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/migrating-0.9.html">Migrating to 0.9</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Project</span></p>
 <ul>
@@ -324,27 +326,64 @@
 
 
 <div class="viewcode-block" id="ICCParseError">
-<a class="viewcode-back" href="../../reference/generated/lcms2.icc.html#lcms2.icc.ICCParseError">[docs]</a>
+<a class="viewcode-back" href="../../reference/generated/lcms2.icc.html#lcms2.ICCParseError">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ICCParseError</span><span class="p">(</span><span class="n">CMSError</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Raised when an ICC profile byte stream is malformed or unsupported."""</span></div>
 
 
 
 <div class="viewcode-block" id="ICCWriteError">
-<a class="viewcode-back" href="../../reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteError">[docs]</a>
+<a class="viewcode-back" href="../../reference/generated/lcms2.icc.html#lcms2.ICCWriteError">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ICCWriteError</span><span class="p">(</span><span class="n">CMSError</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Raised when a ColorSpace cannot be represented as a valid ICC profile."""</span></div>
 
 
 
 <div class="viewcode-block" id="ICCWriteWarning">
-<a class="viewcode-back" href="../../reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteWarning">[docs]</a>
+<a class="viewcode-back" href="../../reference/generated/lcms2.icc.html#lcms2.ICCWriteWarning">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ICCWriteWarning</span><span class="p">(</span><span class="ne">UserWarning</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Issued when a ColorSpace is written as sampled lookup tables because it cannot be traced."""</span></div>
 
 
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"CMSError"</span><span class="p">,</span> <span class="s2">"ICCParseError"</span><span class="p">,</span> <span class="s2">"ICCWriteError"</span><span class="p">,</span> <span class="s2">"ICCWriteWarning"</span><span class="p">]</span>
+<div class="viewcode-block" id="UnknownNameError">
+<a class="viewcode-back" href="../../reference/generated/lcms2.UnknownNameError.html#lcms2.UnknownNameError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">UnknownNameError</span><span class="p">(</span><span class="ne">KeyError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Raised when a name is not in a registry: ``Profile.get``, ``ColorSpace.get`` or ``Colormap.get``.</span>
+
+<span class="sd">    A subclass of both :class:`KeyError` and :class:`ValueError`, so code catching either keeps</span>
+<span class="sd">    working. The message suggests close matches and names the method listing the valid names.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import lcms2</span>
+<span class="sd">    &gt;&gt;&gt; try:</span>
+<span class="sd">    ...     lcms2.ColorSpace.get("oklabb")</span>
+<span class="sd">    ... except lcms2.UnknownNameError as e:</span>
+<span class="sd">    ...     print(e)</span>
+<span class="sd">    unknown color space 'oklabb'; did you mean 'oklab'? See ColorSpace.names() for the available names.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">args</span> <span class="k">else</span> <span class="s2">""</span></div>
+
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">UnknownProfileError</span><span class="p">(</span><span class="n">UnknownNameError</span><span class="p">,</span> <span class="ne">FileNotFoundError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Raised by ``Profile(name)`` for a string that is neither a built-in name nor an existing file.</span>
+
+<span class="sd">    Also a :class:`FileNotFoundError`, which ``Profile(name)`` raised before 0.9.</span>
+<span class="sd">    """</span>
+
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"CMSError"</span><span class="p">,</span>
+    <span class="s2">"ICCParseError"</span><span class="p">,</span>
+    <span class="s2">"ICCWriteError"</span><span class="p">,</span>
+    <span class="s2">"ICCWriteWarning"</span><span class="p">,</span>
+    <span class="s2">"UnknownNameError"</span><span class="p">,</span>
+    <span class="s2">"UnknownProfileError"</span><span class="p">,</span>
+<span class="p">]</span>
 </pre></div>
         </article>
       </div>

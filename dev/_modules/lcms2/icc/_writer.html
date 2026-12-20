@@ -263,6 +263,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Intent.html">lcms2.Intent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Flag.html">lcms2.Flag</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
@@ -277,6 +278,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/migrating-0.9.html">Migrating to 0.9</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Project</span></p>
 <ul>
@@ -323,6 +325,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..._constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_COPYRIGHT</span><span class="p">,</span> <span class="n">DEFAULT_RENDERING_INTENT</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..._deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">stacklevel_past_wrappers</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..._device_range</span><span class="w"> </span><span class="kn">import</span> <span class="n">INK_SIGNATURES</span><span class="p">,</span> <span class="n">is_unit_domain</span><span class="p">,</span> <span class="n">pack_circular_channels</span><span class="p">,</span> <span class="n">pack_device_domain</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..._errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ICCWriteError</span><span class="p">,</span> <span class="n">ICCWriteWarning</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...colorimetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">D50</span>
@@ -460,11 +463,15 @@
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">colorspace</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> written as sampled lookup tables (</span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">): "</span>
                 <span class="o">+</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">trace_failures</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span>
                 <span class="n">ICCWriteWarning</span><span class="p">,</span>
-                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+                <span class="n">stacklevel</span><span class="o">=</span><span class="n">stacklevel_past_wrappers</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span>
             <span class="p">)</span>
     <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"clipped_lut"</span><span class="p">:</span>
         <span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">clip_reason</span><span class="p">(</span><span class="n">ctx</span><span class="p">))</span>
-        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">colorspace</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">clip_reason</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">ICCWriteWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">colorspace</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">clip_reason</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="n">ICCWriteWarning</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="n">stacklevel_past_wrappers</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span>
+        <span class="p">)</span>
     <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">major</span> <span class="o">==</span> <span class="mi">4</span> <span class="ow">and</span> <span class="n">ctx</span><span class="o">.</span><span class="n">one_way</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"exact_matrix_trc"</span><span class="p">,</span> <span class="s2">"exact_gray_trc"</span><span class="p">):</span>
         <span class="n">perceptual</span> <span class="o">=</span> <span class="n">Context</span><span class="p">(</span><span class="n">PerceptualMedium</span><span class="p">(</span><span class="n">colorspace</span><span class="p">),</span> <span class="n">ctx</span><span class="o">.</span><span class="n">major</span><span class="p">,</span> <span class="n">grid_size</span><span class="p">)</span>
         <span class="n">ptags</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>

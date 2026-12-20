@@ -264,6 +264,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Intent.html">lcms2.Intent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Flag.html">lcms2.Flag</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
@@ -278,6 +279,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/migrating-0.9.html">Migrating to 0.9</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Project</span></p>
 <ul>
@@ -335,7 +337,7 @@
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">lcms2.spaces</span></code> holds color spaces written as NumPy functions. <code class="docutils literal notranslate"><span class="pre">spaces.get(name)</span></code> returns one and
 <code class="docutils literal notranslate"><span class="pre">space.transform(values,</span> <span class="pre">target)</span></code> converts. Hue channels are in degrees, as in CSS.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">ColorSpace</span><span class="o">.</span><span class="n">list</span><span class="p">())</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">ColorSpace</span><span class="o">.</span><span class="n">names</span><span class="p">())</span>
 <span class="n">orange</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>
 <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"hsv"</span><span class="p">,</span> <span class="s2">"oklab"</span><span class="p">,</span> <span class="s2">"oklch"</span><span class="p">,</span> <span class="s2">"display-p3"</span><span class="p">,</span> <span class="s2">"rec2100-pq"</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">11s</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">spaces</span><span class="o">.</span><span class="n">srgb</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">orange</span><span class="p">,</span> <span class="n">spaces</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
@@ -367,7 +369,7 @@ Subclasses register under their name.</p>
     <span class="n">matrix</span> <span class="o">=</span> <span class="n">spaces</span><span class="o">.</span><span class="n">srgb</span><span class="o">.</span><span class="n">matrix</span>
 
 
-<span class="nb">print</span><span class="p">(</span><span class="n">Linear709</span><span class="p">()</span><span class="o">.</span><span class="n">transform</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="n">spaces</span><span class="o">.</span><span class="n">srgb</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="s2">"linear709"</span> <span class="ow">in</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">ColorSpace</span><span class="o">.</span><span class="n">list</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Linear709</span><span class="p">()</span><span class="o">.</span><span class="n">transform</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="n">spaces</span><span class="o">.</span><span class="n">srgb</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="s2">"linear709"</span> <span class="ow">in</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">ColorSpace</span><span class="o">.</span><span class="n">names</span><span class="p">())</span>
 </pre></div>
 </div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[0.7354 0.7354 0.7354] True

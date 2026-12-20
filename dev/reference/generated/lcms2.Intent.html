@@ -264,6 +264,7 @@
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">lcms2.Intent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.Flag.html">lcms2.Flag</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.CMSError.html">lcms2.CMSError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.parse_color.html">lcms2.parse_color</a></li>
@@ -278,6 +279,7 @@
 <li class="toctree-l2"><a class="reference internal" href="lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../migrating-0.9.html">Migrating to 0.9</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Project</span></p>
 <ul>
@@ -329,8 +331,9 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Intent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/lcms2/_constants.html#Intent"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lcms2.Intent" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.IntEnum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">IntEnum</span></code></a></p>
 <p>ICC rendering intents plus LittleCMS’s black-preserving intents.</p>
-<p>Strings are accepted wherever an intent is expected, case-insensitively, with the short
-aliases <code class="docutils literal notranslate"><span class="pre">&quot;relative&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;absolute&quot;</span></code>.</p>
+<p>Strings are accepted wherever an intent is expected, case-insensitively and with <code class="docutils literal notranslate"><span class="pre">-</span></code> or a
+space for <code class="docutils literal notranslate"><span class="pre">_</span></code>, plus the short aliases <code class="docutils literal notranslate"><span class="pre">&quot;perc&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;relative&quot;</span></code>/<code class="docutils literal notranslate"><span class="pre">&quot;rel&quot;</span></code>/<code class="docutils literal notranslate"><span class="pre">&quot;colorimetric&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;sat&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;absolute&quot;</span></code>/<code class="docutils literal notranslate"><span class="pre">&quot;abs&quot;</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -494,7 +497,8 @@ aliases <code class="docutils literal notranslate"><span class="pre">&quot;relat
 <dd><p>Convert an int or a name (case-insensitive, aliases allowed) to an <a class="reference internal" href="#lcms2.Intent" title="lcms2.Intent"><code class="xref py py-class docutils literal notranslate"><span class="pre">Intent</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>value</strong> (<a class="reference internal" href="#lcms2.Intent" title="lcms2.Intent"><em>Intent</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The intent, its number, or its name (<code class="docutils literal notranslate"><span class="pre">&quot;relative&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;absolute&quot;</span></code> are accepted).</p>
+<dd class="field-odd"><p><strong>value</strong> (<a class="reference internal" href="#lcms2.Intent" title="lcms2.Intent"><em>Intent</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The intent, its number, or its name (short aliases such as <code class="docutils literal notranslate"><span class="pre">&quot;relative&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;absolute&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;perc&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;sat&quot;</span></code> are accepted).</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><em>Intent</em> – The matching intent.</p>

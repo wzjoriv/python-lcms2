@@ -264,6 +264,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Intent.html">lcms2.Intent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Flag.html">lcms2.Flag</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
@@ -278,6 +279,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/migrating-0.9.html">Migrating to 0.9</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Project</span></p>
 <ul>
@@ -347,12 +349,12 @@ RGB XYZ display 4.4
 [0.    0.214 1.   ]
 </pre></div>
 </div>
-<p>Text fields are settable. <code class="docutils literal notranslate"><span class="pre">save</span></code> writes a file and <code class="docutils literal notranslate"><span class="pre">Profile.open</span></code> reads it back; <code class="docutils literal notranslate"><span class="pre">to_bytes</span></code> and
+<p>Text fields are settable. <code class="docutils literal notranslate"><span class="pre">save</span></code> writes a file and <code class="docutils literal notranslate"><span class="pre">Profile.load</span></code> reads it back; <code class="docutils literal notranslate"><span class="pre">to_bytes</span></code> and
 <code class="docutils literal notranslate"><span class="pre">from_bytes</span></code> do the same in memory.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">custom</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"Display P3"</span><span class="p">)</span>
 <span class="n">custom</span><span class="o">.</span><span class="n">description</span> <span class="o">=</span> <span class="s2">"My display"</span>
 <span class="n">custom</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"my_display.icc"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"my_display.icc"</span><span class="p">)</span><span class="o">.</span><span class="n">description</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"my_display.icc"</span><span class="p">)</span><span class="o">.</span><span class="n">description</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">custom</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">())</span><span class="o">.</span><span class="n">description</span><span class="p">)</span>
 </pre></div>
 </div>

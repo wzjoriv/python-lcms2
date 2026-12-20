@@ -264,6 +264,7 @@
 <li class="toctree-l2"><a class="reference internal" href="generated/lcms2.Intent.html">lcms2.Intent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/lcms2.Flag.html">lcms2.Flag</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
@@ -278,6 +279,7 @@
 <li class="toctree-l2"><a class="reference internal" href="generated/lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="migrating-0.9.html">Migrating to 0.9</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Project</span></p>
 <ul>
@@ -347,33 +349,39 @@
 <tr class="row-even"><td><p><a class="reference internal" href="generated/lcms2.CMSError.html#lcms2.CMSError" title="lcms2.CMSError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CMSError</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/lcms2.ToneCurve.html#lcms2.ToneCurve" title="lcms2.ToneCurve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ToneCurve</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/lcms2.UnknownNameError.html#lcms2.UnknownNameError" title="lcms2.UnknownNameError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UnknownNameError</span></code></a></p></td>
+<td><p>Raised when a name is not in a registry: <code class="docutils literal notranslate"><span class="pre">Profile.get</span></code>, <code class="docutils literal notranslate"><span class="pre">ColorSpace.get</span></code> or <code class="docutils literal notranslate"><span class="pre">Colormap.get</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/lcms2.ToneCurve.html#lcms2.ToneCurve" title="lcms2.ToneCurve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ToneCurve</span></code></a></p></td>
 <td><p>A one-dimensional tone curve mapping 0..1 to 0..1.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/lcms2.CGATS.html#lcms2.CGATS" title="lcms2.CGATS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CGATS</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/lcms2.CGATS.html#lcms2.CGATS" title="lcms2.CGATS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CGATS</span></code></a></p></td>
 <td><p>A CGATS.17 / IT8.7 file: one or more tables of named columns and patch rows.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/lcms2.parse_color.html#lcms2.parse_color" title="lcms2.parse_color"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_color</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/lcms2.parse_color.html#lcms2.parse_color" title="lcms2.parse_color"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_color</span></code></a></p></td>
 <td><p>Parse one colour into sRGB floats in 0..1.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/lcms2.parse_colors.html#lcms2.parse_colors" title="lcms2.parse_colors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_colors</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/lcms2.parse_colors.html#lcms2.parse_colors" title="lcms2.parse_colors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_colors</span></code></a></p></td>
 <td><p>Parse a list of colours into an <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">3)</span></code> or <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">4)</span></code> float array.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/lcms2.to_hex.html#lcms2.to_hex" title="lcms2.to_hex"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_hex</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/lcms2.to_hex.html#lcms2.to_hex" title="lcms2.to_hex"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_hex</span></code></a></p></td>
 <td><p>Format sRGB colours as <code class="docutils literal notranslate"><span class="pre">&quot;#rrggbb&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;#rrggbbaa&quot;</span></code> with alpha).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/lcms2.get_version.html#lcms2.get_version" title="lcms2.get_version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_version</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/lcms2.get_version.html#lcms2.get_version" title="lcms2.get_version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_version</span></code></a></p></td>
 <td><p>Version of the linked LittleCMS library, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;2.20&quot;</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/lcms2.supported_intents.html#lcms2.supported_intents" title="lcms2.supported_intents"><code class="xref py py-obj docutils literal notranslate"><span class="pre">supported_intents</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/lcms2.supported_intents.html#lcms2.supported_intents" title="lcms2.supported_intents"><code class="xref py py-obj docutils literal notranslate"><span class="pre">supported_intents</span></code></a></p></td>
 <td><p>Every rendering intent the LittleCMS engine implements, with its description.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/lcms2.set_adaptation_state.html#lcms2.set_adaptation_state" title="lcms2.set_adaptation_state"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_adaptation_state</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/lcms2.set_adaptation_state.html#lcms2.set_adaptation_state" title="lcms2.set_adaptation_state"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_adaptation_state</span></code></a></p></td>
 <td><p>Set the process-wide absolute-colorimetric adaptation state (0..1); returns the previous one.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>The colour space base class and the colormap class are also importable from the top level:
+<a class="reference internal" href="generated/lcms2.spaces.html#lcms2.spaces.ColorSpace" title="lcms2.spaces.ColorSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.ColorSpace</span></code></a> is <a class="reference internal" href="generated/lcms2.spaces.html#lcms2.spaces.ColorSpace" title="lcms2.spaces.ColorSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.spaces.ColorSpace</span></code></a> and <a class="reference internal" href="generated/lcms2.colormap.html#lcms2.colormap.Colormap" title="lcms2.colormap.Colormap"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.Colormap</span></code></a> is
+<a class="reference internal" href="generated/lcms2.colormap.html#lcms2.colormap.Colormap" title="lcms2.colormap.Colormap"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.colormap.Colormap</span></code></a>.</p>
 </section>
 <section id="modules">
 <h2>Modules<a class="headerlink" href="#modules" title="Link to this heading">¶</a></h2>

@@ -263,6 +263,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.Intent.html">lcms2.Intent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.Flag.html">lcms2.Flag</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
@@ -277,6 +278,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/migrating-0.9.html">Migrating to 0.9</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Project</span></p>
 <ul>
@@ -342,6 +344,7 @@
     <span class="n">scale_ink_in</span><span class="p">,</span>
     <span class="n">scale_ink_out</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._types</span><span class="w"> </span><span class="kn">import</span> <span class="n">FlagLike</span><span class="p">,</span> <span class="n">IntentLike</span><span class="p">,</span> <span class="n">ProfileLike</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Transform"</span><span class="p">]</span>
 
@@ -427,12 +430,12 @@
 <a class="viewcode-back" href="../../reference/generated/lcms2.Transform.html#lcms2.Transform.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">src</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-        <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-        <span class="n">intent</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">Intent</span><span class="o">.</span><span class="n">RELATIVE_COLORIMETRIC</span><span class="p">,</span>
-        <span class="n">flags</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">proof</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">proof_intent</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">Intent</span><span class="o">.</span><span class="n">RELATIVE_COLORIMETRIC</span><span class="p">,</span>
+        <span class="n">src</span><span class="p">:</span> <span class="n">ProfileLike</span><span class="p">,</span>
+        <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">ProfileLike</span><span class="p">,</span>
+        <span class="n">intent</span><span class="p">:</span> <span class="n">IntentLike</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">IntentLike</span><span class="p">]</span> <span class="o">=</span> <span class="n">Intent</span><span class="o">.</span><span class="n">RELATIVE_COLORIMETRIC</span><span class="p">,</span>
+        <span class="n">flags</span><span class="p">:</span> <span class="n">FlagLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">proof</span><span class="p">:</span> <span class="n">ProfileLike</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">proof_intent</span><span class="p">:</span> <span class="n">IntentLike</span> <span class="o">=</span> <span class="n">Intent</span><span class="o">.</span><span class="n">RELATIVE_COLORIMETRIC</span><span class="p">,</span>
         <span class="n">gamut_check</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">bpc</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">optimize</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>

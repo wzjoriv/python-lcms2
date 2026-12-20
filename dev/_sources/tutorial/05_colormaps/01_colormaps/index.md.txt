@@ -28,7 +28,7 @@ ones. Each checks its own lightness and step uniformity; a cyclic map returns to
 lightness is never monotonic.
 
 ```python
-names = lcms2.colormap.list()
+names = lcms2.colormap.names()
 for m in (Colormap.get("glacier"), Colormap.diverging("#2b5fb4", "#b4352b"), Colormap.cyclic()):
     print(f"{m.name:15s} monotonic L: {m.is_lightness_monotonic()!s:5s} spread: {m.uniformity():.3f}")
 fig, axes = plt.subplots(len(names), 1, figsize=(6, 0.35 * len(names)), constrained_layout=True)

@@ -263,6 +263,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.Intent.html">lcms2.Intent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.Flag.html">lcms2.Flag</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
@@ -277,6 +278,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/migrating-0.9.html">Migrating to 0.9</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Project</span></p>
 <ul>
@@ -333,8 +335,9 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">Intent</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""ICC rendering intents plus LittleCMS's black-preserving intents.</span>
 
-<span class="sd">    Strings are accepted wherever an intent is expected, case-insensitively, with the short</span>
-<span class="sd">    aliases ``"relative"`` and ``"absolute"``.</span>
+<span class="sd">    Strings are accepted wherever an intent is expected, case-insensitively and with ``-`` or a</span>
+<span class="sd">    space for ``_``, plus the short aliases ``"perc"``, ``"relative"``/``"rel"``/``"colorimetric"``,</span>
+<span class="sd">    ``"sat"`` and ``"absolute"``/``"abs"``.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -379,7 +382,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        value : Intent, int or str</span>
-<span class="sd">            The intent, its number, or its name (``"relative"`` and ``"absolute"`` are accepted).</span>
+<span class="sd">            The intent, its number, or its name (short aliases such as ``"relative"``,</span>
+<span class="sd">            ``"absolute"``, ``"perc"`` and ``"sat"`` are accepted).</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -413,17 +417,23 @@
             <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
                 <span class="k">pass</span>
         <span class="n">names</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="bp">cls</span><span class="p">)</span>
+        <span class="n">aliases</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">a</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="si">!r}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">_INTENT_ALIASES</span><span class="p">)</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"unknown rendering intent </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">; use one of: </span><span class="si">{</span><span class="n">names</span><span class="si">}</span><span class="s2"> (or 'relative'/'absolute')"</span>
+            <span class="sa">f</span><span class="s2">"unknown rendering intent </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">; use one of: </span><span class="si">{</span><span class="n">names</span><span class="si">}</span><span class="s2"> or the numbers 0-3 and 10-15. "</span>
+            <span class="sa">f</span><span class="s2">"Short aliases: </span><span class="si">{</span><span class="n">aliases</span><span class="si">}</span><span class="s2">. Case is ignored and '-' or ' ' may replace '_'."</span>
         <span class="p">)</span></div>
 </div>
 
 
 
 <span class="n">_INTENT_ALIASES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"PERC"</span><span class="p">:</span> <span class="s2">"PERCEPTUAL"</span><span class="p">,</span>
     <span class="s2">"RELATIVE"</span><span class="p">:</span> <span class="s2">"RELATIVE_COLORIMETRIC"</span><span class="p">,</span>
-    <span class="s2">"ABSOLUTE"</span><span class="p">:</span> <span class="s2">"ABSOLUTE_COLORIMETRIC"</span><span class="p">,</span>
+    <span class="s2">"REL"</span><span class="p">:</span> <span class="s2">"RELATIVE_COLORIMETRIC"</span><span class="p">,</span>
     <span class="s2">"COLORIMETRIC"</span><span class="p">:</span> <span class="s2">"RELATIVE_COLORIMETRIC"</span><span class="p">,</span>
+    <span class="s2">"SAT"</span><span class="p">:</span> <span class="s2">"SATURATION"</span><span class="p">,</span>
+    <span class="s2">"ABSOLUTE"</span><span class="p">:</span> <span class="s2">"ABSOLUTE_COLORIMETRIC"</span><span class="p">,</span>
+    <span class="s2">"ABS"</span><span class="p">:</span> <span class="s2">"ABSOLUTE_COLORIMETRIC"</span><span class="p">,</span>
 <span class="p">}</span>
 
 

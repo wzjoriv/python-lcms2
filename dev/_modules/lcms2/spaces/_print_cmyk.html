@@ -263,6 +263,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Intent.html">lcms2.Intent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.Flag.html">lcms2.Flag</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CMSError.html">lcms2.CMSError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.UnknownNameError.html">lcms2.UnknownNameError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.ToneCurve.html">lcms2.ToneCurve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.CGATS.html">lcms2.CGATS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.parse_color.html">lcms2.parse_color</a></li>
@@ -277,6 +278,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.colormap.html">lcms2.colormap</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/migrating-0.9.html">Migrating to 0.9</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Project</span></p>
 <ul>
@@ -331,6 +333,8 @@
     <span class="n">INK_PERCENT</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._data</span><span class="w"> </span><span class="kn">import</span> <span class="n">CMYK_SPACES</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">renamed_keywords</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._types</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntentLike</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..colorimetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">D50</span><span class="p">,</span> <span class="n">as_float_array</span><span class="p">,</span> <span class="n">xyz_to_lab</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorSpace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._press</span><span class="w"> </span><span class="kn">import</span> <span class="n">INKS</span><span class="p">,</span> <span class="n">PressModel</span>
@@ -475,12 +479,13 @@
 
 <div class="viewcode-block" id="PrintCMYKSpace.to_icc_profile">
 <a class="viewcode-back" href="../../../reference/generated/lcms2.spaces.html#lcms2.spaces.PrintCMYKSpace.to_icc_profile">[docs]</a>
+    <span class="nd">@renamed_keywords</span><span class="p">(</span><span class="s2">"PrintCMYKSpace.to_icc_profile"</span><span class="p">,</span> <span class="n">rendering_intent</span><span class="o">=</span><span class="s2">"intent"</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_icc_profile</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">tuple</span> <span class="o">=</span> <span class="n">DEFAULT_ICC_VERSION</span><span class="p">,</span>
-        <span class="n">rendering_intent</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_RENDERING_INTENT</span><span class="p">,</span>
+        <span class="n">intent</span><span class="p">:</span> <span class="n">IntentLike</span> <span class="o">=</span> <span class="n">DEFAULT_RENDERING_INTENT</span><span class="p">,</span>
         <span class="n">grid_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">copyright</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DEFAULT_COPYRIGHT</span><span class="p">,</span>
@@ -496,8 +501,9 @@
 <span class="sd">            File to write the profile to.</span>
 <span class="sd">        version : int or tuple of int, optional</span>
 <span class="sd">            ``2`` or ``4`` (or a ``(major, minor, bugfix)`` revision). Defaults to 4.</span>
-<span class="sd">        rendering_intent : int, optional</span>
-<span class="sd">            Accepted for compatibility; the profile carries tables for every intent. Defaults to 1.</span>
+<span class="sd">        intent : Intent, int or str, optional</span>
+<span class="sd">            Accepted for compatibility; the profile carries tables for every intent. Defaults to</span>
+<span class="sd">            relative colorimetric.</span>
 <span class="sd">        grid_size : int, optional</span>
 <span class="sd">            Grid points per axis of the Lab to CMYK tables. Defaults to 33.</span>
 <span class="sd">        description : str, optional</span>
