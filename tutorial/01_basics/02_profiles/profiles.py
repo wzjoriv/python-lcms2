@@ -47,4 +47,16 @@ print(press.channel_names, round(press.tac), press.black_point("relative").round
 print(press.is_intent_supported("perceptual"), srgb.is_matrix_shaper)
 
 # %% [markdown]
+# `metadata` is a dictionary of text pairs stored in the profile and kept by `save`. `translations` reads a text
+# in every language, `set_translations` writes several, and `estimate_gamma` fits a gamma to an RGB profile.
+
+# %%
+wide.metadata["Maker"] = "Tutorial"
+wide.set_translations("description", {"en-US": "Wide RGB", "fr-FR": "RVB large"})
+wide.save("wide.icc")
+back = lcms2.Profile.load("wide.icc")
+print(dict(back.metadata), back.translations("description"))
+print(round(wide.estimate_gamma(), 2), round(srgb.estimate_gamma(), 2))
+
+# %% [markdown]
 # Next: [1.3 Tone curves](../03_tone_curves/tone_curves.py).

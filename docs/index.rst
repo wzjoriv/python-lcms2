@@ -38,8 +38,9 @@ What you get:
 
 - **One-call conversion**: pixel formats come from the array's dtype and shape; alpha is carried through.
 - **Profiles**: 26 built-ins (sRGB, Display P3, Adobe RGB, Rec.2020, CMYK presses, ...), ICC files and bytes; read
-  and edit header, text and tags.
-- **Transforms**: rendering intents, black-point compensation, soft proofing with gamut check, chains, device links.
+  and edit header, text (several languages), tags and metadata; test colors against a gamut.
+- **Transforms**: rendering intents, black-point compensation, soft proofing with gamut check, chains, device links,
+  ``.cube`` 3D LUTs.
 - **Color spaces**: OKLab, OKLCh, HSV, Rec.2100 PQ/HLG, ... as NumPy functions, mixed freely with ICC profiles.
 - **ICC authoring**: turn your own NumPy ``to_xyz``/``from_xyz`` into an exact ICC v4/v5 profile.
 - **Colorimetry**: ΔE 76/94/2000/CMC, CIECAM02, white points and color temperature.
@@ -61,6 +62,10 @@ New here? Start with :doc:`start/installation` and :doc:`start/quickstart`, then
      - :doc:`guides/profiles`
    * - Control intents, proofing, chains and device links
      - :doc:`guides/transforms`
+   * - Apply or export a ``.cube`` LUT
+     - :doc:`guides/transforms`
+   * - Test colors against a gamut, read profile metadata
+     - :doc:`guides/profiles`
    * - Mix ICC profiles with OKLab, HSV, PQ...
      - :doc:`guides/spaces`
    * - Turn your own NumPy color math into an ICC profile

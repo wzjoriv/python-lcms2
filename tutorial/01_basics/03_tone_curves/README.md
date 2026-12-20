@@ -3,11 +3,13 @@
 Build, evaluate, invert and compose `ToneCurve` objects, and make profiles from them.
 
 ```python
+import math
+
 import matplotlib.pyplot as plt
 import numpy as np
 
 import lcms2
-from lcms2 import ToneCurve
+from lcms2 import CurveSegment, ToneCurve
 
 x = np.linspace(0, 1, 5)
 ```
@@ -77,5 +79,22 @@ plt.show()
 ```
 
 <p align="center"><img src="outputs/08-1.png" alt="Figure 1 of Tone curves" width="398"></p>
+
+`ToneCurve.segmented` joins pieces, each a `CurveSegment` with its own domain and formula. The sRGB curve is a
+linear toe and a power law; `curve.segments` lists the pieces back.
+
+```python
+toe = CurveSegment(-math.inf, 0.04045, 6, (1, 1 / 12.92, 0, 0))
+power = CurveSegment(0.04045, math.inf, 6, (2.4, 1 / 1.055, 0.055 / 1.055, 0))
+pieces = ToneCurve.segmented([toe, power])
+fine = np.linspace(0, 1, 256)
+print(np.abs(pieces(fine) - srgb(fine)).max().round(6))
+print([(round(s.start, 4), round(s.end, 4), s.type) for s in pieces.segments])
+```
+
+```text
+0.0
+[(-inf, 0.0404, 6), (0.0404, inf, 6)]
+```
 
 Next: [2.1 Transforms](../../02_images/01_transforms/).

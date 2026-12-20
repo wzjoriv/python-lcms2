@@ -49,4 +49,13 @@ for ax, image, title in zip(
 plt.show()
 
 # %% [markdown]
+# `Profile.gamut()` returns a fast, approximate boundary of what a profile can reproduce. `contains` tests Lab
+# colors in bulk, here the photo's. `gamut_check` above is the exact test; use this one to screen many colors.
+
+# %%
+boundary = press.gamut()
+photo_lab = lcms2.Profile("sRGB").transform(photo, "Lab")
+print(boundary.contains(photo_lab[:1, :1]), "inside:", boundary.contains(photo_lab).mean().round(3))
+
+# %% [markdown]
 # Next: [2.3 Device links and options](../03_device_links/device_links.py).
