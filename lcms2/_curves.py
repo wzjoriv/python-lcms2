@@ -13,6 +13,8 @@ from . import _lcms2
 
 __all__ = ["ToneCurve"]
 
+_TABLE_SIZE = 4096
+
 # Number of parameters each parametric curve type takes (the sign selects the inverse).
 _PARAM_COUNTS = {1: 1, 2: 3, 3: 4, 4: 5, 5: 7, 6: 4, 7: 5, 8: 5, 108: 1, 109: 1}
 
@@ -281,7 +283,7 @@ class ToneCurve:
         return out[()] if out.ndim == 0 else out
 
     # ---- Derived curves ----
-    def inverse(self, n: int = 4096) -> ToneCurve:
+    def inverse(self, n: int = _TABLE_SIZE) -> ToneCurve:
         """Inverse curve, analytic when possible, otherwise sampled at ``n`` points.
 
         Parameters
@@ -306,7 +308,7 @@ class ToneCurve:
         """
         return ToneCurve(_lcms2.curve_reverse(self._handle, int(n)))
 
-    def join(self, other: ToneCurve, n: int = 4096) -> ToneCurve:
+    def join(self, other: ToneCurve, n: int = _TABLE_SIZE) -> ToneCurve:
         """Join two curves: ``x -> other.inverse()(self(x))``, sampled at ``n`` points.
 
         This is the curve that, applied after ``other``, reproduces ``self``; joining a
@@ -337,7 +339,7 @@ class ToneCurve:
         """
         return ToneCurve(_lcms2.curve_join(self._handle, other, int(n)))
 
-    def then(self, other: ToneCurve, n: int = 4096) -> ToneCurve:
+    def then(self, other: ToneCurve, n: int = _TABLE_SIZE) -> ToneCurve:
         """Compose two curves: ``x -> other(self(x))``, sampled at ``n`` points.
 
         Parameters

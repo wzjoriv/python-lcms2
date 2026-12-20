@@ -114,6 +114,8 @@ def test_course_table_lists_every_chapter():
 
 def test_readme_images_exist():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    paths = re.findall(r"raw\.githubusercontent\.com/wzjoriv/python-lcms2/main/([^)\s]+\.(?:png|jpg))", readme)
+    paths = re.findall(
+        r"raw\.githubusercontent\.com/wzjoriv/python-lcms2/main/([^)\s]+\.(?:png|jpg))", readme
+    )
     assert paths
     assert [path for path in paths if not (ROOT / path).is_file()] == []

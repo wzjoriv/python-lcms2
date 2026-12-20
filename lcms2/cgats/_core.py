@@ -1,52 +1,19 @@
 """
-Reading and writing CGATS.17 / IT8 measurement files (targets, characterisation data).
+The CGATS / IT8 file object: tables, columns, rows and persistence.
 """
 
 from __future__ import annotations
 
 import os
-from collections.abc import Iterable, Iterator, Mapping, MutableMapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 import numpy as np
 
-from . import _lcms2
+from .. import _lcms2
+from ._properties import Properties
 
 __all__ = ["CGATS"]
-
-
-class _Properties(MutableMapping):
-    """Dict-like view of the header properties of the current table."""
-
-    def __init__(self, owner: CGATS):
-        self._owner = owner
-
-    def __getitem__(self, key: str) -> str:
-        h = self._owner._sel()
-        value = _lcms2.it8_get_property(h, str(key))
-        if value is None:
-            raise KeyError(key)
-        return value
-
-    def __setitem__(self, key: str, value: str | float) -> None:
-        h = self._owner._sel()
-        if isinstance(value, bool):
-            value = int(value)
-        quoted = isinstance(value, str)
-        text = value if quoted else repr(float(value)) if isinstance(value, float) else str(value)
-        _lcms2.it8_set_property(h, str(key), text, quoted)
-
-    def __delitem__(self, key: str) -> None:
-        raise TypeError("CGATS properties cannot be removed; build a new CGATS without the property")
-
-    def __iter__(self) -> Iterator[str]:
-        return iter(_lcms2.it8_properties(self._owner._sel()))
-
-    def __len__(self) -> int:
-        return len(_lcms2.it8_properties(self._owner._sel()))
-
-    def __repr__(self) -> str:
-        return repr(dict(self))
 
 
 class CGATS:
@@ -77,7 +44,7 @@ class CGATS:
     def __init__(self):
         self._handle = _lcms2.it8_new()
         self._table = 0
-        self.properties = _Properties(self)
+        self.properties = Properties(self)
 
     # ---- Construction / persistence ----
     @classmethod
@@ -112,7 +79,7 @@ class CGATS:
         self = cls.__new__(cls)
         self._handle = _lcms2.it8_load(bytes(data))
         self._table = 0
-        self.properties = _Properties(self)
+        self.properties = Properties(self)
         return self
 
     @classmethod
@@ -221,8 +188,7 @@ class CGATS:
         >>> CGATS.from_columns({"A": [1.0]}).to_bytes().startswith(b"CGATS.17")
         True
         """
-        out = _lcms2.it8_save(self._handle)
-        return out
+        return _lcms2.it8_save(self._handle)
 
     def save(self, path: str | os.PathLike) -> None:
         """Write the file to ``path``.
@@ -570,6 +536,7 @@ class CGATS:
 
 
 def _parse(text: str | None) -> float | str | None:
+    """A cell as a float when it parses as one, else the text."""
     if text is None:
         return None
     try:

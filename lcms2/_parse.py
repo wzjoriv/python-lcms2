@@ -43,7 +43,7 @@ springgreen:00FF7F steelblue:4682B4 tan:D2B48C teal:008080 thistle:D8BFD8 tomato
 turquoise:40E0D0 violet:EE82EE wheat:F5DEB3 white:FFFFFF whitesmoke:F5F5F5 yellow:FFFF00
 yellowgreen:9ACD32
 """
-CSS_NAMES = {
+_CSS_NAMES = {
     key: tuple(int(value[i : i + 2], 16) / 255.0 for i in (0, 2, 4))
     for key, value in (item.split(":") for item in _NAMES_TEXT.split())
 }
@@ -82,8 +82,8 @@ def _parse_string(text: str) -> np.ndarray:
             raise ValueError(f"cannot parse colour {text!r}: expected 3 or 4 components, got {len(parts)}")
         return np.array([_channel(p, i, text) for i, p in enumerate(parts)])
     key = s.lower().replace(" ", "")
-    if key in CSS_NAMES:
-        return np.array(CSS_NAMES[key])
+    if key in _CSS_NAMES:
+        return np.array(_CSS_NAMES[key])
     raise ValueError(
         f"cannot parse colour {text!r}: expected '#rgb', '#rrggbb[aa]', a CSS colour name or 'rgb(r, g, b)'"
     )
@@ -155,8 +155,6 @@ def parse_color(value: Any) -> np.ndarray:
         raise ValueError(f"cannot parse colour {value!r}: unsupported type {type(value).__name__}")
     try:
         return _parse_numeric(value)
-    except ValueError:
-        raise
     except (TypeError, OverflowError) as e:
         raise ValueError(f"cannot parse colour {value!r}: {e}") from e
 

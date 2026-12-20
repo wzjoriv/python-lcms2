@@ -14,9 +14,9 @@ from typing import TYPE_CHECKING
 import numpy as np
 from numpy.typing import ArrayLike
 
+from ..._constants import XYZ_U1F15_SCALE
 from .._io import tagtypes as tt
 from .._io.constants import TYPE_MBA
-from .._reader import XYZ_U1F15_SCALE
 from .._tracer.chain import decompose_chain
 from .._tracer.tracing import BINARY_FUNCS, COMPARISON_FUNCS, UNARY_FUNCS, Node
 from .._tracer.tracing.graph import stack_node

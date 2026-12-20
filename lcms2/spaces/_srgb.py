@@ -11,6 +11,13 @@ from ._rgb import RGBSpace
 
 D65_TO_D50 = adaptation_matrix(D65, D50)
 
+_GAMMA = 2.4
+_SCALE = 1.055
+_OFFSET = 0.055
+_LINEAR_SLOPE = 12.92
+_DECODE_KNEE = 0.04045
+_ENCODE_KNEE = 0.0031308
+
 SRGB_TO_XYZ_D65 = np.array(
     [
         [0.4124564, 0.3575761, 0.1804375],
@@ -58,11 +65,13 @@ def srgb_decode(v: np.ndarray) -> np.ndarray:
     """
     a = np.abs(v)
     if not isinstance(v, np.ndarray) or v.ndim == 0:
-        return np.copysign(np.where(a <= 0.04045, a / 12.92, np.power((a + 0.055) / 1.055, 2.4)), v)
-    out = a + 0.055
-    out /= 1.055
-    np.power(out, 2.4, out=out)
-    np.divide(a, 12.92, out=out, where=a <= 0.04045)
+        return np.copysign(
+            np.where(a <= _DECODE_KNEE, a / _LINEAR_SLOPE, np.power((a + _OFFSET) / _SCALE, _GAMMA)), v
+        )
+    out = a + _OFFSET
+    out /= _SCALE
+    np.power(out, _GAMMA, out=out)
+    np.divide(a, _LINEAR_SLOPE, out=out, where=a <= _DECODE_KNEE)
     return np.copysign(out, v, out=out)
 
 
@@ -94,11 +103,13 @@ def srgb_encode(v: np.ndarray) -> np.ndarray:
     """
     a = np.abs(v)
     if not isinstance(v, np.ndarray) or v.ndim == 0:
-        return np.copysign(np.where(a <= 0.0031308, a * 12.92, 1.055 * np.power(a, 1.0 / 2.4) - 0.055), v)
-    out = np.power(a, 1.0 / 2.4)
-    out *= 1.055
-    out -= 0.055
-    np.multiply(a, 12.92, out=out, where=a <= 0.0031308)
+        return np.copysign(
+            np.where(a <= _ENCODE_KNEE, a * _LINEAR_SLOPE, _SCALE * np.power(a, 1.0 / _GAMMA) - _OFFSET), v
+        )
+    out = np.power(a, 1.0 / _GAMMA)
+    out *= _SCALE
+    out -= _OFFSET
+    np.multiply(a, _LINEAR_SLOPE, out=out, where=a <= _ENCODE_KNEE)
     return np.copysign(out, v, out=out)
 
 

@@ -102,9 +102,9 @@ def test_format_table_generator_matches_header():
     finally:
         sys.path.pop(0)
     text = (root / "vendor" / "Little-CMS" / "include" / "lcms2.h").read_text(encoding="utf-8")
-    assert (root / "lcms2" / "_native" / "formats_table.h").read_text(encoding="utf-8") == _header.render_table(
-        text
-    )
+    assert (root / "lcms2" / "_native" / "formats_table.h").read_text(
+        encoding="utf-8"
+    ) == _header.render_table(text)
     assert set(_header.format_names(text)) == set(lcms2.FORMATS)
     assert "cmsCreateTransform" in _header.cmsapi_functions(text)
     assert newest_stable_tag(["lcms2.9", "lcms2.20", "lcms2.21rc1", "lcms2.20.1", "foo"]) == "lcms2.20.1"

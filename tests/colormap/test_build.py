@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from lcms2.colormap import Colormap
-from lcms2.colormap._build import gamut_map_oklab, oklab_to_lch
+from lcms2.colormap._build import _gamut_map_oklab, oklab_to_lch
 from lcms2.spaces import oklab, srgb
 
 
@@ -61,13 +61,13 @@ def test_gamut_modes_stay_inside(mode):
     cm = Colormap.from_colors(["#00ffff", "#ff00ff", "#ffff00"], space="oklch", n=64, gamut=mode)
     assert cm.colors.min() >= 0 and cm.colors.max() <= 1
     lab = np.stack([np.full(40, 0.6), np.linspace(-0.4, 0.4, 40), np.linspace(0.4, -0.4, 40)], -1)
-    out = gamut_map_oklab(lab, mode)
+    out = _gamut_map_oklab(lab, mode)
     assert out.min() >= 0 and out.max() <= 1
 
 
 def test_chroma_gamut_preserves_lightness_and_hue():
     lab = np.array([[0.6, 0.3, 0.2], [0.8, -0.3, 0.1], [0.4, 0.05, -0.3], [0.5, 0.02, 0.01]])
-    out = gamut_map_oklab(lab, "chroma")
+    out = _gamut_map_oklab(lab, "chroma")
     assert out.min() >= 0 and out.max() <= 1
     got = srgb.transform(out, oklab)
     assert np.allclose(got[:, 0], lab[:, 0], atol=2e-3)
@@ -79,7 +79,7 @@ def test_chroma_gamut_preserves_lightness_and_hue():
 
 
 def test_gamut_none_leaves_out_of_range():
-    out = gamut_map_oklab(np.array([[0.6, 0.35, 0.2]]), "none")
+    out = _gamut_map_oklab(np.array([[0.6, 0.35, 0.2]]), "none")
     assert out.min() < 0 or out.max() > 1
     cm = Colormap.from_colors(["#00ffff", "#ff00ff"], space="display_p3", n=9, gamut="none")
     assert cm.colors.shape == (9, 3)

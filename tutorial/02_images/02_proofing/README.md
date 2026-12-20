@@ -54,7 +54,9 @@ preview = lcms2.Transform("sRGB", "sRGB", proof=press)(photo)
 checked = lcms2.Transform("sRGB", "sRGB", proof=press, gamut_check=True)(photo)
 print(photo.shape, "out of gamut:", (checked != preview).any(axis=-1).mean().round(3))
 fig, axes = plt.subplots(1, 3, figsize=(10, 2.5), constrained_layout=True)
-for ax, image, title in zip(axes, (photo, preview, checked), ("Photo", "Soft proof", "Out of gamut"), strict=True):
+for ax, image, title in zip(
+    axes, (photo, preview, checked), ("Photo", "Soft proof", "Out of gamut"), strict=True
+):
     ax.imshow(image)
     ax.set_title(title)
     ax.set_axis_off()

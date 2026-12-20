@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from lcms2._parse import CSS_NAMES, parse_color, parse_colors, to_hex
+from lcms2._parse import _CSS_NAMES, parse_color, parse_colors, to_hex
 
 
 @pytest.mark.parametrize(
@@ -27,9 +27,9 @@ def test_strings(text, expected):
 
 
 def test_css_table_complete():
-    assert len(CSS_NAMES) == 148
+    assert len(_CSS_NAMES) == 148
     assert parse_color("grey").tolist() == parse_color("gray").tolist()
-    assert "darkslategrey" in CSS_NAMES and "lightgoldenrodyellow" in CSS_NAMES
+    assert "darkslategrey" in _CSS_NAMES and "lightgoldenrodyellow" in _CSS_NAMES
 
 
 def test_numeric_forms():

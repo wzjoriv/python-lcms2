@@ -16,11 +16,11 @@ from typing import TYPE_CHECKING
 import numpy as np
 from numpy.typing import ArrayLike
 
+from ..._constants import XYZ_U1F15_SCALE
 from ...colorimetry import D50, lab_to_xyz, xyz_to_lab
 from .._io import tagtypes as tt
 from .._io.constants import TYPE_MBA
 from .._pcs import decode_lab_pcs, encode_lab_pcs
-from .._reader import XYZ_U1F15_SCALE
 from . import curves as cv
 from .lut import encode_lut
 from .sampling import sample_grid

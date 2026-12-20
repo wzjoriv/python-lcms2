@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 
 from . import _lcms2
-from ._constants import ColorSpaceSignature, Intent
+from ._constants import MAX_CHANNELS, U16_MAX, ColorSpaceSignature, Intent
 
 __all__ = ["set_adaptation_state", "supported_intents"]
 
@@ -28,9 +28,9 @@ def alarm_codes(alarm: Sequence[float] | None, space: Any) -> list[int] | None:
         if alarm is None:
             return None
     values = np.asarray(alarm, dtype=np.float64).ravel()
-    if not 1 <= values.size <= 16 or not np.all((values >= 0.0) & (values <= 1.0)):
-        raise ValueError(f"alarm must be 1 to 16 values in 0..1, got {alarm!r}")
-    return [int(round(v * 65535)) for v in values]
+    if not 1 <= values.size <= MAX_CHANNELS or not np.all((values >= 0.0) & (values <= 1.0)):
+        raise ValueError(f"alarm must be 1 to {MAX_CHANNELS} values in 0..1, got {alarm!r}")
+    return [int(round(v * U16_MAX)) for v in values]
 
 
 def supported_intents() -> dict[Intent | int, str]:

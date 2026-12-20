@@ -17,7 +17,7 @@ from __future__ import annotations
 from typing import Any
 
 from ._a98_rgb import A98RGBSpace, a98_rgb
-from ._base import ColorSpace, get
+from ._base import ColorSpace
 from ._cmyk import CMYKSpace, cmyk
 from ._display_p3 import DisplayP3Space, display_p3
 from ._display_p3_linear import DisplayP3LinearSpace, display_p3_linear
@@ -34,6 +34,7 @@ from ._rec2020 import Rec2020Space, rec2020
 from ._rec2100_hlg import Rec2100HLGSpace, rec2100_hlg
 from ._rec2100_linear import Rec2100LinearSpace, rec2100_linear
 from ._rec2100_pq import Rec2100PQSpace, rec2100_pq
+from ._registry import get
 from ._rgb import RGBSpace
 from ._srgb import SRGBSpace, srgb
 from ._srgb_linear import SRGBLinearSpace, srgb_linear

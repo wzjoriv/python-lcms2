@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .._device_range import MAX_ENCODEABLE_XYZ
+from .._constants import XYZ_U1F15_SCALE
 
 __all__ = ["decode_lab_pcs", "decode_xyz_pcs", "encode_lab_pcs", "encode_xyz_pcs"]
 
@@ -81,7 +81,7 @@ def decode_xyz_pcs(encoded01: np.ndarray) -> np.ndarray:
     --------
     encode_xyz_pcs : The inverse.
     """
-    return np.asarray(encoded01, dtype=np.float64) * MAX_ENCODEABLE_XYZ
+    return np.asarray(encoded01, dtype=np.float64) * XYZ_U1F15_SCALE
 
 
 def encode_xyz_pcs(xyz: np.ndarray) -> np.ndarray:
@@ -101,4 +101,4 @@ def encode_xyz_pcs(xyz: np.ndarray) -> np.ndarray:
     --------
     decode_xyz_pcs : The inverse.
     """
-    return np.clip(np.asarray(xyz, dtype=np.float64) / MAX_ENCODEABLE_XYZ, 0.0, 1.0)
+    return np.clip(np.asarray(xyz, dtype=np.float64) / XYZ_U1F15_SCALE, 0.0, 1.0)

@@ -62,8 +62,13 @@ print(lcms2.Transform([link])(np.array([[0.0, 0.5, 1.0]])).round(4))
 fine = np.linspace(0, 1, 256)
 fig, ax = plt.subplots(figsize=(4.5, 4.5))
 ax.plot(fine, fine, color="lightgray", linestyle="--")
-curves = {"gamma 2.2": gamma, "sRGB": srgb, "parametric (sRGB formula)": formula, "table": table,
-          "gamma 2.2 inverse": gamma.inverse()}
+curves = {
+    "gamma 2.2": gamma,
+    "sRGB": srgb,
+    "parametric (sRGB formula)": formula,
+    "table": table,
+    "gamma 2.2 inverse": gamma.inverse(),
+}
 for (label, curve), style in zip(curves.items(), ["-", "-", ":", "-", "-"], strict=True):
     ax.plot(fine, curve(fine), style, label=label, linewidth=2.5 if style == ":" else 1.5)
 ax.set_aspect("equal")

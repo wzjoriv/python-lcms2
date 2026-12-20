@@ -8,7 +8,7 @@ from collections.abc import Callable, Sequence
 
 import numpy as np
 
-from .chain import _node_width
+from .chain_curves import node_width
 from .tracing import ELEMENTWISE_OPS, Node, TraceAbort
 
 _Op = tuple[str, float | tuple[int, int]]
@@ -201,7 +201,7 @@ class _CalcCompiler:
         while True:
             if node.op == "select" and node.args[0].op != "input":
                 parent = node.args[0]
-                width = _node_width(parent)
+                width = node_width(parent)
                 if width is None or node.meta["index"] >= width:
                     raise TraceAbort("calc-compile: select from a node of unknown width")
                 node = self.channels(parent, width)[node.meta["index"]]

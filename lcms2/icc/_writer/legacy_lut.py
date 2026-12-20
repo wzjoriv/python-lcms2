@@ -10,13 +10,12 @@ from typing import Any
 
 import numpy as np
 
+from ..._constants import XYZ_U1F15_SCALE
 from .._io import tagtypes as tt
 from .._io.constants import TYPE_MAB, TYPE_MBA
 from . import curves as cv
 from .sampling import grid_points
 from .structure import Chain, Stage, identity
-
-XYZ_SCALE = 65535.0 / 32768.0
 
 _A2B_SLOTS = ("A", "CLUT", "M", "MATRIX", "B")
 _B2A_SLOTS = ("B", "MATRIX", "M", "CLUT", "A")
@@ -178,7 +177,7 @@ def encode_chain(chain: Chain, is_b2a: bool, n: int, version_major: int, samples
     stages = _full_pipeline(assigned, slots, is_b2a, n, legacy)
     if stages is None:
         return None
-    pcs_box = (np.zeros(3), np.full(3, XYZ_SCALE))
+    pcs_box = (np.zeros(3), np.full(3, XYZ_U1F15_SCALE))
     dev_box = (np.zeros(n), np.ones(n))
     in_box, out_box = (pcs_box, dev_box) if is_b2a else (dev_box, pcs_box)
     enc = _encode(stages, in_box, out_box, samples)

@@ -10,8 +10,8 @@ from typing import TYPE_CHECKING
 import numpy as np
 from numpy.typing import ArrayLike
 
+from ..._constants import XYZ_U1F15_SCALE
 from ..._device_range import from_unit, split_domain, to_unit
-from .._reader import XYZ_U1F15_SCALE
 from .result import SampledError
 
 if TYPE_CHECKING:

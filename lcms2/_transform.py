@@ -13,75 +13,27 @@ from numpy.typing import DTypeLike
 
 from . import _lcms2
 from ._cms_settings import alarm_codes
-from ._constants import ColorSpaceSignature, DeviceClass, Flag, Intent
-from ._device_range import from_unit, is_ink_signature, split_domain, to_unit, unpack_device_domain
+from ._constants import MAX_CHANNELS, ColorSpaceSignature, DeviceClass, Flag, Intent
+from ._device_range import from_unit, is_ink_signature, split_domain, to_unit
 from ._formats import as_array, dtype_spec, format_info, format_name, is_format_name, parse_format
-from ._parallel import parallel_worthwhile, run_chunks
 from ._preserve_black import black_ink, put_black
 from ._profile import Profile
+from ._transform_arrays import out_shape, output_array, per_profile_values, run_transform
+from ._transform_inputs import (
+    as_profile,
+    device_domain,
+    is_ink,
+    output_side_is_pcs,
+    private_copy,
+    scale_ink_in,
+    scale_ink_out,
+)
 
 __all__ = ["Transform"]
 
 _PRECISION = {"auto": Flag.NONE, "high": Flag.HIGHRESPRECALC, "low": Flag.LOWRESPRECALC}
 _FLOAT_SPACES = (ColorSpaceSignature.LAB, ColorSpaceSignature.XYZ)
 _COLORSPACE_BITS = 0x1F << 16
-
-
-def _run(handle: Any, arr: np.ndarray, out: np.ndarray, fin: Any, fout: Any) -> None:
-    """Transform ``arr`` into ``out``, in parallel pixel chunks when the image is large."""
-    npix = arr.size // fin.channels
-    if fin.planar or fout.planar or not parallel_worthwhile(npix):
-        _lcms2.transform_apply(handle, arr, out)
-        return
-    src = arr.reshape(npix, fin.channels)
-    dst = out.reshape(npix, fout.channels)
-    run_chunks(npix, lambda a, b: _lcms2.transform_apply(handle, src[a:b], dst[a:b]))
-
-
-def _device_domain(profile: Profile) -> tuple[np.ndarray, np.ndarray] | None:
-    """``(lo, span)`` from a generated profile's ``crsD`` tag; such profiles take plain [0, 1] device values."""
-    if not profile.has_tag("crsD"):
-        return None
-    return split_domain(unpack_device_domain(profile.read_tag_raw("crsD")))
-
-
-def _private(profile: Profile) -> Profile:
-    """A copy for Little CMS to read when building a transform would rewrite the profile's v2 Lab tables."""
-    if profile.version >= 4 or str(profile.pcs) != "Lab":
-        return profile
-    return Profile._from_handle(_lcms2.profile_open(_lcms2.profile_to_bytes(profile._handle)))
-
-
-def as_profile(obj: Any) -> Profile:
-    """``obj`` itself if it is a Profile, else ``Profile(obj)`` (name, path, bytes, colour space)."""
-    return obj if isinstance(obj, Profile) else Profile(obj)
-
-
-def is_ink(obj: Any) -> bool:
-    """True for ink profiles or colour spaces (CMY, CMYK, nCLR), whose float values are percentages."""
-    if isinstance(obj, Profile):
-        return is_ink_signature(str(obj.color_space))
-    return is_ink_signature(getattr(obj, "icc_colour_space_signature", None) or b"")
-
-
-def scale_ink_in(data: Any, ink: bool) -> Any:
-    """Float ink values in 0..1 as the 0..100 percentages Little CMS expects; other data unchanged."""
-    if ink and not isinstance(data, str):
-        arr = np.asarray(data)
-        if arr.dtype.kind == "f":
-            return arr * np.asarray(100.0, arr.dtype)
-    return data
-
-
-def scale_ink_out(result: np.ndarray, ink: bool) -> np.ndarray:
-    """In place: float ink percentages back to 0..1."""
-    if ink and result.dtype.kind == "f":
-        result /= 100.0
-    return result
-
-
-def _output_side_is_pcs(p: Profile) -> bool:
-    return p.device_class in (DeviceClass.LINK, DeviceClass.ABSTRACT)
 
 
 class Transform:
@@ -173,33 +125,7 @@ class Transform:
         preserve_black: bool | str = False,
     ) -> None:
         self.normalized = normalized
-        self._formats: tuple[int, int] | None = None
-        if len(args) >= 3 and is_format_name(args[0]):
-            if len(args) > 5:
-                raise TypeError("Transform(src, src_format, dst, dst_format[, intent[, flags]])")
-            dst = args[1]
-            self._formats = (parse_format(args[0]), parse_format(args[2]))
-            if len(args) > 3:
-                intent = args[3]
-            if len(args) > 4:
-                flags = args[4]
-            profiles = [as_profile(src), as_profile(dst)]
-        elif len(args) == 1:
-            profiles = [as_profile(src), as_profile(args[0])]
-        elif not args and not isinstance(src, (list, tuple)):
-            link = as_profile(src)
-            if link.device_class != DeviceClass.LINK:
-                raise TypeError("Transform(profile) needs a device link; use Transform(src, dst)")
-            profiles = [link]
-        elif not args:
-            profiles = [as_profile(p) for p in src]
-            if len(profiles) < 1:
-                raise ValueError("a multi-profile transform needs at least one profile")
-        else:
-            raise TypeError(
-                "use Transform(src, dst, ...), Transform([p1, p2, ...], ...) or "
-                "Transform(src, 'RGB_8', dst, 'RGB_16', intent, flags)"
-            )
+        profiles, intent, flags = self._parse_profiles(src, args, intent, flags)
         self.profiles: tuple[Profile, ...] = tuple(profiles)
         n = len(profiles)
 
@@ -207,48 +133,27 @@ class Transform:
             not isinstance(intent, (str, int)) or not isinstance(bpc, bool) or adaptation is not None
         )
         if per_profile:
-            self._intents = _per(intent, n, "intent", Intent.parse)
-            self._bpc = _per(bpc, n, "bpc", bool)
+            self._intents = per_profile_values(intent, n, "intent", Intent.parse)
+            self._bpc = per_profile_values(bpc, n, "bpc", bool)
             self._adaptation = (
-                _per(adaptation, n, "adaptation", float) if adaptation is not None else [1.0] * n
+                per_profile_values(adaptation, n, "adaptation", float)
+                if adaptation is not None
+                else [1.0] * n
             )
             self.intent = self._intents[-1]
         else:
             self.intent = Intent.parse(intent)
-
-        f = Flag.parse(flags) | Flag.NOCACHE
-        if per_profile is False and bpc:
-            f |= Flag.BLACKPOINTCOMPENSATION
-        if not optimize:
-            f |= Flag.NOOPTIMIZE
-        if precision not in _PRECISION:
-            raise ValueError(f"precision must be 'auto', 'high' or 'low', got {precision!r}")
-        f |= _PRECISION[precision]
-        self.proof = None if proof is None else as_profile(proof)
-        self.proof_intent = Intent.parse(proof_intent)
-        if self.proof_intent > 3:
-            raise ValueError(
-                "proof_intent must be an ICC intent (perceptual, relative, saturation, absolute)"
-            )
-        if gamut_check:
-            if self.proof is None:
-                raise ValueError("gamut_check=True needs a proof= profile to check against")
-            f |= Flag.GAMUTCHECK
-        elif alarm is not None:
-            raise ValueError("alarm= needs gamut_check=True")
-        if self.proof is not None:
-            if n != 2:
-                raise ValueError("proof= works with exactly two profiles (src, dst)")
-            f |= Flag.SOFTPROOFING
         self._per_profile = per_profile
+        self.flags = self._build_flags(
+            flags, bpc, optimize, precision, proof, proof_intent, gamut_check, alarm
+        )
         self._alarm = alarm_codes(alarm, self._out_space()) if gamut_check else None
-        self.flags = f
         self._cache: dict[tuple[int, int], Any] = {}
         self._formats_for: dict[tuple[str, int | None, str | None], tuple[int, int, np.dtype]] = {}
         self._lock = threading.Lock()
-        self._in_domain = _device_domain(self.profiles[0])
+        self._in_domain = device_domain(self.profiles[0])
         last = self.profiles[-1]
-        self._out_domain = None if _output_side_is_pcs(last) else _device_domain(last)
+        self._out_domain = None if output_side_is_pcs(last) else device_domain(last)
         self._proof_chain: tuple[Transform, Transform] | None = None
         if self.proof is not None and not gamut_check and not per_profile and self.proof.is_matrix_shaper:
             self._proof_chain = (
@@ -259,35 +164,110 @@ class Transform:
                     self.proof, profiles[1], intent=self.proof_intent, flags=flags, precision=precision
                 ),
             )
-        self._exact_out: tuple[Transform, Any] | None = None
-        out_profile = profiles[-1]
-        if (
-            self.proof is None
-            and not per_profile
-            and len(profiles) >= 2
-            and not _output_side_is_pcs(out_profile)
-        ):
-            space = getattr(out_profile, "_source_space", None)
-            if space is None and out_profile.has_tag("crsC"):
-                from .icc import ICCSpace
-
-                space = ICCSpace(out_profile.to_bytes())
-            if space is not None and not getattr(space, "has_rendering_intents", False):
-                to_xyz = Transform([*profiles[:-1], Profile.xyz()], intent=self.intent, flags=flags, bpc=bpc)
-                self._exact_out = (to_xyz, space)
+        self._exact_out = self._exact_output(flags, bpc)
         self._black = None
         if preserve_black:
-            self._black = black_ink(self.profiles, self.intent, preserve_black)
+            self._black = black_ink(self.profiles, self.intent, preserve_black, Transform)
         if self._formats is not None:
             self._get(*self._formats)
+
+    def _parse_profiles(
+        self, src: Any, args: tuple, intent: Any, flags: Any
+    ) -> tuple[list[Profile], Any, Any]:
+        """The profile chain, intent and flags from the positional forms; sets explicit formats."""
+        self._formats: tuple[int, int] | None = None
+        if len(args) >= 3 and is_format_name(args[0]):
+            if len(args) > 5:
+                raise TypeError("Transform(src, src_format, dst, dst_format[, intent[, flags]])")
+            self._formats = (parse_format(args[0]), parse_format(args[2]))
+            if len(args) > 3:
+                intent = args[3]
+            if len(args) > 4:
+                flags = args[4]
+            return [as_profile(src), as_profile(args[1])], intent, flags
+        if len(args) == 1:
+            return [as_profile(src), as_profile(args[0])], intent, flags
+        if not args and not isinstance(src, (list, tuple)):
+            link = as_profile(src)
+            if link.device_class != DeviceClass.LINK:
+                raise TypeError("Transform(profile) needs a device link; use Transform(src, dst)")
+            return [link], intent, flags
+        if not args:
+            profiles = [as_profile(p) for p in src]
+            if not profiles:
+                raise ValueError("a multi-profile transform needs at least one profile")
+            return profiles, intent, flags
+        raise TypeError(
+            "use Transform(src, dst, ...), Transform([p1, p2, ...], ...) or "
+            "Transform(src, 'RGB_8', dst, 'RGB_16', intent, flags)"
+        )
+
+    def _build_flags(
+        self,
+        flags: Any,
+        bpc: Any,
+        optimize: bool,
+        precision: str,
+        proof: Any,
+        proof_intent: Any,
+        gamut_check: bool,
+        alarm: Any,
+    ) -> Flag:
+        """The ``cmsFLAGS_*`` for the options; sets and validates the proofing setup."""
+        f = Flag.parse(flags) | Flag.NOCACHE
+        if not self._per_profile and bpc:
+            f |= Flag.BLACKPOINTCOMPENSATION
+        if not optimize:
+            f |= Flag.NOOPTIMIZE
+        if precision not in _PRECISION:
+            raise ValueError(f"precision must be 'auto', 'high' or 'low', got {precision!r}")
+        f |= _PRECISION[precision]
+        self.proof = None if proof is None else as_profile(proof)
+        self.proof_intent = Intent.parse(proof_intent)
+        if self.proof_intent > Intent.ABSOLUTE_COLORIMETRIC:
+            raise ValueError(
+                "proof_intent must be an ICC intent (perceptual, relative, saturation, absolute)"
+            )
+        if gamut_check:
+            if self.proof is None:
+                raise ValueError("gamut_check=True needs a proof= profile to check against")
+            f |= Flag.GAMUTCHECK
+        elif alarm is not None:
+            raise ValueError("alarm= needs gamut_check=True")
+        if self.proof is not None:
+            if len(self.profiles) != 2:
+                raise ValueError("proof= works with exactly two profiles (src, dst)")
+            f |= Flag.SOFTPROOFING
+        return f
+
+    def _exact_output(self, flags: Any, bpc: Any) -> tuple[Transform, Any] | None:
+        """``(to XYZ, colour space)`` when the output is a generated space without rendering intents."""
+        profiles = self.profiles
+        out_profile = profiles[-1]
+        if (
+            self.proof is not None
+            or self._per_profile
+            or len(profiles) < 2
+            or output_side_is_pcs(out_profile)
+        ):
+            return None
+        space = getattr(out_profile, "_source_space", None)
+        if space is None and out_profile.has_tag("crsC"):
+            from .icc import ICCSpace
+
+            space = ICCSpace(out_profile.to_bytes())
+        if space is None or getattr(space, "has_rendering_intents", False):
+            return None
+        to_xyz = Transform([*profiles[:-1], Profile.xyz()], intent=self.intent, flags=flags, bpc=bpc)
+        return to_xyz, space
 
     # ---- Creation ----
     def _create(self, in_fmt: int, out_fmt: int) -> Any:
         flags = int(self.flags)
         if format_info(in_fmt).extra:
             flags |= Flag.COPY_ALPHA
-        p = [_private(x) for x in self.profiles]
-        proof = None if self.proof is None else _private(self.proof)
+        p = [private_copy(x) for x in self.profiles]
+        proof = None if self.proof is None else private_copy(self.proof)
         if self._per_profile:
             gamut = proof if self.flags & Flag.GAMUTCHECK else None
             return _lcms2.transform_create_extended(
@@ -351,12 +331,12 @@ class Transform:
 
     def _out_space(self) -> Any:
         last = self.profiles[-1]
-        return last.pcs if _output_side_is_pcs(last) else last.color_space
+        return last.pcs if output_side_is_pcs(last) else last.color_space
 
     def _infer(self, arr: np.ndarray, out_dtype: DTypeLike | None) -> tuple[int, int, np.dtype]:
         key = (
             arr.dtype.str,
-            arr.shape[-1] if arr.ndim and arr.shape[-1] <= 16 else None,
+            arr.shape[-1] if arr.ndim and arr.shape[-1] <= MAX_CHANNELS else None,
             None if out_dtype is None else np.dtype(out_dtype).str,
         )
         hit = self._formats_for.get(key)
@@ -385,7 +365,7 @@ class Transform:
         out_dtype = np.dtype(out_dtype)
         obytes, ofloat = dtype_spec(out_dtype)
         in_fmt = _lcms2.format_for_profile(first, nbytes, is_float, extra)
-        out_fmt = _lcms2.format_for_profile(last, obytes, ofloat, extra, _output_side_is_pcs(last))
+        out_fmt = _lcms2.format_for_profile(last, obytes, ofloat, extra, output_side_is_pcs(last))
         if self._in_domain is not None:
             in_fmt &= ~_COLORSPACE_BITS
         if self._out_domain is not None:
@@ -436,19 +416,8 @@ class Transform:
 
     def _apply(self, data: Any, out: np.ndarray | None, out_dtype: DTypeLike | None) -> np.ndarray:
         if self._formats is not None:
-            if out_dtype is not None:
-                raise ValueError(
-                    "out_dtype cannot be used with explicit formats; pick the output format instead"
-                )
-            in_fmt, out_fmt = self._formats
+            arr, in_fmt, out_fmt, odt = self._explicit_input(data, out_dtype)
             in_info = format_info(in_fmt)
-            arr = as_array(data, None if isinstance(data, np.ndarray) else in_info.dtype)
-            if arr.dtype != in_info.dtype:
-                raise TypeError(
-                    f"input dtype {arr.dtype} does not match format {self.input_format} ({in_info.dtype}); "
-                    f"use .astype(np.{in_info.dtype})"
-                )
-            odt = format_info(out_fmt).dtype
         else:
             lab_or_xyz = self.profiles[0].color_space in _FLOAT_SPACES
             arr = as_array(data, np.float64 if lab_or_xyz and isinstance(data, (list, tuple)) else None)
@@ -460,37 +429,50 @@ class Transform:
                 return from_proof.apply(mid, out=out, out_dtype=odt)
             in_info = format_info(in_fmt)
             if self._exact_out is not None and in_info.extra == 0:
-                to_xyz, space = self._exact_out
-                result = space.from_xyz(to_xyz.apply(arr, out_dtype=np.float64))
-                if odt.kind == "f":
-                    result = result.astype(odt, copy=False)
-                else:
-                    scaled = (
-                        np.clip(to_unit(result, *split_domain(space.device_domain)), 0.0, 1.0)
-                        * np.iinfo(odt).max
-                    )
-                    result = np.rint(scaled).astype(odt)
-                result = result.reshape(_out_shape(arr, in_info, format_info(out_fmt)))
-                if out is None:
-                    return result
-                out[...] = result
-                return out
+                return self._apply_exact(arr, out, in_info, format_info(out_fmt), odt)
             if self._in_domain is not None and arr.dtype.kind == "f":
                 arr = to_unit(arr.astype(np.float64, copy=True), *self._in_domain, inplace=True)
                 arr = arr.astype(in_info.dtype, copy=False)
-        shape = _out_shape(arr, in_info, format_info(out_fmt))
-        if out is None:
-            out = np.empty(shape, odt)
-        else:
-            if not isinstance(out, np.ndarray) or out.shape != shape or out.dtype != odt:
-                got = (out.shape, out.dtype) if isinstance(out, np.ndarray) else type(out).__name__
-                raise ValueError(f"out must be an array of shape {shape} and dtype {odt}, got {got}")
-            if not out.flags.c_contiguous or not out.flags.writeable:
-                raise ValueError("out must be C-contiguous and writable")
+        out = output_array(out, out_shape(arr, in_info, format_info(out_fmt)), odt)
         if arr.size:
-            _run(self._get(in_fmt, out_fmt), arr, out, in_info, format_info(out_fmt))
+            run_transform(self._get(in_fmt, out_fmt), arr, out, in_info, format_info(out_fmt))
             if self._formats is None and self._out_domain is not None and out.dtype.kind == "f":
                 from_unit(out, *self._out_domain, inplace=True)
+        return out
+
+    def _explicit_input(
+        self, data: Any, out_dtype: DTypeLike | None
+    ) -> tuple[np.ndarray, int, int, np.dtype]:
+        """``(array, input format, output format, output dtype)`` for the explicit-format form."""
+        if out_dtype is not None:
+            raise ValueError("out_dtype cannot be used with explicit formats; pick the output format instead")
+        in_fmt, out_fmt = self._formats
+        in_info = format_info(in_fmt)
+        arr = as_array(data, None if isinstance(data, np.ndarray) else in_info.dtype)
+        if arr.dtype != in_info.dtype:
+            raise TypeError(
+                f"input dtype {arr.dtype} does not match format {self.input_format} ({in_info.dtype}); "
+                f"use .astype(np.{in_info.dtype})"
+            )
+        return arr, in_fmt, out_fmt, format_info(out_fmt).dtype
+
+    def _apply_exact(
+        self, arr: np.ndarray, out: np.ndarray | None, in_info: Any, out_info: Any, odt: np.dtype
+    ) -> np.ndarray:
+        """Convert through XYZ and the output colour space's own ``from_xyz``."""
+        to_xyz, space = self._exact_out
+        result = space.from_xyz(to_xyz.apply(arr, out_dtype=np.float64))
+        if odt.kind == "f":
+            result = result.astype(odt, copy=False)
+        else:
+            scaled = (
+                np.clip(to_unit(result, *split_domain(space.device_domain)), 0.0, 1.0) * np.iinfo(odt).max
+            )
+            result = np.rint(scaled).astype(odt)
+        result = result.reshape(out_shape(arr, in_info, out_info))
+        if out is None:
+            return result
+        out[...] = result
         return out
 
     def to_device_link(self, version: float = 4.3, flags: Any = None) -> Profile:
@@ -530,7 +512,7 @@ class Transform:
             first, last = self.profiles[0], self.profiles[-1]
             h = self._get(
                 _lcms2.format_for_profile(first, 2, False),
-                _lcms2.format_for_profile(last, 2, False, 0, _output_side_is_pcs(last)),
+                _lcms2.format_for_profile(last, 2, False, 0, output_side_is_pcs(last)),
             )
         return Profile._from_handle(
             _lcms2.transform_to_device_link(h, float(version), int(Flag.parse(flags)))
@@ -543,35 +525,3 @@ class Transform:
         flags = self.flags & ~Flag.NOCACHE
         shown = f" flags={flags!r}" if flags else ""
         return f"<Transform {chain}{fmt} {self.intent.name.lower()}{extra}{shown}>"
-
-
-def _per(value: Any, n: int, what: str, conv: Any) -> list[Any]:
-    if isinstance(value, (str, int, bool)) or value is None:
-        return [conv(value)] * n
-    values = list(value)
-    if len(values) != n:
-        raise ValueError(f"{what} needs one value per profile ({n}), got {len(values)}")
-    return [conv(v) for v in values]
-
-
-def _out_shape(arr: np.ndarray, fin: Any, fout: Any) -> tuple[int, ...]:
-    if fin.planar or fout.planar:
-        if fin.planar and arr.ndim and arr.shape[0] == fin.channels:
-            lead = arr.shape[1:]
-        elif not fin.planar and arr.ndim and arr.shape[-1] == fin.channels:
-            lead = arr.shape[:-1]
-        else:
-            raise ValueError(
-                f"expected {fin.channels} channels ({'first' if fin.planar else 'last'} axis), "
-                f"got shape {arr.shape}"
-            )
-        return (fout.channels, *lead) if fout.planar else (*lead, fout.channels)
-    keep = False
-    if fin.channels == 1:
-        keep = arr.ndim > 0 and arr.shape[-1] == 1
-        lead = arr.shape[:-1] if keep else arr.shape
-    else:
-        if arr.ndim == 0 or arr.shape[-1] != fin.channels:
-            raise ValueError(f"the last axis must hold {fin.channels} channels, got shape {arr.shape}")
-        lead = arr.shape[:-1]
-    return (*lead, fout.channels) if fout.channels > 1 or keep else tuple(lead)

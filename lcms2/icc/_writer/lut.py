@@ -10,9 +10,10 @@ from collections.abc import Sequence
 import numpy as np
 from numpy.typing import ArrayLike
 
+from ..._constants import XYZ_U1F15_SCALE
 from .._io import tagtypes as tt
 from .._io.constants import CS_XYZ, TYPE_MAB, TYPE_MBA
-from .._reader import XYZ_U1F15_SCALE, LutStage
+from .._reader import LutStage
 from . import curves as cv
 from . import legacy_lut
 from .context import Context

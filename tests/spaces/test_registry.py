@@ -41,9 +41,9 @@ def test_new_subclass_is_registered_automatically_no_manual_call():
 
 def test_subclass_can_set_explicit_lowercase_name():
     assert "srgb" in ColorSpace.list()
-    from lcms2.spaces._base import _REGISTRY
+    from lcms2.spaces._registry import REGISTRY
 
-    assert _REGISTRY["srgb"] is SRGBSpace
+    assert REGISTRY["srgb"] is SRGBSpace
 
 
 def test_transform_roundtrips_srgb_to_hsv_to_srgb():
@@ -97,9 +97,9 @@ def test_registering_a_colliding_name_warns_but_does_not_raise():
             def from_xyz(self, xyz):
                 return xyz[..., :1]
 
-    from lcms2.spaces._base import _REGISTRY
+    from lcms2.spaces._registry import REGISTRY
 
-    assert _REGISTRY["my-colliding-name"] is AnotherOneOffSpace
+    assert REGISTRY["my-colliding-name"] is AnotherOneOffSpace
 
 
 def test_iccspace_exposes_description_and_is_not_registered(tmp_path):

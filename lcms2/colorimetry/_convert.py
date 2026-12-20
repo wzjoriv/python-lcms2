@@ -7,6 +7,7 @@ from __future__ import annotations
 import numpy as np
 from numpy.typing import ArrayLike
 
+from .._constants import CIE_DELTA, CIE_EPSILON, CIE_INV_SLOPE, CIE_OFFSET, CIE_SLOPE
 from ._core import D50, D50_xyY, _triple
 
 __all__ = [
@@ -19,9 +20,6 @@ __all__ = [
     "xyz_to_lab",
     "xyz_to_xyy",
 ]
-
-
-_EPS = (24.0 / 116.0) ** 3
 
 
 def _white(white: ArrayLike | None) -> np.ndarray:
@@ -54,7 +52,7 @@ def xyz_to_lab(xyz: ArrayLike, white: ArrayLike | None = None) -> np.ndarray:
     [100.0, 0.0, 0.0]
     """
     t = _triple(xyz, "xyz") / _white(white)
-    f = np.where(t > _EPS, np.cbrt(t), (841.0 / 108.0) * t + 16.0 / 116.0)
+    f = np.where(t > CIE_EPSILON, np.cbrt(t), CIE_SLOPE * t + CIE_OFFSET)
     return np.stack(
         [116.0 * f[..., 1] - 16.0, 500.0 * (f[..., 0] - f[..., 1]), 200.0 * (f[..., 1] - f[..., 2])], axis=-1
     )
@@ -88,7 +86,7 @@ def lab_to_xyz(lab: ArrayLike, white: ArrayLike | None = None) -> np.ndarray:
     lab = _triple(lab, "lab")
     fy = (lab[..., 0] + 16.0) / 116.0
     f = np.stack([fy + lab[..., 1] / 500.0, fy, fy - lab[..., 2] / 200.0], axis=-1)
-    t = np.where(f > 24.0 / 116.0, f**3, (108.0 / 841.0) * (f - 16.0 / 116.0))
+    t = np.where(f > CIE_DELTA, f**3, CIE_INV_SLOPE * (f - CIE_OFFSET))
     return t * _white(white)
 
 
