@@ -5,13 +5,14 @@ Built-in profile names, aliases and white point resolution.
 from __future__ import annotations
 
 import functools
-import re
 from collections.abc import Callable, Sequence
 from typing import Any
 
 from . import _lcms2
 from ._constants import DEFAULT_COPYRIGHT
-from ._data import CMYK_SPACES, RGB_SPACES, WHITE_POINTS
+from ._data import ALL_RGB_SPACES, CMYK_SPACES
+from ._names import normalize_name
+from ._white_points import illuminant_xyY
 from .colorimetry import white_point_from_temperature as daylight_white
 
 __all__ = ["builtin_names", "create_builtin", "lookup_builtin", "resolve_white_point"]
@@ -19,13 +20,9 @@ __all__ = ["builtin_names", "create_builtin", "lookup_builtin", "resolve_white_p
 WhitePoint = str | float | Sequence[float] | None
 
 
-def _norm(name: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", name.lower())
-
-
 def _rgb(name: str) -> Callable[[], Any]:
     def make() -> Any:
-        s = RGB_SPACES[name]
+        s = ALL_RGB_SPACES[name]
         return _lcms2.profile_create_rgb(resolve_white_point(s["white_point"]), s["primaries"], [s["curve"]])
 
     return make
@@ -56,7 +53,7 @@ _FACTORIES: dict[str, Callable[[], Any]] = {
     "Lab v2": lambda: _lcms2.profile_create_lab(2, None),
     "XYZ": _lcms2.profile_create_xyz,
     "NULL": _lcms2.profile_create_null,
-    **{name: _rgb(name) for name in RGB_SPACES},
+    **{name: _rgb(name) for name in ALL_RGB_SPACES},
     **{name: _cmyk(name) for name in CMYK_SPACES},
 }
 #: built-ins whose profile carries its own description; the others are described by their name
@@ -97,12 +94,12 @@ def _build_index() -> dict[str, str]:
     for name in _FACTORIES:
         if name.startswith("_"):
             continue  # exact-match only, e.g. "_sRGB"
-        n = _norm(name)
+        n = normalize_name(name)
         index[n] = name
         if n.endswith("rgb") and len(n) > 3:
             index.setdefault(n[:-3], name)
     for alias, name in _ALIASES.items():
-        index[_norm(alias)] = name
+        index[normalize_name(alias)] = name
     return index
 
 
@@ -118,7 +115,7 @@ def lookup_builtin(name: str) -> str | None:
     """The canonical built-in name for ``name`` (case-insensitive, lenient), or None."""
     if name in _FACTORIES:
         return name
-    return _INDEX.get(_norm(name))
+    return _INDEX.get(normalize_name(name))
 
 
 def create_builtin(name: str) -> tuple[Any, str | None, bytes | None]:
@@ -153,15 +150,7 @@ def resolve_white_point(
     if white_point is None:
         return None
     if isinstance(white_point, str):
-        if degrees not in WHITE_POINTS:
-            raise ValueError(f"degrees must be 2 or 10, got {degrees!r}")
-        table = WHITE_POINTS[degrees]
-        key = {k.upper(): k for k in table}.get(white_point.upper())
-        if key is None:
-            raise ValueError(
-                f"unknown illuminant {white_point!r} for the {degrees}° observer; known: {', '.join(table)}"
-            )
-        return tuple(table[key]["xyY"])  # type: ignore[return-value]
+        return illuminant_xyY(white_point, degrees)
     if isinstance(white_point, (int, float)):
         return white_point_from_temperature(white_point)
     values = tuple(float(v) for v in white_point)

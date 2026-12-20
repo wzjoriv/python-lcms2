@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from lcms2.colormap import Colormap
-from lcms2.colormap import list as list_maps
+from lcms2.colormap import names as list_maps
 from lcms2.colormap._build import oklab_to_lch
 from lcms2.spaces import oklab, srgb
 

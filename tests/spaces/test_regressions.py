@@ -117,9 +117,9 @@ def test_loggray_rejects_black_outside_open_unit_interval(black):
 @pytest.mark.parametrize("white", [[1.0, 1.0], [[1.0, 1.0, 1.0]], 1.0])
 def test_loggray_and_gray_reject_bad_white_shape(white):
     with pytest.raises(ValueError, match="white"):
-        LogGraySpace(white=white)
+        LogGraySpace(white_point=white)
     with pytest.raises(ValueError, match="white"):
-        GraySpace(white=white)
+        GraySpace(white_point=white)
 
 
 @pytest.mark.parametrize("gamma", [0.0, -1.0, np.inf, np.nan, "x"])
@@ -136,7 +136,7 @@ def test_gray_default_white_is_a_copy_of_d50(cls):
     before = D50.copy()
     cs.white[:] = 0.0
     np.testing.assert_array_equal(D50, before)
-    assert not np.shares_memory(cls(white=D50).white, D50)
+    assert not np.shares_memory(cls(white_point=D50).white, D50)
 
 
 def test_shared_white_points_are_read_only():

@@ -5,6 +5,7 @@ ICC profiles.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -12,10 +13,14 @@ from numpy.typing import DTypeLike
 
 from . import _lcms2
 from ._builtins import builtin_names, create_builtin, lookup_builtin
+from ._deprecation import warn_deprecated
+from ._errors import UnknownProfileError
+from ._names import unknown_name
 from ._profile_builders import ProfileBuilders
 from ._profile_data import ProfileData
 from ._profile_header import ProfileHeader
 from ._profile_source import open_source
+from ._types import ProfileLike, WhitePointLike
 
 if TYPE_CHECKING:
     from .icc import ICCSpace
@@ -30,7 +35,7 @@ class Profile(ProfileBuilders, ProfileData, ProfileHeader):
     ----------
     source : str, os.PathLike, bytes, Profile, colour space or None
         A built-in name (case-insensitive, lenient: ``"adobe rgb"``, ``"display p3"``, ``"prophoto"``;
-        see :meth:`builtins`), a path to an ``.icc``/``.icm`` file, raw profile bytes, an object with
+        see :meth:`names`), a path to an ``.icc``/``.icm`` file, raw profile bytes, an object with
         ``to_icc_profile()`` (a ``ColorSpace``) or None for the NULL profile.
     white_point : str or sequence of float, optional
         For ``"Lab"`` only: illuminant name (``"D65"``) or xyY of the Lab white (D50 by default).
@@ -41,8 +46,9 @@ class Profile(ProfileBuilders, ProfileData, ProfileHeader):
 
     Raises
     ------
-    FileNotFoundError
-        For a string that is neither a built-in name nor an existing file.
+    UnknownProfileError
+        For a string that is neither a built-in name nor an existing file; a subclass of both
+        :class:`~lcms2.UnknownNameError` and :class:`FileNotFoundError`.
     CMSError
         When the data is not a valid ICC profile.
     ValueError
@@ -52,8 +58,8 @@ class Profile(ProfileBuilders, ProfileData, ProfileHeader):
 
     See Also
     --------
-    Profile.builtins : Names of the built-in profiles.
-    Profile.open : Read a profile from a file.
+    Profile.names : Names of the built-in profiles.
+    Profile.load : Read a profile from a file.
 
     Examples
     --------
@@ -69,9 +75,9 @@ class Profile(ProfileBuilders, ProfileData, ProfileHeader):
 
     def __init__(
         self,
-        source: Any = None,
+        source: ProfileLike = None,
         *,
-        white_point: Any = None,
+        white_point: WhitePointLike | None = None,
         degrees: int = 2,
         temperature: float | None = None,
     ) -> None:
@@ -92,8 +98,10 @@ class Profile(ProfileBuilders, ProfileData, ProfileHeader):
         return self
 
     @classmethod
-    def open(cls, path: str | os.PathLike[str]) -> Profile:
+    def load(cls, path: str | os.PathLike[str]) -> Profile:
         """Read a profile file (any path, including non-ASCII ones on Windows).
+
+        :meth:`open` is the same method under its earlier name.
 
         Parameters
         ----------
@@ -120,12 +128,32 @@ class Profile(ProfileBuilders, ProfileData, ProfileHeader):
         --------
         >>> import os, tempfile
         >>> path = os.path.join(tempfile.mkdtemp(), "p.icc")
-        >>> Profile("sRGB").save(path)
-        >>> Profile.open(path).color_space
+        >>> _ = Profile("sRGB").save(path)
+        >>> Profile.load(path).color_space
         <ColorSpaceSignature.RGB: 'RGB'>
         """
         with open(path, "rb") as f:
             return cls.from_bytes(f.read())
+
+    @classmethod
+    def open(cls, path: str | os.PathLike[str]) -> Profile:
+        """Read a profile file; the same as :meth:`load`.
+
+        Parameters
+        ----------
+        path : str or os.PathLike
+            Path of the ``.icc``/``.icm`` file.
+
+        Returns
+        -------
+        Profile
+            The loaded profile.
+
+        See Also
+        --------
+        Profile.load : The canonical name.
+        """
+        return cls.load(path)
 
     @classmethod
     def from_bytes(cls, data: bytes | bytearray | memoryview) -> Profile:
@@ -208,13 +236,14 @@ class Profile(ProfileBuilders, ProfileData, ProfileHeader):
         return profile
 
     @classmethod
-    def builtin(cls, name: str) -> Profile:
-        """A built-in profile by (lenient) name; see :meth:`builtins`.
+    def get(cls, name: str) -> Profile:
+        """A built-in profile by name; see :meth:`names`.
 
         Parameters
         ----------
         name : str
-            Built-in profile name, case-insensitive (``"adobe rgb"``, ``"display p3"``).
+            Built-in profile name. Case, spaces, ``-``, ``_`` and punctuation are ignored, and
+            short aliases are accepted (``"adobe rgb"``, ``"display_p3"``, ``"prophoto"``).
 
         Returns
         -------
@@ -223,42 +252,73 @@ class Profile(ProfileBuilders, ProfileData, ProfileHeader):
 
         Raises
         ------
-        ValueError
-            If the name is unknown, listing the available names.
+        UnknownNameError
+            If the name is unknown; the message suggests close matches.
 
         See Also
         --------
-        Profile.builtins : List the available names.
+        Profile.names : List the available names.
 
         Examples
         --------
-        >>> Profile.builtin("display p3").description
+        >>> Profile.get("display p3").description
         'Display P3'
         """
         canonical = lookup_builtin(name)
         if canonical is None:
-            raise ValueError(f"unknown built-in profile {name!r}; available: {', '.join(builtin_names())}")
+            raise unknown_name(
+                "built-in profile", name, builtin_names(), "Profile.names()", UnknownProfileError
+            )
         return cls._from_handle(*create_builtin(canonical))
 
-    @staticmethod
-    def builtins() -> list[str]:
+    @classmethod
+    def names(cls) -> list[str]:
         """Names of the built-in profiles.
 
         Returns
         -------
         list of str
-            The canonical built-in names.
+            The canonical built-in names, each accepted by :meth:`get` and ``Profile(name)``.
 
         See Also
         --------
-        Profile.builtin : Create one by name.
+        Profile.get : Create one by name.
 
         Examples
         --------
-        >>> "Display P3" in Profile.builtins()
+        >>> "Display P3" in Profile.names()
         True
         """
         return builtin_names()
+
+    @classmethod
+    def builtin(cls, name: str) -> Profile:
+        """Deprecated alias of :meth:`get`; removed in 1.0.
+
+        Parameters
+        ----------
+        name : str
+            Built-in profile name.
+
+        Returns
+        -------
+        Profile
+            The built-in profile.
+        """
+        warn_deprecated("Profile.builtin()", "Profile.get()")
+        return cls.get(name)
+
+    @classmethod
+    def builtins(cls) -> list[str]:
+        """Deprecated alias of :meth:`names`; removed in 1.0.
+
+        Returns
+        -------
+        list of str
+            The canonical built-in names.
+        """
+        warn_deprecated("Profile.builtins()", "Profile.names()")
+        return cls.names()
 
     # ---- Serialisation ----
     @property
@@ -299,7 +359,7 @@ class Profile(ProfileBuilders, ProfileData, ProfileHeader):
             return self._source_bytes
         return _lcms2.profile_to_bytes(self._handle)
 
-    def save(self, path: str | os.PathLike[str]) -> None:
+    def save(self, path: str | os.PathLike[str]) -> Path:
         """Write the profile to a file.
 
         Parameters
@@ -307,21 +367,26 @@ class Profile(ProfileBuilders, ProfileData, ProfileHeader):
         path : str or os.PathLike
             Destination file path.
 
+        Returns
+        -------
+        pathlib.Path
+            The path written.
+
         See Also
         --------
-        Profile.open : Read a profile file.
+        Profile.load : Read a profile file.
 
         Examples
         --------
         >>> import os, tempfile
         >>> path = os.path.join(tempfile.mkdtemp(), "srgb.icc")
-        >>> Profile("sRGB").save(path)
-        >>> os.path.getsize(path) > 0
+        >>> Profile("sRGB").save(path).stat().st_size > 0
         True
         """
         data = self.to_bytes()
         with open(path, "wb") as f:
             f.write(data)
+        return Path(path)
 
     def __reduce__(self) -> tuple[Any, ...]:
         return (Profile.from_bytes, (self.to_bytes(),))

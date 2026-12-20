@@ -25,7 +25,7 @@ def _reloaded(space, how, tmp_path):
         return Profile.from_bytes(profile.to_bytes())
     path = tmp_path / f"{space.name}.icc"
     profile.save(path)
-    return Profile.open(path)
+    return Profile.load(path)
 
 
 def _errors(space, profile, intent=Intent.RELATIVE_COLORIMETRIC):

@@ -28,6 +28,7 @@ from ._transform_inputs import (
     scale_ink_in,
     scale_ink_out,
 )
+from ._types import FlagLike, IntentLike, ProfileLike
 
 __all__ = ["Transform"]
 
@@ -109,12 +110,12 @@ class Transform:
 
     def __init__(
         self,
-        src: Any,
-        *args: Any,
-        intent: Any = Intent.RELATIVE_COLORIMETRIC,
-        flags: Any = None,
-        proof: Any = None,
-        proof_intent: Any = Intent.RELATIVE_COLORIMETRIC,
+        src: ProfileLike,
+        *args: ProfileLike,
+        intent: IntentLike | Sequence[IntentLike] = Intent.RELATIVE_COLORIMETRIC,
+        flags: FlagLike | None = None,
+        proof: ProfileLike = None,
+        proof_intent: IntentLike = Intent.RELATIVE_COLORIMETRIC,
         gamut_check: bool = False,
         bpc: bool | Sequence[bool] = False,
         optimize: bool = True,

@@ -9,12 +9,14 @@ from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
-from numpy.typing import DTypeLike
+from numpy.typing import ArrayLike, DTypeLike
 
 from .._channels import check_channel_names, default_channel_names
-from .._constants import DEFAULT_COPYRIGHT, DEFAULT_ICC_VERSION, DEFAULT_RENDERING_INTENT
+from .._constants import DEFAULT_COPYRIGHT, DEFAULT_ICC_VERSION, DEFAULT_RENDERING_INTENT, Intent
+from .._deprecation import renamed_keywords, warn_deprecated
+from .._types import ColorSpaceLike, FlagLike, IntentLike, ProfileLike
 from ._domain import check_circular_channels, resolve_channels_and_domain
-from ._registry import REGISTRY, register, registry_key
+from ._registry import REGISTRY, get, register, registry_key
 
 if TYPE_CHECKING:
     from .._profile import Profile
@@ -180,39 +182,87 @@ class ColorSpace:
         register(cls, key)
 
     @classmethod
-    def list(cls) -> list:
-        """Return the sorted names of all registered color spaces.
+    def names(cls) -> list[str]:
+        """The sorted names of all registered color spaces.
 
         Returns
         -------
         list of str
-            Registered names, lowercase with ``-`` separators.
+            Registered names, lowercase with ``-`` separators, each accepted by :meth:`get`.
 
         See Also
         --------
-        lcms2.spaces.get : Look a registered space up by name.
+        ColorSpace.get : Look a registered space up by name.
 
         Examples
         --------
-        >>> from lcms2.spaces import ColorSpace
-        >>> "oklab" in ColorSpace.list()
+        >>> from lcms2 import ColorSpace
+        >>> "oklab" in ColorSpace.names()
         True
         """
         return sorted(REGISTRY)
 
+    @classmethod
+    def get(cls, name: str) -> ColorSpace:
+        """The registered color space called `name`, as a shared instance.
+
+        Case, spaces, ``-`` and ``_`` are ignored (``"Display P3"`` finds ``"display-p3"``). The
+        same as :func:`lcms2.spaces.get`.
+
+        Parameters
+        ----------
+        name : str
+            Registered name, for example ``"oklab"`` or ``"display-p3"``.
+
+        Returns
+        -------
+        ColorSpace
+            The shared instance.
+
+        Raises
+        ------
+        UnknownNameError
+            If no space is registered under `name`; the message suggests close matches.
+        TypeError
+            If the space needs constructor arguments.
+
+        See Also
+        --------
+        ColorSpace.names : The registered names.
+
+        Examples
+        --------
+        >>> from lcms2 import ColorSpace
+        >>> ColorSpace.get("Display P3").name
+        'display-p3'
+        """
+        return get(name)
+
+    @classmethod
+    def list(cls) -> list[str]:
+        """Deprecated alias of :meth:`names`; removed in 1.0.
+
+        Returns
+        -------
+        list of str
+            Registered names.
+        """
+        warn_deprecated("ColorSpace.list()", "ColorSpace.names()")
+        return cls.names()
+
     def transform(
         self,
-        data: Any,
-        to: Any,
+        data: ArrayLike,
+        to: ColorSpaceLike | ProfileLike,
         *,
-        intent: Any = "relative",
+        intent: IntentLike = "relative",
         bpc: bool = False,
-        proof: Any = None,
+        proof: ProfileLike = None,
         gamut_check: bool = False,
         alarm: Any = None,
         optimize: bool = True,
         precision: str = "auto",
-        flags: Any = None,
+        flags: FlagLike | None = None,
         out: np.ndarray | None = None,
         out_dtype: DTypeLike | None = None,
         normalized: bool = False,
@@ -377,12 +427,13 @@ class ColorSpace:
                 cached = self.__dict__["_profile"] = Profile.from_space(self)
         return cached
 
+    @renamed_keywords("ColorSpace.to_icc_profile", rendering_intent="intent")
     def to_icc_profile(
         self,
         path: str | None = None,
         *,
         version: int | tuple = DEFAULT_ICC_VERSION,
-        rendering_intent: int = DEFAULT_RENDERING_INTENT,
+        intent: IntentLike = DEFAULT_RENDERING_INTENT,
         grid_size: int | None = None,
         description: str | None = None,
         copyright: str = DEFAULT_COPYRIGHT,
@@ -402,8 +453,9 @@ class ColorSpace:
         version : int or tuple of int, optional
             ``2``, ``4``, ``5`` or a published ``(major, minor, bugfix)``
             revision such as ``(4, 2, 0)``. Defaults to 4.
-        rendering_intent : int, optional
-            Header rendering intent. Defaults to 1 (relative colorimetric).
+        intent : Intent, int or str, optional
+            Header rendering intent, as for :meth:`lcms2.Intent.parse` (``"perceptual"``,
+            ``"relative"``). Defaults to relative colorimetric.
         grid_size : int, optional
             Grid points per axis of sampled lookup tables. Defaults to a size chosen
             from the channel count, denser when the functions cannot be traced.
@@ -466,7 +518,7 @@ class ColorSpace:
         result = write_icc_bytes(
             self,
             version=normalize_icc_version(version),
-            rendering_intent=rendering_intent,
+            rendering_intent=int(Intent.parse(intent)),
             grid_size=grid_size,
             description=description,
             copyright=copyright,

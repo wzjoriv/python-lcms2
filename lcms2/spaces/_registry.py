@@ -7,10 +7,12 @@ from __future__ import annotations
 import warnings
 from typing import TYPE_CHECKING
 
+from .._names import normalize_name, unknown_name
+
 if TYPE_CHECKING:
     from ._base import ColorSpace
 
-__all__ = ["INSTANCES", "REGISTRY", "get", "register", "registry_key"]
+__all__ = ["INSTANCES", "REGISTRY", "get", "lookup", "register", "registry_key"]
 
 REGISTRY: dict[str, type[ColorSpace]] = {}
 INSTANCES: dict[type, ColorSpace] = {}
@@ -38,8 +40,17 @@ def register(cls: type[ColorSpace], key: str) -> None:
     REGISTRY[key] = cls
 
 
+def lookup(name: str) -> type[ColorSpace] | None:
+    """The class registered as `name` (case, spaces, ``-`` and ``_`` ignored), or None."""
+    cls = REGISTRY.get(registry_key(name))
+    if cls is None:
+        key = normalize_name(name)
+        cls = next((c for k, c in REGISTRY.items() if normalize_name(k) == key), None)
+    return cls
+
+
 def get(name: str) -> ColorSpace:
-    """The registered color space called `name` (case-insensitive; ``_`` and ``-`` match), as an instance.
+    """The registered color space called `name` (case, spaces, ``-`` and ``_`` ignored), as an instance.
 
     The instance is shared: repeated calls return the same object until another class is
     registered under that name.
@@ -56,14 +67,15 @@ def get(name: str) -> ColorSpace:
 
     Raises
     ------
-    KeyError
-        If no space is registered under `name`.
+    UnknownNameError
+        If no space is registered under `name` (a :class:`KeyError`); the message suggests
+        close matches.
     TypeError
         If the space needs constructor arguments.
 
     See Also
     --------
-    lcms2.spaces.ColorSpace.list : The registered names.
+    lcms2.spaces.ColorSpace.names : The registered names.
 
     Examples
     --------
@@ -71,9 +83,9 @@ def get(name: str) -> ColorSpace:
     >>> get("OKLab").n_channels
     3
     """
-    cls = REGISTRY.get(registry_key(name))
+    cls = lookup(name)
     if cls is None:
-        raise KeyError(f"no color space registered as {name!r}; registered: {sorted(REGISTRY)}")
+        raise unknown_name("color space", name, sorted(REGISTRY), "ColorSpace.names()")
     space = INSTANCES.get(cls)
     if space is None:
         space = INSTANCES[cls] = cls()

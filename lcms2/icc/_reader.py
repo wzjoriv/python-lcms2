@@ -290,14 +290,14 @@ class LutStage:
             lab = (
                 pcs_values if self.real_valued else _pcs.decode_lab_pcs(pcs_values, legacy16=self.legacy_lab)
             )
-            return col.lab_to_xyz(lab, white=col.D50)
+            return col.lab_to_xyz(lab, white_point=col.D50)
         raise ICCParseError(f"unsupported PCS signature {self.pcs!r}")
 
     def encode_pcs(self, xyz: np.ndarray) -> np.ndarray:
         if self.pcs == CS_XYZ:
             return xyz if self.real_valued else xyz / XYZ_U1F15_SCALE
         if self.pcs == CS_LAB:
-            lab = col.xyz_to_lab(xyz, white=col.D50)
+            lab = col.xyz_to_lab(xyz, white_point=col.D50)
             return lab if self.real_valued else _pcs.encode_lab_pcs(lab, legacy16=self.legacy_lab)
         raise ICCParseError(f"unsupported PCS signature {self.pcs!r}")
 

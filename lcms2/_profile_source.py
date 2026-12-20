@@ -9,6 +9,8 @@ from typing import TYPE_CHECKING, Any
 
 from . import _lcms2
 from ._builtins import builtin_names, lookup_builtin, resolve_white_point
+from ._errors import UnknownProfileError
+from ._names import unknown_name
 
 if TYPE_CHECKING:
     from ._profile import Profile
@@ -40,17 +42,20 @@ def open_source(
             wp = resolve_white_point(white_point, degrees, temperature)
             return _lcms2.profile_create_lab(4 if name == "Lab" else 2, wp), None
         if name is not None:
-            source = profile_cls.builtin(name)
+            source = profile_cls.get(name)
         elif os.path.isfile(source):
-            source = profile_cls.open(source)
+            source = profile_cls.load(source)
         else:
-            raise FileNotFoundError(
-                f"{source!r} is neither a built-in profile name nor an existing file; "
-                f"built-ins: {', '.join(builtin_names())}"
+            raise unknown_name(
+                "built-in profile or file",
+                source,
+                builtin_names(),
+                "Profile.names()",
+                UnknownProfileError,
             )
         return source._handle, source._source_bytes
     if isinstance(source, os.PathLike):
-        source = profile_cls.open(source)
+        source = profile_cls.load(source)
         return source._handle, source._source_bytes
     if hasattr(source, "to_icc_profile"):
         source = profile_cls.from_space(source)

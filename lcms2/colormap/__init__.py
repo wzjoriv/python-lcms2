@@ -10,14 +10,14 @@ Get a map in one line and use it in matplotlib in two::
 
 `Colormap.from_colors` interpolates your own colours in OKLab (or any colour space),
 the generators (`Colormap.sequential`, `Colormap.diverging`, `Colormap.cyclic`,
-`Colormap.qualitative`) design maps from lightness and hue, and `list` names the
+`Colormap.qualitative`) design maps from lightness and hue, and `names` lists the
 built-in set.
 """
 
 from __future__ import annotations
 
-from ._builtin import get  # noqa: A004
-from ._builtin import names as list
+from ._builtin import get, names  # noqa: A004
+from ._builtin import list as list  # noqa: A004  (deprecated alias)
 from ._colormap import Colormap
 
-__all__ = ["Colormap", "get", "list"]
+__all__ = ["Colormap", "get", "names"]

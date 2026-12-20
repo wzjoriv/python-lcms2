@@ -8,6 +8,8 @@ from typing import Any
 
 import numpy as np
 
+from .._deprecation import renamed_keywords
+from .._white_points import white_xyz
 from ..colorimetry import D50, as_float_array
 from ._base import ColorSpace
 
@@ -19,15 +21,16 @@ class LogGraySpace(ColorSpace):
     ----------
     black : float, optional
         Luminance of device value 0. Defaults to 0.001.
-    white : array_like, shape (3,), optional
-        XYZ of device value 1. Defaults to D50.
+    white_point : str or array_like, shape (3,), optional
+        White of device value 1: an illuminant name (``"D65"``) or XYZ. Defaults to D50. Stored
+        as the ``white`` attribute.
     **kwargs
         Passed to `ColorSpace`.
 
     Raises
     ------
     ValueError
-        If `black` is not in ``(0, 1)`` or `white` does not have shape ``(3,)``.
+        If `black` is not in ``(0, 1)`` or `white_point` does not have shape ``(3,)``.
 
     Examples
     --------
@@ -39,22 +42,23 @@ class LogGraySpace(ColorSpace):
     name = "loggray"
     n_channels = 1
 
-    def __init__(self, black: float = 0.001, white: Any = None, **kwargs: Any) -> None:
+    @renamed_keywords("LogGraySpace", white="white_point")
+    def __init__(self, black: float = 0.001, white_point: Any = None, **kwargs: Any) -> None:
         """Create the space.
 
         Parameters
         ----------
         black : float, optional
             Luminance of device value 0. Defaults to 0.001.
-        white : array_like, shape (3,), optional
-            XYZ of device value 1. Defaults to D50.
+        white_point : str or array_like, shape (3,), optional
+            White of device value 1: an illuminant name (``"D65"``) or XYZ. Defaults to D50.
         **kwargs
             Passed to `ColorSpace`.
 
         Raises
         ------
         ValueError
-            If `black` is not in ``(0, 1)`` or `white` does not have shape ``(3,)``.
+            If `black` is not in ``(0, 1)`` or `white_point` does not have shape ``(3,)``.
 
         Examples
         --------
@@ -65,9 +69,11 @@ class LogGraySpace(ColorSpace):
         if not (isinstance(black, (int, float, np.number)) and 0.0 < black < 1.0):
             raise ValueError(f"black must be a number in (0, 1), got {black!r}")
         self.black = float(black)
-        self.white = np.array(D50 if white is None else white, dtype=np.float64)
+        if isinstance(white_point, str):
+            white_point = white_xyz(white_point)
+        self.white = np.array(D50 if white_point is None else white_point, dtype=np.float64)
         if self.white.shape != (3,):
-            raise ValueError(f"white must have shape (3,), got {self.white.shape}")
+            raise ValueError(f"white_point must have shape (3,), got {self.white.shape}")
         super().__init__(**kwargs)
 
     def to_xyz(self, gray: np.ndarray) -> np.ndarray:

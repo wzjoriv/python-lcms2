@@ -18,7 +18,9 @@ _DE_PARAMS = {2: ("Kl", "Kc", "Kh"), 3: ("l", "c")}
 _DE_DEFAULTS = {2: (1.0, 1.0, 1.0), 3: (2.0, 1.0)}
 
 
-def delta_e(lab1: ArrayLike, lab2: ArrayLike, method: str = "2000", **params: float) -> np.ndarray:
+def delta_e(
+    lab1: ArrayLike, lab2: ArrayLike, method: str = "2000", **params: float
+) -> np.ndarray | np.float64:
     """Color difference between CIELAB colors.
 
     Parameters
@@ -34,8 +36,9 @@ def delta_e(lab1: ArrayLike, lab2: ArrayLike, method: str = "2000", **params: fl
 
     Returns
     -------
-    numpy.ndarray
-        Differences with the broadcast shape minus the last axis (a scalar for one pair).
+    numpy.ndarray or numpy.float64
+        Differences with the broadcast shape minus the last axis; a ``numpy.float64`` scalar
+        for one pair.
 
     Raises
     ------

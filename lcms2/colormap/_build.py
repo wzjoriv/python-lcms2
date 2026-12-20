@@ -27,7 +27,7 @@ def resolve_space(space: Any) -> ColorSpace:
         try:
             return get(space)
         except KeyError:
-            raise ValueError(f"unknown colour space {space!r}; registered: {ColorSpace.list()}") from None
+            raise ValueError(f"unknown colour space {space!r}; registered: {ColorSpace.names()}") from None
         except TypeError as e:
             raise ValueError(f"colour space {space!r} needs constructor arguments; pass an instance") from e
     raise TypeError(f"space must be a name or a ColorSpace, got {type(space).__name__}")

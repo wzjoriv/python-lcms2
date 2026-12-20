@@ -18,14 +18,14 @@ print(srgb.colorants.round(4))
 print(srgb.trc["rTRC"]([0.0, 0.5, 1.0]).round(4))
 
 # %% [markdown]
-# Text fields are settable. `save` writes a file and `Profile.open` reads it back; `to_bytes` and
+# Text fields are settable. `save` writes a file and `Profile.load` reads it back; `to_bytes` and
 # `from_bytes` do the same in memory.
 
 # %%
 custom = lcms2.Profile("Display P3")
 custom.description = "My display"
 custom.save("my_display.icc")
-print(lcms2.Profile.open("my_display.icc").description)
+print(lcms2.Profile.load("my_display.icc").description)
 print(lcms2.Profile.from_bytes(custom.to_bytes()).description)
 
 # %% [markdown]

@@ -11,8 +11,9 @@ Getting one
    import lcms2
 
    lcms2.Profile("sRGB")                     # built-in; also "Display P3", "Adobe RGB (1998)", "Coated CMYK", "Lab", ...
-   lcms2.Profile("display p3")               # names are case-insensitive with common aliases
-   lcms2.Profile("press.icc")                # a file path
+   lcms2.Profile("display p3")               # names ignore case, spaces, "-" and "_", with common aliases
+   lcms2.Profile.get("Display P3")           # a built-in only; Profile.names() lists them
+   lcms2.Profile("press.icc")                # a file path, or Profile.load("press.icc")
    lcms2.Profile.from_bytes(data)            # e.g. an ICC profile embedded in a PNG/JPEG/TIFF
    lcms2.spaces.oklab.profile                # an analytic color space as a profile (cached), see the ICC authoring guide
 
@@ -20,9 +21,10 @@ Getting one
 cannot be written exactly at the default ICC version (OKLab, for one) it issues an ``ICCWriteWarning``;
 ``space.to_icc_profile(version=5)`` writes it exactly, see :doc:`icc-authoring`.
 
-A name that is neither a built-in profile nor a file raises ``FileNotFoundError`` listing the built-in names.
-``lcms2.convert(x, "nope", "sRGB")`` also accepts registered color space names, and raises ``KeyError`` listing
-profiles and spaces.
+A name that is neither a built-in profile nor a file raises :class:`~lcms2.UnknownNameError` (also a
+``FileNotFoundError``) suggesting close built-in names. ``lcms2.convert(x, "nope", "sRGB")`` also accepts
+registered color space names, and raises :class:`~lcms2.UnknownNameError` (a ``KeyError``) listing profiles
+and spaces.
 
 Creating profiles
 ~~~~~~~~~~~~~~~~~

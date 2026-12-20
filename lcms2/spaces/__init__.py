@@ -8,7 +8,7 @@ lower case (``srgb``, ``oklab``, ...). Convert with `ColorSpace.transform`::
     >>> from lcms2.spaces import srgb, oklab
     >>> srgb.transform(np.array([1.0, 1.0, 1.0]), oklab)  # doctest: +SKIP
 
-`ColorSpace.list` returns the registered names, and `ICCSpace` reads a space
+`ColorSpace.names` returns the registered names, and `ICCSpace` reads a space
 from an ICC profile. Colorimetry helpers live in `lcms2.colorimetry`.
 """
 

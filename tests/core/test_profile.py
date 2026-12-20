@@ -21,7 +21,7 @@ def test_null_and_builtins():
         assert name in p.description and "use freely" in p.copyright
 
 
-@pytest.mark.parametrize("name", lcms2.Profile.builtins())
+@pytest.mark.parametrize("name", lcms2.Profile.names())
 def test_every_builtin(name):
     p = lcms2.Profile(name)
     assert p.to_bytes()
@@ -56,7 +56,7 @@ def test_srgb_curve_table_matches_builtin():
 
 
 def test_builtins_lists_public_names_only():
-    names = lcms2.Profile.builtins()
+    names = lcms2.Profile.names()
     assert "_sRGB" not in names and "sRGB" in names
     assert lcms2.Profile("_sRGB").color_space == lcms2.Profile("sRGB").color_space
 
@@ -211,7 +211,7 @@ def test_to_bytes_is_stable_after_use():
 
 @pytest.mark.parametrize("name", ["Coated CMYK", "Uncoated CMYK"])
 def test_cmyk_builtin_bytes_are_stable(name):
-    p = lcms2.Profile.builtin(name)
+    p = lcms2.Profile.get(name)
     data = p.to_bytes()
     lcms2.Transform(p, "sRGB").apply(np.array([[100.0, 0.0, 0.0, 100.0]]))
     assert p.to_bytes() is data and p.description == name

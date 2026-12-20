@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Iterable, Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -111,7 +112,7 @@ class CGATS:
         --------
         >>> import os, tempfile
         >>> path = os.path.join(tempfile.mkdtemp(), "t.txt")
-        >>> CGATS.from_columns({"A": [1.0]}).save(path)
+        >>> _ = CGATS.from_columns({"A": [1.0]}).save(path)
         >>> CGATS.load(path).columns
         ['A']
         """
@@ -190,13 +191,18 @@ class CGATS:
         """
         return _lcms2.it8_save(self._handle)
 
-    def save(self, path: str | os.PathLike) -> None:
+    def save(self, path: str | os.PathLike) -> Path:
         """Write the file to ``path``.
 
         Parameters
         ----------
         path : str or os.PathLike
             Destination file path.
+
+        Returns
+        -------
+        pathlib.Path
+            The path written.
 
         See Also
         --------
@@ -206,13 +212,13 @@ class CGATS:
         --------
         >>> import os, tempfile
         >>> path = os.path.join(tempfile.mkdtemp(), "t.txt")
-        >>> CGATS.from_columns({"A": [1.0]}).save(path)
-        >>> os.path.getsize(path) > 0
+        >>> CGATS.from_columns({"A": [1.0]}).save(path).stat().st_size > 0
         True
         """
         data = self.to_bytes()
         with open(path, "wb") as fh:
             fh.write(data)
+        return Path(path)
 
     # ---- Tables ----
     def _sel(self) -> Any:

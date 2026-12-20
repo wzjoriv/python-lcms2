@@ -17,7 +17,7 @@ from ._constants import ColorSpaceSignature, DeviceClass, Flag, Intent
 from ._convert import convert
 from ._curves import ToneCurve
 from ._data import RGB_SPACES, WHITE_POINTS
-from ._errors import CMSError, ICCParseError, ICCWriteError, ICCWriteWarning
+from ._errors import CMSError, ICCParseError, ICCWriteError, ICCWriteWarning, UnknownNameError
 from ._formats import FORMATS
 from ._parallel import get_threads, set_threads
 from ._parse import parse_color, parse_colors, to_hex
@@ -65,6 +65,7 @@ __all__ = [
     "ICCParseError",
     "ICCWriteError",
     "ICCWriteWarning",
+    "UnknownNameError",
     "ColorSpaceSignature",
     "DeviceClass",
     "FORMATS",
