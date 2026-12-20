@@ -13,6 +13,14 @@ from lcms2.icc import ICCSpace
 from lcms2.spaces import GraySpace, LogGraySpace, PrintCMYKSpace, srgb
 
 
+def _undated(data: bytes) -> bytes:
+    """Profile bytes without the header's creation date and profile ID."""
+    out = bytearray(data)
+    out[24:36] = bytes(12)
+    out[84:100] = bytes(16)
+    return bytes(out)
+
+
 def _warns(old: str, new: str):
     return pytest.warns(DeprecationWarning, match=rf"{old}.* is deprecated; use {new}.*removed in 1\.0")
 
@@ -83,7 +91,11 @@ def test_gray_white(cls):
 def test_to_icc_profile_rendering_intent():
     with _warns(r"ColorSpace\.to_icc_profile\(rendering_intent=", r"ColorSpace\.to_icc_profile\(intent="):
         old = srgb.to_icc_profile(rendering_intent=0)
-    assert old.data == srgb.to_icc_profile(intent=0).data == srgb.to_icc_profile(intent="perceptual").data
+    assert (
+        _undated(old.data)
+        == _undated(srgb.to_icc_profile(intent=0).data)
+        == _undated(srgb.to_icc_profile(intent="perceptual").data)
+    )
     assert Profile.from_bytes(old.data).rendering_intent == lcms2.Intent.PERCEPTUAL
 
 
@@ -91,7 +103,7 @@ def test_icc_space_to_icc_profile_rendering_intent():
     icc = ICCSpace(srgb.to_icc_profile(version=2).data)
     with _warns(r"ICCSpace\.to_icc_profile\(rendering_intent=", r"ICCSpace\.to_icc_profile\(intent="):
         old = icc.to_icc_profile(version=2, rendering_intent=2)
-    assert old.data == icc.to_icc_profile(version=2, intent="saturation").data
+    assert _undated(old.data) == _undated(icc.to_icc_profile(version=2, intent="saturation").data)
     assert old.data[64:68] == b"\x00\x00\x00\x02"
 
 
@@ -101,7 +113,7 @@ def test_print_cmyk_to_icc_profile_rendering_intent():
         r"PrintCMYKSpace\.to_icc_profile\(rendering_intent=", r"PrintCMYKSpace\.to_icc_profile\(intent="
     ):
         old = space.to_icc_profile(grid_size=5, rendering_intent=0)
-    assert old.data == space.to_icc_profile(grid_size=5, intent=0).data
+    assert _undated(old.data) == _undated(space.to_icc_profile(grid_size=5, intent=0).data)
 
 
 def test_profile_open_is_not_deprecated(tmp_path, recwarn):
