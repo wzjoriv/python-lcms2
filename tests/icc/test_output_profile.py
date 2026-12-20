@@ -114,3 +114,25 @@ def test_cmyk_tables_are_quick_to_build():
     start = time.process_time()
     PrintCMYKSpace("Uncoated CMYK").to_icc_profile()
     assert time.process_time() - start < 2.0
+
+
+def _chroma(profile, rgb, intent):
+    lab = lcms2.Transform(profile, "Lab", intent="relative")(
+        lcms2.Transform("sRGB", profile, intent=intent)(rgb)
+    )
+    return np.hypot(lab[..., 1], lab[..., 2])
+
+
+@pytest.mark.parametrize("name", ["Coated CMYK", "Uncoated CMYK"])
+def test_perceptual_keeps_primary_chroma(name):
+    p = lcms2.Profile(name)
+    red_blue = np.array([[1.0, 0, 0], [0, 0, 1]])
+    assert (_chroma(p, red_blue, "perceptual") > _chroma(p, red_blue, "relative") - 4).all()
+
+
+@pytest.mark.parametrize("name", ["Coated CMYK", "Uncoated CMYK"])
+@pytest.mark.parametrize("colour", [[1.0, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1]])
+def test_perceptual_chroma_grows_toward_the_primary(name, colour):
+    ramp = 1.0 - np.linspace(0, 1, 33)[:, None] * (1.0 - np.array(colour))
+    chroma = _chroma(lcms2.Profile(name), ramp, "perceptual")
+    assert chroma[-1] > chroma.max() - 1.0

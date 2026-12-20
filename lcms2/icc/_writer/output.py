@@ -28,10 +28,11 @@ CLASS_OUTPUT = b"prtr"
 
 _KNEE = 0.8
 _ANCHOR = 0.65
-_ANCHOR_LOW = 0.1 / _ANCHOR
-_ANCHORS = 4
+_ANCHOR_LOW = 0.1
+_ANCHORS = 7
 _SEARCH_STEPS = 10
-_ANCHOR_SOFTNESS = 2.0
+_ANCHOR_SOFTNESS = 1.0
+_LIGHTNESS_WEIGHT = 0.5
 _HUE_SLACK = 3
 _HUES = 72
 _LIGHTNESS = 41
@@ -144,11 +145,12 @@ class _GamutMap:
         return lo
 
     def __call__(self, lab: np.ndarray) -> np.ndarray:
-        """Compress toward a grey below the cusp, turning hue toward the nearby hue that prints most chroma.
+        """Compress toward a grey up to the cusp, turning hue toward the nearby hue that prints most chroma.
 
-        The grey is a soft choice among several below the cusp, favouring the one that lands
-        closest to the colour. The boundary at each hue is the widest within a few degrees;
-        the more a colour is compressed, the further its hue turns toward where it was found.
+        The grey is a soft choice among several up to the cusp lightness, favouring the one that
+        lands closest to the colour, a lightness miss counting half a chroma miss. The boundary at
+        each hue is the widest within a few degrees; the more a colour is compressed, the further
+        its hue turns toward where it was found.
         """
         lch = lab_to_lch(lab)
         lightness, chroma, hue = self.to_device_lightness(lch[..., 0]), lch[..., 1], lch[..., 2]
@@ -156,9 +158,9 @@ class _GamutMap:
         fit = self._fit(lightness, chroma, hue, anchor, _SEARCH_STEPS)
         out = fit < 1.0 / _KNEE
         lo, co, ho = lightness[out], chroma[out], hue[out]
-        anchors = np.multiply.outer(np.linspace(_ANCHOR_LOW, 1.0, _ANCHORS), anchor[out])
+        anchors = np.multiply.outer(np.linspace(_ANCHOR_LOW, 1.0, _ANCHORS), self.cusp_lightness(ho))
         fits = np.minimum(self._fit(*np.broadcast_arrays(lo, co, ho, anchors), _SEARCH_STEPS), 1.0)
-        miss = np.hypot((1.0 - fits) * (lo - anchors), (1.0 - fits) * co)
+        miss = (1.0 - fits) * np.hypot(_LIGHTNESS_WEIGHT * (lo - anchors), co)
         weight = np.exp(-(miss - miss.min(axis=0)) / _ANCHOR_SOFTNESS)
         anchor[out] = (weight * anchors).sum(axis=0) / weight.sum(axis=0)
         fit[out] = self._fit(lo, co, ho, anchor[out])
