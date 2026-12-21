@@ -8,6 +8,11 @@
 #include <math.h>
 
 #define GBD_FLAGS (NPY_ARRAY_C_CONTIGUOUS | NPY_ARRAY_ALIGNED)
+#define GBD_HUES 16
+#define GBD_AXIS_EPS 1e-3
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
 
 static void
 free_gbd(PyObject *c)
@@ -52,11 +57,22 @@ py_gamut_new(PyObject *self, PyObject *arg)
     }
     const double *p = PyArray_DATA(a);
     int ok = 1;
+    double lo = INFINITY, hi = -INFINITY;
     Py_BEGIN_ALLOW_THREADS
     for (npy_intp i = 0; i < n && ok; i++) {
         cmsCIELab lab = {p[3 * i], p[3 * i + 1], p[3 * i + 2]};
-        if (isfinite(lab.L) && isfinite(lab.a) && isfinite(lab.b))
+        if (isfinite(lab.L) && isfinite(lab.a) && isfinite(lab.b)) {
             ok = cmsGDBAddPoint(g, &lab);
+            lo = fmin(lo, lab.L);
+            hi = fmax(hi, lab.L);
+        }
+    }
+    /* The pole sectors split by hue, so put the gray ends in every hue direction. */
+    for (int k = 0; k < GBD_HUES && ok && lo <= hi; k++) {
+        double h = (k + 0.5) * 2.0 * M_PI / GBD_HUES;
+        cmsCIELab top = {hi, GBD_AXIS_EPS * cos(h), GBD_AXIS_EPS * sin(h)};
+        cmsCIELab bottom = {lo, top.a, top.b};
+        ok = cmsGDBAddPoint(g, &top) && cmsGDBAddPoint(g, &bottom);
     }
     if (ok)
         ok = cmsGDBCompute(g, 0);
