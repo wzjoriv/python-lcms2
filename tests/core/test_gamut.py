@@ -81,3 +81,17 @@ def test_errors():
         lcms2.Transform("sRGB", "Adobe RGB").to_device_link().gamut()
     with pytest.raises(ValueError, match="steps"):
         lcms2.Profile("sRGB").gamut(steps=1)
+
+
+@pytest.mark.parametrize("name", ["sRGB", "Display P3"])
+def test_neutral_axis_is_inside_to_white_and_black(name):
+    g = lcms2.Profile(name).gamut()
+    L = np.array([0, 0.1, 1, 2, 50, 98, 99, 99.9, 100])
+    assert g.contains(np.c_[L, 0 * L, 0 * L]).all()
+    assert not g.contains([[100.5, 0, 0], [-0.5, 0, 0]]).any()
+
+
+def test_cmyk_paper_white_is_inside():
+    g = lcms2.Profile.cmyk().gamut(steps=9)
+    L = np.array([98, 99, 100])
+    assert g.contains(np.c_[L, 0 * L, 0 * L]).all()
