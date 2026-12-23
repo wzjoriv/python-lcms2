@@ -176,6 +176,7 @@ out = "docs/_build/html"
 [tool.devkit.version]
 file = "lcms2/__init__.py"
 tag = "{version}"
+also = [{file = "docs/start/installation.rst", pattern = "('{version}', '"}]
 
 [tool.devkit.stub]
 targets = ["lcms2"]

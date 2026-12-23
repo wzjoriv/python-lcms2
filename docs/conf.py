@@ -99,7 +99,6 @@ if DOCS_CHANNEL == "dev":
         f'Development docs for the next release. <a href="{DOCS_BASE_URL}/stable/">Stable docs</a>.'
     )
 
-source_suffix = {".rst": "restructuredtext"}
 root_doc = "index"
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 pygments_style = "friendly"

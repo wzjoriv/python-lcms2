@@ -3,6 +3,8 @@ Transforms
 
 ``lcms2.convert(data, src, dst, **options)`` is the one-call form; :class:`lcms2.Transform` is the reusable one.
 Both take the same options.
+Tutorial lessons: :doc:`../tutorial/02_images/01_transforms/index` and
+:doc:`../tutorial/02_images/03_device_links/index`.
 
 Options
 -------

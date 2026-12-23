@@ -1,6 +1,7 @@
 # Custom spaces as ICC profiles
 
 Write a color space as two NumPy functions and turn it into an ICC profile of version 2, 4 or 5.
+See the [ICC authoring guide](https://wzjoriv.github.io/python-lcms2/stable/guides/icc-authoring.html) for more.
 
 ```python
 import numpy as np

@@ -2,8 +2,8 @@
 # Print CMYK
 
 Build a CMYK press profile from an ink model: paper, total ink limit and black generation. Save it and
-soft-proof colors on it. The [ICC authoring guide](https://wzjoriv.github.io/python-lcms2/stable/guides/icc-authoring.html)
-covers how profiles are written.
+soft-proof colors on it. See [Printing in CMYK](https://wzjoriv.github.io/python-lcms2/stable/guides/profiles.html#printing-in-cmyk) in the
+profiles guide for more.
 """
 
 import matplotlib.pyplot as plt

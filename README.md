@@ -25,15 +25,15 @@ all backed by [LittleCMS 2](https://github.com/mm2/Little-CMS).
 | Transforms | Rendering intents, black-point compensation, soft proofing with gamut check, multi-profile chains, device links, `.cube` 3D LUTs (load and write). |
 | Fast and safe | The GIL is released during transforms; any contiguity or stride; alpha channels carried through. |
 | Color spaces | OKLab, OKLCh, CIE LCh, HSV, HWB, Display P3, Rec.2100 PQ/HLG, … as NumPy functions, mixed freely with ICC profiles. |
-| ICC authoring | `lcms2.Profile(my_space)` traces your NumPy `to_xyz`/`from_xyz` into an exact ICC v4/v5 profile. |
+| ICC authoring | `lcms2.Profile(my_space)` traces your NumPy `to_xyz`/`from_xyz` into an ICC v4 profile, exact where ICC can express the space; `to_icc_profile(version=5)` for the rest. |
 | Colorimetry | ΔE 76/94/2000/CMC/BFD, CIECAM02, white point ⇄ color temperature, chromatic adaptation. |
 | Tone curves | Gamma, parametric and tabulated curves; segmented curves; evaluate, invert, join; estimate the gamma of RGB profiles. |
 | Colormaps | Perceptually uniform colormaps in OKLab, gamut-mapped, color-vision-deficiency simulation, matplotlib export. |
 | Measurement data | Read and write CGATS / IT8 files. |
 
-Wheels on PyPI for Windows (x86-64, ARM64, 32-bit), Linux (glibc and musl, x86-64 and ARM64) and macOS (Intel and Apple
-silicon): CPython 3.10 and later, including free-threaded 3.14t and 3.15t, PyPy 3.11, and Pyodide 314+ in the browser.
-NumPy 2.0+ is the only dependency; LittleCMS is compiled in.
+Wheels on PyPI for Windows (x86-64, 32-bit, and ARM64 from Python 3.11), Linux (glibc and musl, x86-64 and ARM64) and
+macOS (Intel and Apple silicon): CPython 3.10 and later, including free-threaded 3.14t and 3.15t, PyPy 3.11, and
+Pyodide 314+ in the browser. NumPy 2.0+ is the only dependency; LittleCMS is compiled in.
 
 ## Install
 
@@ -60,10 +60,11 @@ lcms2.convert([255, 0, 0], "sRGB", "oklab")
 ```
 
 Reuse a `Transform` when converting many images; formats are resolved per input and cached. `press.icc` stands
-for any CMYK profile, e.g. from your printer or from [ECI](https://www.eci.org/en/downloads):
+for your printer's profile (or one from [ECI](https://www.eci.org/en/downloads)); the built-in `"Coated CMYK"` works
+without a file:
 
 ```python
-to_cmyk = lcms2.Transform("sRGB", lcms2.Profile("press.icc"), intent="relative", bpc=True)
+to_cmyk = lcms2.Transform("sRGB", lcms2.Profile("press.icc"), intent="perceptual", bpc=True)
 cmyk = to_cmyk(img)                                    # (H, W, 4) uint8
 ```
 
@@ -90,9 +91,7 @@ proof(img)                                    # how img prints; out-of-gamut pix
 ### Your own color space, as an ICC profile
 
 ```python
-M = np.array([[0.4360747, 0.3850649, 0.1430804],   # sRGB primaries → XYZ (D50)
-              [0.2225045, 0.7168786, 0.0606169],
-              [0.0139322, 0.0971045, 0.7141733]])
+M = lcms2.spaces.srgb.matrix                  # linear sRGB to XYZ (D50)
 M_inv = np.linalg.inv(M)
 
 class Gamma18(lcms2.ColorSpace):
@@ -108,7 +107,8 @@ lcms2.convert(img, profile, "sRGB")
 ```
 
 Built-in analytic spaces (`lcms2.spaces.oklab`, `oklch`, `hsv`, `display_p3`, `rec2100_pq`, …) work the same
-way: `lcms2.spaces.oklab.profile` is an ICC profile of OKLab.
+way. Some have exact profiles as they are (`lcms2.spaces.display_p3.profile`); spaces such as OKLab are written exactly
+with `lcms2.spaces.oklab.to_icc_profile("oklab.icc", version=5)`.
 
 ### Color differences
 
@@ -153,6 +153,7 @@ plt.imshow(field, cmap=cm.simulate("deuteranopia").to_matplotlib())   # color-vi
 - Guides: [profiles](https://wzjoriv.github.io/python-lcms2/stable/guides/profiles.html), [transforms and proofing](https://wzjoriv.github.io/python-lcms2/stable/guides/transforms.html), [color spaces](https://wzjoriv.github.io/python-lcms2/stable/guides/spaces.html), [ICC authoring](https://wzjoriv.github.io/python-lcms2/stable/guides/icc-authoring.html), [colorimetry](https://wzjoriv.github.io/python-lcms2/stable/guides/colorimetry.html), [colormaps](https://wzjoriv.github.io/python-lcms2/stable/guides/colormaps.html), [CGATS files](https://wzjoriv.github.io/python-lcms2/stable/guides/cgats.html)
 - [Value ranges and pixel formats](https://wzjoriv.github.io/python-lcms2/stable/explanation/formats.html)
 - [API reference](https://wzjoriv.github.io/python-lcms2/stable/reference/api.html)
+- [Migrating to 0.9](https://wzjoriv.github.io/python-lcms2/stable/reference/migrating-0.9.html) and [coming from LittleCMS](https://wzjoriv.github.io/python-lcms2/stable/reference/coming-from-littlecms.html)
 
 ## Contributing
 

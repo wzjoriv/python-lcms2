@@ -2,6 +2,7 @@
 # Profiles
 
 Open, inspect, edit, create and save ICC profiles.
+See the [profiles guide](https://wzjoriv.github.io/python-lcms2/stable/guides/profiles.html) for more.
 """
 
 import lcms2
@@ -38,8 +39,8 @@ print(wide, gray)
 print(wide.transform([[255, 128, 0], [10, 200, 30]], "sRGB"))
 
 # %% [markdown]
-# Profiles also report what they can do: the black point for an intent, the channel names, the total ink limit
-# of a CMYK press and whether an intent is supported.
+# Profiles also report what they can do: the black point for an intent, the channel names, the most ink the
+# tables of a CMYK press reach (`tac`, 318 here under its 330 limit) and whether an intent is supported.
 
 # %%
 press = lcms2.Profile("Coated CMYK")

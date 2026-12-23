@@ -1,6 +1,7 @@
 # Transforms
 
 Reuse a `Transform` on images of any dtype, carry alpha, pick intents and chain profiles.
+See the [transforms guide](https://wzjoriv.github.io/python-lcms2/stable/guides/transforms.html) for more.
 
 ```python
 import matplotlib.pyplot as plt
@@ -63,9 +64,6 @@ for bpc in (False, True):
 
 ```text
 bpc False [63 63 63]
-```
-
-```text
 bpc True [0 0 0]
 ```
 

@@ -42,9 +42,11 @@ What you get:
 - **Transforms**: rendering intents, black-point compensation, soft proofing with gamut check, chains, device links,
   ``.cube`` 3D LUTs.
 - **Color spaces**: OKLab, OKLCh, HSV, Rec.2100 PQ/HLG, ... as NumPy functions, mixed freely with ICC profiles.
-- **ICC authoring**: turn your own NumPy ``to_xyz``/``from_xyz`` into an exact ICC v4/v5 profile.
-- **Colorimetry**: ΔE 76/94/2000/CMC, CIECAM02, white points and color temperature.
+- **ICC authoring**: turn your own NumPy ``to_xyz``/``from_xyz`` into an ICC v4 profile, exact where ICC can express
+  the space; ``to_icc_profile(version=5)`` for the rest.
+- **Colorimetry**: ΔE 76/94/2000/CMC/BFD, CIECAM02, white points and color temperature.
 - **Colormaps**: perceptually uniform, gamut-mapped, with color-vision-deficiency previews and matplotlib export.
+- **Measurement data**: read and write CGATS / IT8 files.
 
 New here? Start with :doc:`start/installation` and :doc:`start/quickstart`, then the :doc:`tutorial <tutorial/index>`.
 
@@ -72,12 +74,18 @@ New here? Start with :doc:`start/installation` and :doc:`start/quickstart`, then
      - :doc:`guides/icc-authoring`
    * - Measure color differences, CIECAM02, white points
      - :doc:`guides/colorimetry`
+   * - Build and edit tone curves
+     - :ref:`tone-curves`
    * - Build perceptually uniform colormaps
      - :doc:`guides/colormaps`
    * - Read and write measurement (CGATS / IT8) files
      - :doc:`guides/cgats`
    * - Know how dtypes and shapes become pixel formats
      - :doc:`explanation/formats`
+   * - Upgrade code from before 0.9
+     - :doc:`reference/migrating-0.9`
+   * - Map LittleCMS C calls to Python
+     - :doc:`reference/coming-from-littlecms`
 
 Links: `PyPI <https://pypi.org/project/python-lcms2/>`_ ·
 `Source <https://github.com/wzjoriv/python-lcms2>`_ ·

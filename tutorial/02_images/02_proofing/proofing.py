@@ -2,6 +2,7 @@
 # Soft proofing and gamut checks
 
 Preview colors as a printer would show them with `proof=`, and mark what it cannot show with `gamut_check`.
+See the [transforms guide](https://wzjoriv.github.io/python-lcms2/stable/guides/transforms.html) for more.
 The photo is by Josue N Rivera, CC BY 4.0; see `assets/CREDITS.md`.
 """
 
@@ -22,7 +23,8 @@ print(lcms2.Transform("sRGB", press, intent="relative", bpc=True)(colors))
 
 # %% [markdown]
 # `Profile.cmyk` builds a press with your own total ink limit (`tac`) and black generation (`gcr`).
-# `preserve_black=True` prints RGB black as pure K.
+# `preserve_black=True` prints RGB black as pure K (see
+# [4.2 Print CMYK](../../04_icc_authoring/02_print_cmyk/print_cmyk.py)).
 
 # %%
 own = lcms2.Profile.cmyk(tac=280, gcr=1.0, black_start=0)

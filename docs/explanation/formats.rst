@@ -27,9 +27,10 @@ write one.
 Python lists: all integers → ``uint8`` (or ``uint16`` past 255); any float → ``float64``. Lists into a Lab or XYZ
 source are always ``float64`` values, so ``lcms2.convert([50, 20, -30], "Lab", "sRGB")`` works.
 
-**Value ranges** follow LittleCMS and Photoshop: integer RGB/CMYK use the full integer range; float RGB is 0–1;
-float CMYK (and other ink spaces) is 0–100 percent ink everywhere — profiles, :class:`~lcms2.icc.ICCSpace` and
-``spaces.cmyk``; float Lab is real L\*a\*b\* (L 0–100); float XYZ has Y = 1 for the white.
+**Value ranges** follow LittleCMS and Photoshop: integer RGB/CMYK use the full integer range; float RGB is 0–1; float
+CMYK (and other ink spaces) is 0–100 percent ink everywhere — profiles, :class:`~lcms2.icc.ICCSpace` and
+``spaces.cmyk`` — unless ``normalized=True`` (0–1) is passed to ``convert`` or ``Transform``; float Lab is real
+L\*a\*b\* (L 0–100); float XYZ has Y = 1 for the white.
 
 Profiles generated from a :mod:`lcms2.spaces` color space take that space's own values (OKLab a/b about ±0.4,
 hue in degrees), the same values :func:`lcms2.convert` uses.
@@ -42,3 +43,5 @@ input's leading shape.
 
 A ``Transform`` without explicit formats creates one LittleCMS transform per distinct input format and caches
 it, so calling the same ``Transform`` on ``uint8`` and ``float32`` images both work.
+
+To name a LittleCMS pixel layout yourself, see "Explicit formats" in :doc:`../guides/transforms`.

@@ -6,6 +6,19 @@ Examples
 >>> import numpy as np, lcms2
 >>> lcms2.convert(np.array([255, 0, 0], np.uint8), "sRGB", "Lab", intent="relative").round(2)
 array([54.29, 80.81, 69.89])
+
+Sub-packages
+------------
+cgats
+    Reading and writing CGATS.17 / IT8 measurement files.
+colorimetry
+    Color differences, white points, CIECAM02 and basic color space conversions.
+colormap
+    Perceptually designed colormaps, gamut-mapped to sRGB.
+icc
+    Reading and writing ICC profiles (v2, v4 and v5) in pure NumPy.
+spaces
+    Color spaces defined by conversions to and from CIE XYZ (D50).
 """
 
 __version__ = "0.10.2"

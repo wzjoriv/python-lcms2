@@ -2,6 +2,7 @@
 # Spaces
 
 Convert between OKLab, OKLCh, HSV, Display P3, Rec.2100 and more with `lcms2.spaces`, mixed with ICC profiles.
+See the [color spaces guide](https://wzjoriv.github.io/python-lcms2/stable/guides/spaces.html) for more.
 """
 
 import matplotlib.pyplot as plt

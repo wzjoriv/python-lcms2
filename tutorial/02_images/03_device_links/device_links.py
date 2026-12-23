@@ -1,7 +1,8 @@
 """
 # Device links and options
 
-Bake a transform into a device link, limit ink and adjust colors with abstract profiles.
+Bake a transform into a device link, exchange looks as `.cube` LUTs, limit ink and adjust colors with abstract
+profiles. See the [transforms guide](https://wzjoriv.github.io/python-lcms2/stable/guides/transforms.html) for more.
 """
 
 import numpy as np

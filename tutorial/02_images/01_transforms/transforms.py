@@ -2,6 +2,7 @@
 # Transforms
 
 Reuse a `Transform` on images of any dtype, carry alpha, pick intents and chain profiles.
+See the [transforms guide](https://wzjoriv.github.io/python-lcms2/stable/guides/transforms.html) for more.
 """
 
 import matplotlib.pyplot as plt
