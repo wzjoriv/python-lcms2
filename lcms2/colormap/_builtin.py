@@ -11,6 +11,13 @@ from typing import Any
 from .._deprecation import warn_deprecated
 from .._names import normalize_name, unknown_name
 
+#: 12 categories picked so that every pair stays at least 11 dE2000 apart for normal vision and under
+#: deuteranopia, protanopia and tritanopia; the first four are at least 15.8 apart.
+_MOSAIC = (
+    "#98a20e", "#2af0d5", "#6d66e0", "#28b093", "#e9d401", "#aae496",
+    "#958cde", "#f8b6fe", "#a15e9c", "#2e8f5b", "#f896ac", "#c25335",
+)  # fmt: skip
+
 _SPECS: dict[str, Callable[[Any], Any]] = {
     "glacier": lambda c: c.sequential(250, name="glacier"),
     "ember": lambda c: c.sequential(35, 70, lightness=(0.14, 0.97), chroma=0.15, name="ember"),
@@ -22,6 +29,8 @@ _SPECS: dict[str, Callable[[Any], Any]] = {
     "verdant": lambda c: c.diverging(160, 330, name="verdant"),
     "halo": lambda c: c.cyclic(30, name="halo"),
     "parade": lambda c: c.qualitative(8, name="parade"),
+    "graphite": lambda c: c.sequential(0, chroma=0.0, name="graphite"),
+    "mosaic": lambda c: c.from_colors(_MOSAIC, n=len(_MOSAIC), name="mosaic"),
 }
 
 

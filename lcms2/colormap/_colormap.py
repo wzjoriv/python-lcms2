@@ -175,7 +175,7 @@ class Colormap(GeneratorsMixin, DiagnosticsMixin, ExportMixin):
         --------
         >>> from lcms2.colormap import Colormap
         >>> Colormap.names()[:3]
-        ['ember', 'glacier', 'halo']
+        ['ember', 'glacier', 'graphite']
         """
         from . import _builtin
 
