@@ -8,6 +8,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from .. import _lcms2
+from .._names import unknown_name
 from .._parallel import parallel_worthwhile, run_chunks
 from ._core import _triple
 
@@ -42,8 +43,10 @@ def delta_e(
 
     Raises
     ------
+    UnknownNameError
+        For an unknown method, suggesting close ones (a subclass of ``ValueError``).
     ValueError
-        For an unknown method or an array whose last axis is not 3.
+        For an array whose last axis is not 3.
     TypeError
         For a parameter the chosen method does not take.
 
@@ -61,7 +64,7 @@ def delta_e(
     """
     key = str(method).lower().removeprefix("cie").removeprefix("de").strip()
     if key not in _DE_METHODS:
-        raise ValueError(f"unknown delta E method {method!r}; use one of {sorted(_DE_METHODS)}")
+        raise unknown_name("delta E method", method, sorted(_DE_METHODS))
     code = _DE_METHODS[key]
     names = _DE_PARAMS.get(code, ())
     extra = set(params) - set(names)

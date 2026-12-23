@@ -58,7 +58,7 @@ def test_space_name_lookup():
 
     assert isinstance(_convert._resolve_space("OKLab"), OKLabSpace)
     assert isinstance(_convert._resolve_space("sRGB"), lcms2.Profile)  # built-ins win
-    with pytest.raises(KeyError, match="Color spaces: .*oklab"):
+    with pytest.raises(KeyError, match=r"ColorSpace\.names\(\)"):
         _convert._resolve_space("unknown")
     with pytest.raises(FileNotFoundError):
         _convert._resolve_space("missing.icc")

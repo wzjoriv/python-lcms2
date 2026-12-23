@@ -15,6 +15,7 @@ from numpy.typing import ArrayLike, DTypeLike
 from ._builtins import lookup_builtin
 from ._constants import Intent
 from ._errors import UnknownNameError
+from ._names import unknown_name
 from ._parallel import parallel_worthwhile, run_chunks
 from ._parse import parse_color_text
 from ._profile import Profile
@@ -88,11 +89,11 @@ def _resolve_space(obj: Any) -> Profile | Any:
             if not os.path.splitext(obj)[1] and not any(c in obj for c in "/\\"):
                 from .spaces import ColorSpace
 
-                raise UnknownNameError(
-                    f"unknown color space or profile {obj!r}. Built-in profiles: "
-                    f"{', '.join(Profile.names())}. Color spaces: {', '.join(ColorSpace.names())}. "
-                    "Or pass a path to an ICC file."
+                names = [*Profile.names(), *ColorSpace.names()]
+                err = unknown_name(
+                    "color space or profile", obj, names, "Profile.names() and ColorSpace.names()"
                 )
+                raise UnknownNameError(f"{err.args[0]} Or pass a path to an ICC file.")
         return Profile(obj)
     if _is_space(obj):
         return obj

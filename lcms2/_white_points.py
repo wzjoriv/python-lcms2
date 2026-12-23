@@ -8,6 +8,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from ._data import WHITE_POINTS
+from ._names import unknown_name
 
 __all__ = ["illuminant_xyY", "white_xyz"]
 
@@ -17,17 +18,17 @@ def illuminant_xyY(name: str, degrees: int = 2) -> tuple[float, float, float]:
 
     Raises
     ------
+    UnknownNameError
+        For an unknown illuminant, suggesting close names (a subclass of ``ValueError``).
     ValueError
-        For unknown illuminants or observers, listing the valid ones.
+        For an observer other than 2 or 10.
     """
     if degrees not in WHITE_POINTS:
         raise ValueError(f"degrees must be 2 or 10, got {degrees!r}")
     table = WHITE_POINTS[degrees]
     key = {k.upper(): k for k in table}.get(name.strip().upper())
     if key is None:
-        raise ValueError(
-            f"unknown illuminant {name!r} for the {degrees}° observer; known: {', '.join(table)}"
-        )
+        raise unknown_name("illuminant", name, table, f"lcms2.WHITE_POINTS[{degrees}]")
     return tuple(table[key]["xyY"])  # type: ignore[return-value]
 
 
