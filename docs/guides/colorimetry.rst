@@ -2,24 +2,30 @@ Colorimetry
 ===========
 
 All functions are vectorized over ``(..., 3)`` arrays and broadcast between operands.
+Tutorial lesson: :doc:`../tutorial/03_color_science/02_colorimetry/index`.
 
 Color differences
 -----------------
 
 .. code-block:: python
 
-   >>> lcms2.delta_e([50, 2.6772, -79.7751], [50, 0, -82.7485])          # CIEDE2000
+   >>> round(float(lcms2.delta_e([50, 2.6772, -79.7751], [50, 0, -82.7485])), 4)    # CIEDE2000
    2.0425
    >>> import numpy as np
    >>> lab1 = np.array([[50, 2.6772, -79.7751], [60, 10, 10]])
    >>> lab2 = np.array([[50, 0, -82.7485], [61, 11, 9]])
    >>> lcms2.delta_e(lab1, lab2).round(4)                                 # method="2000" by default
    array([2.0425, 1.637 ])
-   >>> lcms2.delta_e(lab1, lab2, method="76")                             # Euclidean
-   >>> lcms2.delta_e(lab1, lab2, method="94")
-   >>> lcms2.delta_e(lab1, lab2, method="cmc", l=2, c=1)
-   >>> lcms2.delta_e(lab1, lab2, method="bfd")
-   >>> lcms2.delta_e(lab1, lab2, Kl=2)                                    # CIEDE2000 weights
+   >>> lcms2.delta_e(lab1, lab2, method="76").round(4)                    # Euclidean
+   array([4.0011, 1.7321])
+   >>> lcms2.delta_e(lab1, lab2, method="94").round(4)
+   array([1.4083, 1.5462])
+   >>> lcms2.delta_e(lab1, lab2, method="cmc", l=2, c=1).round(4)
+   array([1.7387, 2.3197])
+   >>> lcms2.delta_e(lab1, lab2, method="bfd").round(4)
+   array([1.2195, 2.4407])
+   >>> lcms2.delta_e(lab1, lab2, Kl=2).round(4)                           # CIEDE2000 weights
+   array([2.0425, 1.4518])
 
 CIECAM02
 --------
@@ -41,8 +47,9 @@ Conversions and white points
 constants, and ``white_point_from_temperature`` / ``temperature_from_white_point``.
 
 Every argument that takes one white point is called ``white_point``; a pair is ``src_white_point`` and
-``dst_white_point``. Each accepts an illuminant name from :data:`lcms2.WHITE_POINTS` (``"D65"``, ``"A"``,
-case-insensitive) or numbers, and the numbers keep their meaning per function:
+``dst_white_point``. Each accepts an illuminant name from ``lcms2.WHITE_POINTS[2]`` (or ``[10]``;
+:data:`~lcms2.WHITE_POINTS` is keyed by observer), such as ``"D65"`` or ``"A"`` (case-insensitive), or numbers, and
+the numbers keep their meaning per function:
 
 .. list-table::
    :header-rows: 1
@@ -75,8 +82,12 @@ other names give the 2° CIE chromaticity with ``Y = 1``.
    >>> round(float(temperature_from_white_point(D65, space="XYZ")))   # an XYZ white
    6502
 
+.. _tone-curves:
+
 Tone curves
 -----------
+
+Tutorial lesson: :doc:`../tutorial/01_basics/03_tone_curves/index`.
 
 :class:`lcms2.ToneCurve` wraps LittleCMS curves: ``ToneCurve.gamma(2.2)``, ``ToneCurve.parametric(type, params)`` (the number of parameters depends on the type; ``ToneCurve.parametric(1, [2.2])`` is a pure gamma),
 ``ToneCurve.tabulated(values)``, ``ToneCurve.srgb()``. Call a curve on an array to evaluate it; ``inverse()``,

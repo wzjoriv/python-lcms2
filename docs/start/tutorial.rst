@@ -2,7 +2,8 @@ Tutorial
 ========
 
 The :doc:`course <../tutorial/index>` teaches python-lcms2 in twelve short lessons: converting colors, profiles and
-tone curves, images and proofing, color spaces, colorimetry and measurement files, writing your own ICC profiles, and colormaps.
+tone curves, images and proofing, color spaces, colorimetry and measurement files, writing your own ICC profiles,
+and colormaps.
 
 **Start here:** :doc:`../tutorial/01_basics/01_conversions/index`.
 
@@ -20,7 +21,7 @@ output. To run one, clone the repository and run the script from its folder, for
    * - :doc:`../tutorial/01_basics/index`
      - one-line conversions, built-in and custom profiles, tone curves
    * - :doc:`../tutorial/02_images/index`
-     - transforms on images, dtypes and alpha, intents, soft proofing, gamut checks and device links
+     - transforms on images, dtypes and alpha, intents, soft proofing, gamut checks, device links and ``.cube`` LUTs
    * - :doc:`../tutorial/03_color_science/index`
      - OKLab, HSV, PQ and other spaces, color differences, white points, CIECAM02, CGATS measurement files
    * - :doc:`../tutorial/04_icc_authoring/index`

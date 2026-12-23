@@ -2,6 +2,7 @@
 # Tone curves
 
 Build, evaluate, invert and compose `ToneCurve` objects, and make profiles from them.
+See [tone curves in the colorimetry guide](https://wzjoriv.github.io/python-lcms2/stable/guides/colorimetry.html#tone-curves) for more.
 """
 
 import math
@@ -35,8 +36,9 @@ print(round(srgb.estimate_gamma(precision=0.5), 3))
 
 # %% [markdown]
 # `gamma=` on `Profile.rgb` and `Profile.gray` takes a number, a curve or one per channel.
-# `Profile.linearization` makes a device link of per-channel curves; a `Transform` applies it. Both come back
-# in [2.1 Transforms](../../02_images/01_transforms/) and [2.3 Device links](../../02_images/03_device_links/).
+# `Profile.linearization` makes a device link of per-channel curves; a `Transform` applies it. Transforms come
+# back in [2.1 Transforms](../../02_images/01_transforms/) and device links in
+# [2.3 Device links](../../02_images/03_device_links/).
 
 # %%
 rgb = lcms2.Profile.rgb("D65", gamma=srgb, description="Curve RGB")

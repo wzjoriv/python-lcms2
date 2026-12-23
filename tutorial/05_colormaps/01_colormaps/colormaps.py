@@ -2,6 +2,7 @@
 # Colormaps
 
 Build perceptually uniform colormaps, look values up, check them, preview color blindness and save them.
+See the [colormaps guide](https://wzjoriv.github.io/python-lcms2/stable/guides/colormaps.html) for more.
 """
 
 import matplotlib.pyplot as plt
@@ -19,11 +20,11 @@ print(cmap, cmap.hex()[:3])
 
 # %% [markdown]
 # Built-ins come from `Colormap.get`, and `sequential`, `diverging`, `cyclic` and `qualitative` generate new
-# ones. Each checks its own lightness and step uniformity; a cyclic map returns to its start, so its
-# lightness is never monotonic.
+# ones. Each checks its own lightness and step uniformity; `cyclic` keeps lightness constant, so it counts as
+# monotonic.
 
 # %%
-names = lcms2.colormap.names()
+names = lcms2.Colormap.names()
 for m in (Colormap.get("glacier"), Colormap.diverging("#2b5fb4", "#b4352b"), Colormap.cyclic()):
     print(f"{m.name:15s} monotonic L: {m.is_lightness_monotonic()!s:5s} spread: {m.uniformity():.3f}")
 fig, axes = plt.subplots(len(names), 1, figsize=(6, 0.35 * len(names)), constrained_layout=True)

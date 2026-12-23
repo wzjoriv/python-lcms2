@@ -1,7 +1,7 @@
 """
 Resolve ``lcms2.<Name>`` cross-references to the page that documents the object.
 
-``lcms2.ColorSpace`` and ``lcms2.Colormap`` are documented once, in their modules; documenting them
+Names such as ``lcms2.ColorSpace`` and ``lcms2.delta_e`` are documented once, in their modules; documenting them
 twice would make every short ``ColorSpace`` reference ambiguous.
 """
 
@@ -13,6 +13,11 @@ from typing import Any
 ALIASES = {
     "lcms2.ColorSpace": "lcms2.spaces.ColorSpace",
     "lcms2.Colormap": "lcms2.colormap.Colormap",
+    "lcms2.CIECAM02": "lcms2.colorimetry.CIECAM02",
+    "lcms2.delta_e": "lcms2.colorimetry.delta_e",
+    "lcms2.ICCParseError": "lcms2.icc.ICCParseError",
+    "lcms2.ICCWriteError": "lcms2.icc.ICCWriteError",
+    "lcms2.ICCWriteWarning": "lcms2.icc.ICCWriteWarning",
 }
 
 

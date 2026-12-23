@@ -1,6 +1,7 @@
 # Colorimetry
 
 Color differences, Lab and LCh, white points, chromatic adaptation, and CIECAM02.
+See the [colorimetry guide](https://wzjoriv.github.io/python-lcms2/stable/guides/colorimetry.html) for more.
 
 ```python
 import matplotlib.pyplot as plt

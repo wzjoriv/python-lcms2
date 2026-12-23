@@ -1,13 +1,15 @@
 Coming from LittleCMS
 =====================
 
-python-lcms2 bundles LittleCMS 2 and calls it for profiles, transforms and colour maths. The API is shaped
+python-lcms2 bundles LittleCMS 2 and calls it for profiles, transforms and color math. The API is shaped
 for NumPy rather than mirroring the C functions one to one: pixel formats come from the array's dtype and
 shape, profiles and intents can be given by name, and most functions take whole arrays. This page maps the
 C calls you know to their python-lcms2 equivalents.
 
 Profiles
 --------
+
+See also: :doc:`../guides/profiles` and :doc:`../guides/icc-authoring`.
 
 .. list-table::
    :header-rows: 1
@@ -69,6 +71,8 @@ Profiles
 Transforms
 ----------
 
+See also: :doc:`../guides/transforms` and :doc:`../explanation/formats`.
+
 .. list-table::
    :header-rows: 1
    :widths: 45 55
@@ -91,12 +95,14 @@ Transforms
      - :meth:`Transform.to_device_link <lcms2.Transform.to_device_link>`, or :meth:`Transform.to_cube
        <lcms2.Transform.to_cube>` for a ``.cube`` file
    * - ``cmsSetAdaptationState``
-     - :func:`lcms2.set_adaptation_state`, or ``adaptation=`` per transform
+     - :func:`lcms2.set_adaptation_state`, or a per-profile ``adaptation=[...]`` list on a :class:`~lcms2.Transform`
    * - ``cmsGetEncodedCMMversion``
      - :func:`lcms2.get_version`
 
-Curves and colour maths
------------------------
+Curves and color math
+---------------------
+
+See also: :doc:`../guides/colorimetry`, and :doc:`../guides/cgats` for measurement files.
 
 .. list-table::
    :header-rows: 1
@@ -138,9 +144,9 @@ Not exposed
    * - ``cmsPlugin`` and the plugin API
      - Plugins are compiled C code; there is no Python-level equivalent to offer.
    * - ``cmsGetPostScriptCSA``, ``cmsGetPostScriptCRD``
-     - PostScript colour rendering is a legacy printing path.
-   * - ``cmsAllocNamedColorList`` and writing named-colour profiles
-     - Named colours are read (:attr:`~lcms2.Profile.named_colors`) but not written.
+     - PostScript color rendering is a legacy printing path.
+   * - ``cmsAllocNamedColorList`` and writing named-color profiles
+     - Named colors are read (:attr:`~lcms2.Profile.named_colors`) but not written.
    * - ``cmsSliceSpace16``, ``cmsPipelineEval16``, ``cmsLinkTag``, contexts
      - Low-level helpers: NumPy grids replace space slicing, pipelines run inside transforms, and the
-       library manages its own context.
+       library uses LittleCMS's global context (a private copy only for custom alarm colors).
