@@ -119,8 +119,9 @@ Links: `PyPI <https://pypi.org/project/python-lcms2/>`_ ·
 
    explanation/formats
    explanation/architecture
-   reference/api
    reference/migrating-0.9
+   reference/coming-from-littlecms
+   reference/api
 
 .. toctree::
    :hidden:
