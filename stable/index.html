@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.10.2</span>
+  <span class="sidebar-versions-label">0.11.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="search.html" role="search">
@@ -273,6 +273,10 @@
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -359,9 +363,11 @@ and edit header, text (several languages), tags and metadata; test colors agains
 <li><p><strong>Transforms</strong>: rendering intents, black-point compensation, soft proofing with gamut check, chains, device links,
 <code class="docutils literal notranslate"><span class="pre">.cube</span></code> 3D LUTs.</p></li>
 <li><p><strong>Color spaces</strong>: OKLab, OKLCh, HSV, Rec.2100 PQ/HLG, … as NumPy functions, mixed freely with ICC profiles.</p></li>
-<li><p><strong>ICC authoring</strong>: turn your own NumPy <code class="docutils literal notranslate"><span class="pre">to_xyz</span></code>/<code class="docutils literal notranslate"><span class="pre">from_xyz</span></code> into an exact ICC v4/v5 profile.</p></li>
-<li><p><strong>Colorimetry</strong>: ΔE 76/94/2000/CMC, CIECAM02, white points and color temperature.</p></li>
+<li><p><strong>ICC authoring</strong>: turn your own NumPy <code class="docutils literal notranslate"><span class="pre">to_xyz</span></code>/<code class="docutils literal notranslate"><span class="pre">from_xyz</span></code> into an ICC v4 profile, exact where ICC can express
+the space; <code class="docutils literal notranslate"><span class="pre">to_icc_profile(version=5)</span></code> for the rest.</p></li>
+<li><p><strong>Colorimetry</strong>: ΔE 76/94/2000/CMC/BFD, CIECAM02, white points and color temperature.</p></li>
 <li><p><strong>Colormaps</strong>: perceptually uniform, gamut-mapped, with color-vision-deficiency previews and matplotlib export.</p></li>
+<li><p><strong>Measurement data</strong>: read and write CGATS / IT8 files.</p></li>
 </ul>
 <p>New here? Start with <a class="reference internal" href="start/installation.html"><span class="doc">Installation</span></a> and <a class="reference internal" href="start/quickstart.html"><span class="doc">Quickstart</span></a>, then the <a class="reference internal" href="tutorial/index.html"><span class="doc">tutorial</span></a>.</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -403,14 +409,23 @@ and edit header, text (several languages), tags and metadata; test colors agains
 <tr class="row-even"><td><p>Measure color differences, CIECAM02, white points</p></td>
 <td><p><a class="reference internal" href="guides/colorimetry.html"><span class="doc">Colorimetry</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Build perceptually uniform colormaps</p></td>
+<tr class="row-odd"><td><p>Build and edit tone curves</p></td>
+<td><p><a class="reference internal" href="guides/colorimetry.html#tone-curves"><span class="std std-ref">Tone curves</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Build perceptually uniform colormaps</p></td>
 <td><p><a class="reference internal" href="guides/colormaps.html"><span class="doc">Colormaps</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>Read and write measurement (CGATS / IT8) files</p></td>
+<tr class="row-odd"><td><p>Read and write measurement (CGATS / IT8) files</p></td>
 <td><p><a class="reference internal" href="guides/cgats.html"><span class="doc">Measurement files (CGATS / IT8)</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Know how dtypes and shapes become pixel formats</p></td>
+<tr class="row-even"><td><p>Know how dtypes and shapes become pixel formats</p></td>
 <td><p><a class="reference internal" href="explanation/formats.html"><span class="doc">How arrays become pixel formats</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Upgrade code from before 0.9</p></td>
+<td><p><a class="reference internal" href="reference/migrating-0.9.html"><span class="doc">Migrating to 0.9</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Map LittleCMS C calls to Python</p></td>
+<td><p><a class="reference internal" href="reference/coming-from-littlecms.html"><span class="doc">Coming from LittleCMS</span></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -470,7 +485,7 @@ and edit header, text (several languages), tags and metadata; test colors agains
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=f7a520e2"></script>
+</div><script src="_static/documentation_options.js?v=1a9b1e2b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

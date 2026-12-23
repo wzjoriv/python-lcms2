@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.10.2</span>
+  <span class="sidebar-versions-label">0.11.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
@@ -273,6 +273,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -326,14 +330,16 @@
           <section id="conversions">
 <h1>1.1 Conversions<a class="headerlink" href="#conversions" title="Link to this heading">¶</a></h1>
 <p><strong>Files:</strong> <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/01_basics/01_conversions/conversions.py"><code class="docutils literal notranslate"><span class="pre">conversions.py</span></code></a> · <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/01_basics/01_conversions/conversions.ipynb"><code class="docutils literal notranslate"><span class="pre">conversions.ipynb</span></code></a> · <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/01_basics/01_conversions">the lesson folder</a></p>
-<p>Convert single colors, CSS strings and arrays with one call to <code class="docutils literal notranslate"><span class="pre">lcms2.convert</span></code>.</p>
+<p>Convert single colors, CSS strings and arrays with one call to <code class="docutils literal notranslate"><span class="pre">lcms2.convert</span></code>.
+See the <a class="reference external" href="https://wzjoriv.github.io/python-lcms2/stable/start/quickstart.html">quickstart</a> for more.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lcms2</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">lcms2.convert(data,</span> <span class="pre">source,</span> <span class="pre">target)</span></code> takes profile or color space names. A list of integers is read as
-8-bit RGB; Lab, XYZ and the analytic spaces come back as floats.</p>
+8-bit RGB (16-bit when a value exceeds 255); Lab, XYZ and the analytic spaces (such as <code class="docutils literal notranslate"><span class="pre">oklab</span></code>, see
+<a class="reference internal" href="../../03_color_science/01_spaces/index.html"><span class="std std-doc">3.1 Spaces</span></a>) come back as floats.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">convert</span><span class="p">([</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="s2">"sRGB"</span><span class="p">,</span> <span class="s2">"Lab"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">convert</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="s2">"sRGB"</span><span class="p">,</span> <span class="s2">"oklab"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
 </pre></div>
@@ -357,8 +363,9 @@ a list into an <code class="docutils literal notranslate"><span class="pre">(n,<
  [  46.3  -47.6   48.6]]
 </pre></div>
 </div>
-<p>Arrays keep their shape, with channels on the last axis. The input dtype picks the pixel format: an ICC
-target keeps it, an analytic space such as <code class="docutils literal notranslate"><span class="pre">srgb-linear</span></code> returns floats, and <code class="docutils literal notranslate"><span class="pre">out_dtype</span></code> asks for another one.</p>
+<p>Arrays keep their shape, with channels on the last axis. The input dtype picks the pixel format: RGB and CMYK
+profile targets keep it; Lab, XYZ and analytic spaces such as <code class="docutils literal notranslate"><span class="pre">srgb-linear</span></code> return floats, and <code class="docutils literal notranslate"><span class="pre">out_dtype</span></code> asks
+for another one.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">256</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
 <span class="n">p3</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="s2">"sRGB"</span><span class="p">,</span> <span class="s2">"Display P3"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">img</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="s2">"-&gt;"</span><span class="p">,</span> <span class="n">p3</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">p3</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">p3</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
@@ -432,7 +439,7 @@ target keeps it, an analytic space such as <code class="docutils literal notrans
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=f7a520e2"></script>
+</div><script src="../../../_static/documentation_options.js?v=1a9b1e2b"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

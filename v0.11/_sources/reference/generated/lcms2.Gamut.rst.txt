@@ -1,0 +1,29 @@
+﻿lcms2.Gamut
+===========
+
+.. currentmodule:: lcms2
+
+.. autoclass:: Gamut
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Gamut.__init__
+      ~Gamut.contains
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Gamut.size
+   
+   

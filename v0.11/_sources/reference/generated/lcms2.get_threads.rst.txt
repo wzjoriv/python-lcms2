@@ -1,0 +1,6 @@
+﻿lcms2.get\_threads
+==================
+
+.. currentmodule:: lcms2
+
+.. autofunction:: get_threads

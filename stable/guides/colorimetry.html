@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.10.2</span>
+  <span class="sidebar-versions-label">0.11.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../search.html" role="search">
@@ -273,6 +273,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -325,21 +329,27 @@
         <article role="main" id="furo-main-content">
           <section id="colorimetry">
 <h1>Colorimetry<a class="headerlink" href="#colorimetry" title="Link to this heading">¶</a></h1>
-<p>All functions are vectorized over <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">3)</span></code> arrays and broadcast between operands.</p>
+<p>All functions are vectorized over <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">3)</span></code> arrays and broadcast between operands.
+Tutorial lesson: <a class="reference internal" href="../tutorial/03_color_science/02_colorimetry/index.html"><span class="doc">3.2 Colorimetry</span></a>.</p>
 <section id="color-differences">
 <h2>Color differences<a class="headerlink" href="#color-differences" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">([</span><span class="mi">50</span><span class="p">,</span> <span class="mf">2.6772</span><span class="p">,</span> <span class="o">-</span><span class="mf">79.7751</span><span class="p">],</span> <span class="p">[</span><span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">82.7485</span><span class="p">])</span>          <span class="c1"># CIEDE2000</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">([</span><span class="mi">50</span><span class="p">,</span> <span class="mf">2.6772</span><span class="p">,</span> <span class="o">-</span><span class="mf">79.7751</span><span class="p">],</span> <span class="p">[</span><span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">82.7485</span><span class="p">])),</span> <span class="mi">4</span><span class="p">)</span>    <span class="c1"># CIEDE2000</span>
 <span class="go">2.0425</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">lab1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">50</span><span class="p">,</span> <span class="mf">2.6772</span><span class="p">,</span> <span class="o">-</span><span class="mf">79.7751</span><span class="p">],</span> <span class="p">[</span><span class="mi">60</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">]])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">lab2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">82.7485</span><span class="p">],</span> <span class="p">[</span><span class="mi">61</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">9</span><span class="p">]])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">(</span><span class="n">lab1</span><span class="p">,</span> <span class="n">lab2</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>                                 <span class="c1"># method="2000" by default</span>
 <span class="go">array([2.0425, 1.637 ])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">(</span><span class="n">lab1</span><span class="p">,</span> <span class="n">lab2</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"76"</span><span class="p">)</span>                             <span class="c1"># Euclidean</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">(</span><span class="n">lab1</span><span class="p">,</span> <span class="n">lab2</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"94"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">(</span><span class="n">lab1</span><span class="p">,</span> <span class="n">lab2</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"cmc"</span><span class="p">,</span> <span class="n">l</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">(</span><span class="n">lab1</span><span class="p">,</span> <span class="n">lab2</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"bfd"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">(</span><span class="n">lab1</span><span class="p">,</span> <span class="n">lab2</span><span class="p">,</span> <span class="n">Kl</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>                                    <span class="c1"># CIEDE2000 weights</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">(</span><span class="n">lab1</span><span class="p">,</span> <span class="n">lab2</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"76"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>                    <span class="c1"># Euclidean</span>
+<span class="go">array([4.0011, 1.7321])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">(</span><span class="n">lab1</span><span class="p">,</span> <span class="n">lab2</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"94"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="go">array([1.4083, 1.5462])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">(</span><span class="n">lab1</span><span class="p">,</span> <span class="n">lab2</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"cmc"</span><span class="p">,</span> <span class="n">l</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="go">array([1.7387, 2.3197])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">(</span><span class="n">lab1</span><span class="p">,</span> <span class="n">lab2</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"bfd"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="go">array([1.2195, 2.4407])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">delta_e</span><span class="p">(</span><span class="n">lab1</span><span class="p">,</span> <span class="n">lab2</span><span class="p">,</span> <span class="n">Kl</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>                           <span class="c1"># CIEDE2000 weights</span>
+<span class="go">array([2.0425, 1.4518])</span>
 </pre></div>
 </div>
 </section>
@@ -359,8 +369,9 @@
 <code class="docutils literal notranslate"><span class="pre">xyy_to_xyz</span></code>, <code class="docutils literal notranslate"><span class="pre">adapt(xyz,</span> <span class="pre">src_white_point,</span> <span class="pre">dst_white_point,</span> <span class="pre">method=&quot;bradford&quot;)</span></code>, the <code class="docutils literal notranslate"><span class="pre">D50</span></code>/<code class="docutils literal notranslate"><span class="pre">D65</span></code>
 constants, and <code class="docutils literal notranslate"><span class="pre">white_point_from_temperature</span></code> / <code class="docutils literal notranslate"><span class="pre">temperature_from_white_point</span></code>.</p>
 <p>Every argument that takes one white point is called <code class="docutils literal notranslate"><span class="pre">white_point</span></code>; a pair is <code class="docutils literal notranslate"><span class="pre">src_white_point</span></code> and
-<code class="docutils literal notranslate"><span class="pre">dst_white_point</span></code>. Each accepts an illuminant name from <code class="xref py py-data docutils literal notranslate"><span class="pre">lcms2.WHITE_POINTS</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;D65&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;A&quot;</span></code>,
-case-insensitive) or numbers, and the numbers keep their meaning per function:</p>
+<code class="docutils literal notranslate"><span class="pre">dst_white_point</span></code>. Each accepts an illuminant name from <code class="docutils literal notranslate"><span class="pre">lcms2.WHITE_POINTS[2]</span></code> (or <code class="docutils literal notranslate"><span class="pre">[10]</span></code>;
+<a class="reference internal" href="../reference/api.html#lcms2.WHITE_POINTS" title="lcms2.WHITE_POINTS"><code class="xref py py-data docutils literal notranslate"><span class="pre">WHITE_POINTS</span></code></a> is keyed by observer), such as <code class="docutils literal notranslate"><span class="pre">&quot;D65&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;A&quot;</span></code> (case-insensitive), or numbers, and
+the numbers keep their meaning per function:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -398,7 +409,8 @@ other names give the 2° CIE chromaticity with <code class="docutils literal not
 </div>
 </section>
 <section id="tone-curves">
-<h2>Tone curves<a class="headerlink" href="#tone-curves" title="Link to this heading">¶</a></h2>
+<span id="id1"></span><h2>Tone curves<a class="headerlink" href="#tone-curves" title="Link to this heading">¶</a></h2>
+<p>Tutorial lesson: <a class="reference internal" href="../tutorial/01_basics/03_tone_curves/index.html"><span class="doc">1.3 Tone curves</span></a>.</p>
 <p><a class="reference internal" href="../reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve" title="lcms2.ToneCurve"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.ToneCurve</span></code></a> wraps LittleCMS curves: <code class="docutils literal notranslate"><span class="pre">ToneCurve.gamma(2.2)</span></code>, <code class="docutils literal notranslate"><span class="pre">ToneCurve.parametric(type,</span> <span class="pre">params)</span></code> (the number of parameters depends on the type; <code class="docutils literal notranslate"><span class="pre">ToneCurve.parametric(1,</span> <span class="pre">[2.2])</span></code> is a pure gamma),
 <code class="docutils literal notranslate"><span class="pre">ToneCurve.tabulated(values)</span></code>, <code class="docutils literal notranslate"><span class="pre">ToneCurve.srgb()</span></code>. Call a curve on an array to evaluate it; <code class="docutils literal notranslate"><span class="pre">inverse()</span></code>,
 <code class="docutils literal notranslate"><span class="pre">estimate_gamma()</span></code>, <code class="docutils literal notranslate"><span class="pre">is_monotonic</span></code>, <code class="docutils literal notranslate"><span class="pre">table</span></code>.</p>
@@ -489,7 +501,7 @@ reads them back, and a gamma or parametric curve is one open segment.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=f7a520e2"></script>
+</div><script src="../_static/documentation_options.js?v=1a9b1e2b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

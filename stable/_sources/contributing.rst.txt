@@ -33,6 +33,12 @@ Developer commands
      - Builds the HTML docs into ``docs/_build/html``.
    * - ``dev.py stub generate|check``
      - Type stubs with stubpy.
+   * - ``dev.py notebooks build|check``
+     - Rebuilds the tutorial notebooks and lesson READMEs, or checks the notebooks match their scripts; run after
+       editing tutorial scripts.
+   * - ``python -m stubpy docstrings check lcms2/_lcms2.pyi`` and ``verify``
+     - Checks the extension stub's docstrings (``check``) and that they match the compiled module (``verify``, same
+       path); run after editing ``_lcms2.pyi`` or C docstrings.
    * - ``dev.py version show|bump|set``
      - Reads or changes ``lcms2.__version__``.
    * - ``dev.py lcms2 update``
@@ -40,7 +46,9 @@ Developer commands
    * - ``dev.py lcms2 formats``
      - Regenerates ``lcms2/_native/formats_table.h`` from ``lcms2.h``.
 
-Run ``dev.py check`` before opening a pull request, and add the ``full-tests`` label to run every OS and Python.
+Run ``dev.py check`` before opening a pull request. CI also runs the notebook and stub docstring checks, which
+``dev.py check`` does not, so run those when you touch what they cover. Add the ``full-tests`` label to run every OS
+and Python.
 
 Conventions
 -----------

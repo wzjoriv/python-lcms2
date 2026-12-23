@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.10.2</span>
+  <span class="sidebar-versions-label">0.11.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../search.html" role="search">
@@ -273,6 +273,10 @@
 <li class="toctree-l2"><a class="reference internal" href="generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -325,12 +329,13 @@
         <article role="main" id="furo-main-content">
           <section id="coming-from-littlecms">
 <h1>Coming from LittleCMS<a class="headerlink" href="#coming-from-littlecms" title="Link to this heading">¶</a></h1>
-<p>python-lcms2 bundles LittleCMS 2 and calls it for profiles, transforms and colour maths. The API is shaped
+<p>python-lcms2 bundles LittleCMS 2 and calls it for profiles, transforms and color math. The API is shaped
 for NumPy rather than mirroring the C functions one to one: pixel formats come from the array’s dtype and
 shape, profiles and intents can be given by name, and most functions take whole arrays. This page maps the
 C calls you know to their python-lcms2 equivalents.</p>
 <section id="profiles">
 <h2>Profiles<a class="headerlink" href="#profiles" title="Link to this heading">¶</a></h2>
+<p>See also: <a class="reference internal" href="../guides/profiles.html"><span class="doc">Profiles</span></a> and <a class="reference internal" href="../guides/icc-authoring.html"><span class="doc">ICC authoring</span></a>.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -418,6 +423,7 @@ corrected)</p></td>
 </section>
 <section id="transforms">
 <h2>Transforms<a class="headerlink" href="#transforms" title="Link to this heading">¶</a></h2>
+<p>See also: <a class="reference internal" href="../guides/transforms.html"><span class="doc">Transforms</span></a> and <a class="reference internal" href="../explanation/formats.html"><span class="doc">How arrays become pixel formats</span></a>.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -450,7 +456,7 @@ shape, and strides, alpha and <code class="docutils literal notranslate"><span c
 <td><p><a class="reference internal" href="generated/lcms2.Transform.html#lcms2.Transform.to_device_link" title="lcms2.Transform.to_device_link"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Transform.to_device_link</span></code></a>, or <a class="reference internal" href="generated/lcms2.Transform.html#lcms2.Transform.to_cube" title="lcms2.Transform.to_cube"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Transform.to_cube</span></code></a> for a <code class="docutils literal notranslate"><span class="pre">.cube</span></code> file</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cmsSetAdaptationState</span></code></p></td>
-<td><p><a class="reference internal" href="generated/lcms2.set_adaptation_state.html#lcms2.set_adaptation_state" title="lcms2.set_adaptation_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">lcms2.set_adaptation_state()</span></code></a>, or <code class="docutils literal notranslate"><span class="pre">adaptation=</span></code> per transform</p></td>
+<td><p><a class="reference internal" href="generated/lcms2.set_adaptation_state.html#lcms2.set_adaptation_state" title="lcms2.set_adaptation_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">lcms2.set_adaptation_state()</span></code></a>, or a per-profile <code class="docutils literal notranslate"><span class="pre">adaptation=[...]</span></code> list on a <a class="reference internal" href="generated/lcms2.Transform.html#lcms2.Transform" title="lcms2.Transform"><code class="xref py py-class docutils literal notranslate"><span class="pre">Transform</span></code></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cmsGetEncodedCMMversion</span></code></p></td>
 <td><p><a class="reference internal" href="generated/lcms2.get_version.html#lcms2.get_version" title="lcms2.get_version"><code class="xref py py-func docutils literal notranslate"><span class="pre">lcms2.get_version()</span></code></a></p></td>
@@ -459,8 +465,9 @@ shape, and strides, alpha and <code class="docutils literal notranslate"><span c
 </table>
 </div>
 </section>
-<section id="curves-and-colour-maths">
-<h2>Curves and colour maths<a class="headerlink" href="#curves-and-colour-maths" title="Link to this heading">¶</a></h2>
+<section id="curves-and-color-math">
+<h2>Curves and color math<a class="headerlink" href="#curves-and-color-math" title="Link to this heading">¶</a></h2>
+<p>See also: <a class="reference internal" href="../guides/colorimetry.html"><span class="doc">Colorimetry</span></a>, and <a class="reference internal" href="../guides/cgats.html"><span class="doc">Measurement files (CGATS / IT8)</span></a> for measurement files.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -484,7 +491,7 @@ shape, and strides, alpha and <code class="docutils literal notranslate"><span c
 <a class="reference internal" href="generated/lcms2.ToneCurve.html#lcms2.ToneCurve.smooth" title="lcms2.ToneCurve.smooth"><code class="xref py py-meth docutils literal notranslate"><span class="pre">smooth()</span></code></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cmsDeltaE</span></code>, <code class="docutils literal notranslate"><span class="pre">cmsCIE94DeltaE</span></code>, <code class="docutils literal notranslate"><span class="pre">cmsCIE2000DeltaE</span></code>, <code class="docutils literal notranslate"><span class="pre">cmsCMCdeltaE</span></code>, <code class="docutils literal notranslate"><span class="pre">cmsBFDdeltaE</span></code></p></td>
-<td><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lcms2.delta_e()</span></code> with <code class="docutils literal notranslate"><span class="pre">method=&quot;76&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;94&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;2000&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;cmc&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;bfd&quot;</span></code>, on whole arrays</p></td>
+<td><p><a class="reference internal" href="generated/lcms2.colorimetry.html#lcms2.colorimetry.delta_e" title="lcms2.colorimetry.delta_e"><code class="xref py py-func docutils literal notranslate"><span class="pre">lcms2.delta_e()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">method=&quot;76&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;94&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;2000&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;cmc&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;bfd&quot;</span></code>, on whole arrays</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cmsXYZ2Lab</span></code>, <code class="docutils literal notranslate"><span class="pre">cmsLab2XYZ</span></code>, <code class="docutils literal notranslate"><span class="pre">cmsLab2LCh</span></code>, <code class="docutils literal notranslate"><span class="pre">cmsXYZ2xyY</span></code> and their inverses</p></td>
 <td><p><a class="reference internal" href="generated/lcms2.colorimetry.html#module-lcms2.colorimetry" title="lcms2.colorimetry"><code class="xref py py-mod docutils literal notranslate"><span class="pre">lcms2.colorimetry</span></code></a> (<code class="docutils literal notranslate"><span class="pre">xyz_to_lab</span></code>, <code class="docutils literal notranslate"><span class="pre">lab_to_xyz</span></code>, <code class="docutils literal notranslate"><span class="pre">lab_to_lch</span></code>, <code class="docutils literal notranslate"><span class="pre">xyz_to_xyy</span></code>, …)</p></td>
@@ -497,7 +504,7 @@ shape, and strides, alpha and <code class="docutils literal notranslate"><span c
 <a class="reference internal" href="generated/lcms2.colorimetry.html#lcms2.colorimetry.temperature_from_white_point" title="lcms2.colorimetry.temperature_from_white_point"><code class="xref py py-func docutils literal notranslate"><span class="pre">temperature_from_white_point()</span></code></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cmsCIECAM02Init</span></code>, <code class="docutils literal notranslate"><span class="pre">cmsCIECAM02Forward</span></code>, <code class="docutils literal notranslate"><span class="pre">cmsCIECAM02Reverse</span></code></p></td>
-<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.CIECAM02</span></code> and its <code class="docutils literal notranslate"><span class="pre">forward</span></code> / <code class="docutils literal notranslate"><span class="pre">reverse</span></code> methods</p></td>
+<td><p><a class="reference internal" href="generated/lcms2.colorimetry.html#lcms2.colorimetry.CIECAM02" title="lcms2.colorimetry.CIECAM02"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.CIECAM02</span></code></a> and its <code class="docutils literal notranslate"><span class="pre">forward</span></code> / <code class="docutils literal notranslate"><span class="pre">reverse</span></code> methods</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cmsIT8*</span></code> (CGATS measurement files)</p></td>
 <td><p><a class="reference internal" href="generated/lcms2.CGATS.html#lcms2.CGATS" title="lcms2.CGATS"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.CGATS</span></code></a></p></td>
@@ -524,14 +531,14 @@ shape, and strides, alpha and <code class="docutils literal notranslate"><span c
 <td><p>Plugins are compiled C code; there is no Python-level equivalent to offer.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cmsGetPostScriptCSA</span></code>, <code class="docutils literal notranslate"><span class="pre">cmsGetPostScriptCRD</span></code></p></td>
-<td><p>PostScript colour rendering is a legacy printing path.</p></td>
+<td><p>PostScript color rendering is a legacy printing path.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cmsAllocNamedColorList</span></code> and writing named-colour profiles</p></td>
-<td><p>Named colours are read (<a class="reference internal" href="generated/lcms2.Profile.html#lcms2.Profile.named_colors" title="lcms2.Profile.named_colors"><code class="xref py py-attr docutils literal notranslate"><span class="pre">named_colors</span></code></a>) but not written.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cmsAllocNamedColorList</span></code> and writing named-color profiles</p></td>
+<td><p>Named colors are read (<a class="reference internal" href="generated/lcms2.Profile.html#lcms2.Profile.named_colors" title="lcms2.Profile.named_colors"><code class="xref py py-attr docutils literal notranslate"><span class="pre">named_colors</span></code></a>) but not written.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cmsSliceSpace16</span></code>, <code class="docutils literal notranslate"><span class="pre">cmsPipelineEval16</span></code>, <code class="docutils literal notranslate"><span class="pre">cmsLinkTag</span></code>, contexts</p></td>
 <td><p>Low-level helpers: NumPy grids replace space slicing, pipelines run inside transforms, and the
-library manages its own context.</p></td>
+library uses LittleCMS’s global context (a private copy only for custom alarm colors).</p></td>
 </tr>
 </tbody>
 </table>
@@ -597,7 +604,7 @@ library manages its own context.</p></td>
 <li><a class="reference internal" href="#">Coming from LittleCMS</a><ul>
 <li><a class="reference internal" href="#profiles">Profiles</a></li>
 <li><a class="reference internal" href="#transforms">Transforms</a></li>
-<li><a class="reference internal" href="#curves-and-colour-maths">Curves and colour maths</a></li>
+<li><a class="reference internal" href="#curves-and-color-math">Curves and color math</a></li>
 <li><a class="reference internal" href="#not-exposed">Not exposed</a></li>
 </ul>
 </li>
@@ -610,7 +617,7 @@ library manages its own context.</p></td>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=f7a520e2"></script>
+</div><script src="../_static/documentation_options.js?v=1a9b1e2b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

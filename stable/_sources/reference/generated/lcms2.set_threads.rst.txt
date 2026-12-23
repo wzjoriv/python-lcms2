@@ -1,0 +1,6 @@
+﻿lcms2.set\_threads
+==================
+
+.. currentmodule:: lcms2
+
+.. autofunction:: set_threads

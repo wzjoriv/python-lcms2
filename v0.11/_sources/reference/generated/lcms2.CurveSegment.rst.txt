@@ -1,0 +1,32 @@
+﻿lcms2.CurveSegment
+==================
+
+.. currentmodule:: lcms2
+
+.. autoclass:: CurveSegment
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~CurveSegment.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CurveSegment.params
+      ~CurveSegment.samples
+      ~CurveSegment.type
+      ~CurveSegment.start
+      ~CurveSegment.end
+   
+   

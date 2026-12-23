@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.10.2</span>
+  <span class="sidebar-versions-label">0.11.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../search.html" role="search">
@@ -273,6 +273,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -363,9 +367,10 @@ write one.</p>
 </div>
 <p>Python lists: all integers → <code class="docutils literal notranslate"><span class="pre">uint8</span></code> (or <code class="docutils literal notranslate"><span class="pre">uint16</span></code> past 255); any float → <code class="docutils literal notranslate"><span class="pre">float64</span></code>. Lists into a Lab or XYZ
 source are always <code class="docutils literal notranslate"><span class="pre">float64</span></code> values, so <code class="docutils literal notranslate"><span class="pre">lcms2.convert([50,</span> <span class="pre">20,</span> <span class="pre">-30],</span> <span class="pre">&quot;Lab&quot;,</span> <span class="pre">&quot;sRGB&quot;)</span></code> works.</p>
-<p><strong>Value ranges</strong> follow LittleCMS and Photoshop: integer RGB/CMYK use the full integer range; float RGB is 0–1;
-float CMYK (and other ink spaces) is 0–100 percent ink everywhere — profiles, <a class="reference internal" href="../reference/generated/lcms2.icc.html#lcms2.icc.ICCSpace" title="lcms2.icc.ICCSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">ICCSpace</span></code></a> and
-<code class="docutils literal notranslate"><span class="pre">spaces.cmyk</span></code>; float Lab is real L*a*b* (L 0–100); float XYZ has Y = 1 for the white.</p>
+<p><strong>Value ranges</strong> follow LittleCMS and Photoshop: integer RGB/CMYK use the full integer range; float RGB is 0–1; float
+CMYK (and other ink spaces) is 0–100 percent ink everywhere — profiles, <a class="reference internal" href="../reference/generated/lcms2.icc.html#lcms2.icc.ICCSpace" title="lcms2.icc.ICCSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">ICCSpace</span></code></a> and
+<code class="docutils literal notranslate"><span class="pre">spaces.cmyk</span></code> — unless <code class="docutils literal notranslate"><span class="pre">normalized=True</span></code> (0–1) is passed to <code class="docutils literal notranslate"><span class="pre">convert</span></code> or <code class="docutils literal notranslate"><span class="pre">Transform</span></code>; float Lab is real
+L*a*b* (L 0–100); float XYZ has Y = 1 for the white.</p>
 <p>Profiles generated from a <a class="reference internal" href="../reference/generated/lcms2.spaces.html#module-lcms2.spaces" title="lcms2.spaces"><code class="xref py py-mod docutils literal notranslate"><span class="pre">lcms2.spaces</span></code></a> color space take that space’s own values (OKLab a/b about ±0.4,
 hue in degrees), the same values <a class="reference internal" href="../reference/generated/lcms2.convert.html#lcms2.convert" title="lcms2.convert"><code class="xref py py-func docutils literal notranslate"><span class="pre">lcms2.convert()</span></code></a> uses.</p>
 <p><strong>Output dtype</strong>: the input dtype, except integer input converted to Lab or XYZ gives <code class="docutils literal notranslate"><span class="pre">float64</span></code>, since encoded
@@ -374,6 +379,7 @@ integer Lab is rarely what you want. <code class="docutils literal notranslate">
 input’s leading shape.</p>
 <p>A <code class="docutils literal notranslate"><span class="pre">Transform</span></code> without explicit formats creates one LittleCMS transform per distinct input format and caches
 it, so calling the same <code class="docutils literal notranslate"><span class="pre">Transform</span></code> on <code class="docutils literal notranslate"><span class="pre">uint8</span></code> and <code class="docutils literal notranslate"><span class="pre">float32</span></code> images both work.</p>
+<p>To name a LittleCMS pixel layout yourself, see “Explicit formats” in <a class="reference internal" href="../guides/transforms.html"><span class="doc">Transforms</span></a>.</p>
 </section>
 
         </article>
@@ -425,7 +431,7 @@ it, so calling the same <code class="docutils literal notranslate"><span class="
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=f7a520e2"></script>
+</div><script src="../_static/documentation_options.js?v=1a9b1e2b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

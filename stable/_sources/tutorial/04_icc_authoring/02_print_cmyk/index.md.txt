@@ -3,8 +3,8 @@
 **Files:** [`print_cmyk.py`](https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/02_print_cmyk/print_cmyk.py) · [`print_cmyk.ipynb`](https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/02_print_cmyk/print_cmyk.ipynb) · [the lesson folder](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/04_icc_authoring/02_print_cmyk)
 
 Build a CMYK press profile from an ink model: paper, total ink limit and black generation. Save it and
-soft-proof colors on it. The [ICC authoring guide](https://wzjoriv.github.io/python-lcms2/stable/guides/icc-authoring.html)
-covers how profiles are written.
+soft-proof colors on it. See [Printing in CMYK](https://wzjoriv.github.io/python-lcms2/stable/guides/profiles.html#printing-in-cmyk) in the
+profiles guide for more.
 
 ```python
 import matplotlib.pyplot as plt

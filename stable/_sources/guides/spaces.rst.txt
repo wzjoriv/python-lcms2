@@ -1,8 +1,9 @@
 Color spaces
 ============
 
-:mod:`lcms2.spaces` defines color spaces as NumPy functions to and from CIE XYZ (D50). They need no ICC
-profile and mix freely with profiles.
+:mod:`lcms2.spaces` defines color spaces as NumPy functions to and from CIE XYZ (D50). They need no ICC profile and
+mix freely with profiles. To write one as an ICC profile see :doc:`icc-authoring`; tutorial lesson:
+:doc:`../tutorial/03_color_science/01_spaces/index`.
 
 .. code-block:: python
 
@@ -81,7 +82,7 @@ hue channels.
 
 ``channel_names`` names the channels (``("h", "s", "v")`` for ``hsv``). Subclasses set it as a class attribute, or pass
 ``channel_names=`` to the constructor; names must be unique ignoring case and match ``n_channels``. Without it they
-follow the ICC data colour space (``r, g, b``; ``gray``; ``c, m, y, k``; ``ch1`` to ``chN``). An ``nCLR`` space
+follow the ICC data color space (``r, g, b``; ``gray``; ``c, m, y, k``; ``ch1`` to ``chN``). An ``nCLR`` space
 with custom names is saved with a ``clrt`` colorant table, and :attr:`lcms2.Profile.channel_names` reads it back.
 
 Hue is in degrees (0 to 360) in ``hsv``, ``hwb``, ``lch`` and ``oklch``, not a 0 to 1 fraction or a number of turns:

@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.10.2</span>
+  <span class="sidebar-versions-label">0.11.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../search.html" role="search">
@@ -273,6 +273,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -348,6 +352,7 @@ dtype, except that integer data converted to Lab or XYZ comes back as <code clas
 <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">names</span><span class="p">()</span>                         <span class="c1"># the 26 built-in names; Profile.get(name) builds one</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">press.icc</span></code> stands for your printer’s profile; the built-in <code class="docutils literal notranslate"><span class="pre">lcms2.Profile(&quot;Coated</span> <span class="pre">CMYK&quot;)</span></code> works without a file.</p>
 <p><code class="docutils literal notranslate"><span class="pre">Profile.transform</span></code> converts from that profile to another:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lab</span> <span class="o">=</span> <span class="n">srgb</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="s2">"Lab"</span><span class="p">)</span>              <span class="c1"># float64 L*a*b* (D50)</span>
 </pre></div>
@@ -357,7 +362,7 @@ dtype, except that integer data converted to Lab or XYZ comes back as <code clas
 <h2>Reuse a transform<a class="headerlink" href="#reuse-a-transform" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">lcms2.convert</span></code> caches recent transforms. For explicit control, create a <code class="docutils literal notranslate"><span class="pre">Transform</span></code> once and call it. The
 default rendering intent is relative colorimetric; pass <code class="docutils literal notranslate"><span class="pre">intent=&quot;perceptual&quot;</span></code> for photos going to a printer.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">to_print</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">(</span><span class="n">srgb</span><span class="p">,</span> <span class="n">cmyk</span><span class="p">,</span> <span class="n">intent</span><span class="o">=</span><span class="s2">"relative"</span><span class="p">,</span> <span class="n">bpc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">to_print</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">(</span><span class="n">srgb</span><span class="p">,</span> <span class="n">cmyk</span><span class="p">,</span> <span class="n">intent</span><span class="o">=</span><span class="s2">"perceptual"</span><span class="p">,</span> <span class="n">bpc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">ink</span> <span class="o">=</span> <span class="n">to_print</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>                           <span class="c1"># (H, W, 4) uint8</span>
 </pre></div>
 </div>
@@ -375,6 +380,7 @@ default rendering intent is relative colorimetric; pass <code class="docutils li
 <section id="next">
 <h2>Next<a class="headerlink" href="#next" title="Link to this heading">¶</a></h2>
 <ul class="simple">
+<li><p><a class="reference internal" href="../guides/profiles.html"><span class="doc">Profiles</span></a>: open, inspect, edit and create profiles</p></li>
 <li><p><a class="reference internal" href="../guides/transforms.html"><span class="doc">Transforms</span></a>: intents, proofing, chains</p></li>
 <li><p><a class="reference internal" href="../guides/spaces.html"><span class="doc">Color spaces</span></a>: OKLab, HSV, PQ and friends</p></li>
 <li><p><a class="reference internal" href="../guides/colormaps.html"><span class="doc">Colormaps</span></a>: colormaps</p></li>
@@ -457,7 +463,7 @@ default rendering intent is relative colorimetric; pass <code class="docutils li
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=f7a520e2"></script>
+</div><script src="../_static/documentation_options.js?v=1a9b1e2b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

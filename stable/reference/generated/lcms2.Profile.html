@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.10.2</span>
+  <span class="sidebar-versions-label">0.11.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
@@ -273,6 +273,10 @@
 <li class="toctree-l2"><a class="reference internal" href="lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.icc.html">lcms2.icc</a></li>
@@ -716,7 +720,7 @@ output values outside 0..1 are clipped.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>space</strong> (<a class="reference internal" href="lcms2.spaces.html#lcms2.spaces.ColorSpace" title="lcms2.spaces.ColorSpace"><em>ColorSpace</em></a>) – The space; its NumPy <code class="docutils literal notranslate"><span class="pre">to_xyz</span></code>/<code class="docutils literal notranslate"><span class="pre">from_xyz</span></code> are traced into an exact profile.</p></li>
-<li><p><strong>strict</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Raise <code class="xref py py-class docutils literal notranslate"><span class="pre">ICCWriteError</span></code> instead of falling back to sampled lookup
+<li><p><strong>strict</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Raise <a class="reference internal" href="lcms2.icc.html#lcms2.icc.ICCWriteError" title="lcms2.icc.ICCWriteError"><code class="xref py py-class docutils literal notranslate"><span class="pre">ICCWriteError</span></code></a> instead of falling back to sampled lookup
 tables when the functions cannot be traced (data-dependent branching, <code class="docutils literal notranslate"><span class="pre">float()</span></code>,
 random numbers, non-NumPy libraries). Defaults to False.</p></li>
 </ul>
@@ -1087,7 +1091,7 @@ solid and overprint Lab), <code class="docutils literal notranslate"><span class
 
 <dl class="py property">
 <dt class="sig sig-object py" id="lcms2.Profile.color_space">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">color_space</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ColorSpaceSignature</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.color_space" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">color_space</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature" title="lcms2._constants.ColorSpaceSignature"><span class="pre">ColorSpaceSignature</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.color_space" title="Link to this definition">¶</a></dt>
 <dd><p>Data colour space (<code class="docutils literal notranslate"><span class="pre">&quot;RGB&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;CMYK&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Lab&quot;</span></code> …).</p>
 </dd></dl>
 
@@ -1173,7 +1177,7 @@ Defaults to False.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="lcms2.Profile.device_class">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_class</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">DeviceClass</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.device_class" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_class</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="lcms2.DeviceClass.html#lcms2.DeviceClass" title="lcms2._constants.DeviceClass"><span class="pre">DeviceClass</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.device_class" title="Link to this definition">¶</a></dt>
 <dd><p>Profile class (<code class="docutils literal notranslate"><span class="pre">display</span></code>, <code class="docutils literal notranslate"><span class="pre">output</span></code>, <code class="docutils literal notranslate"><span class="pre">link</span></code> …).</p>
 </dd></dl>
 
@@ -1574,7 +1578,7 @@ name/value strings are handled, not the optional localised display names.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="lcms2.Profile.pcs">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">pcs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ColorSpaceSignature</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.pcs" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">pcs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature" title="lcms2._constants.ColorSpaceSignature"><span class="pre">ColorSpaceSignature</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#lcms2.Profile.pcs" title="Link to this definition">¶</a></dt>
 <dd><p>Profile connection space (<code class="docutils literal notranslate"><span class="pre">&quot;XYZ&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;Lab&quot;</span></code>).</p>
 </dd></dl>
 
@@ -2004,7 +2008,7 @@ when no language is; empty when the field is absent.</p>
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=f7a520e2"></script>
+</div><script src="../../_static/documentation_options.js?v=1a9b1e2b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

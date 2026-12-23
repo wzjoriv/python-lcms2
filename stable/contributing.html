@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.10.2</span>
+  <span class="sidebar-versions-label">0.11.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="search.html" role="search">
@@ -273,6 +273,10 @@
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -363,6 +367,14 @@ code in <code class="docutils literal notranslate"><span class="pre">lcms2/_nati
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dev.py</span> <span class="pre">stub</span> <span class="pre">generate|check</span></code></p></td>
 <td><p>Type stubs with stubpy.</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dev.py</span> <span class="pre">notebooks</span> <span class="pre">build|check</span></code></p></td>
+<td><p>Rebuilds the tutorial notebooks and lesson READMEs, or checks the notebooks match their scripts; run after
+editing tutorial scripts.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">stubpy</span> <span class="pre">docstrings</span> <span class="pre">check</span> <span class="pre">lcms2/_lcms2.pyi</span></code> and <code class="docutils literal notranslate"><span class="pre">verify</span></code></p></td>
+<td><p>Checks the extension stub’s docstrings (<code class="docutils literal notranslate"><span class="pre">check</span></code>) and that they match the compiled module (<code class="docutils literal notranslate"><span class="pre">verify</span></code>, same
+path); run after editing <code class="docutils literal notranslate"><span class="pre">_lcms2.pyi</span></code> or C docstrings.</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dev.py</span> <span class="pre">version</span> <span class="pre">show|bump|set</span></code></p></td>
 <td><p>Reads or changes <code class="docutils literal notranslate"><span class="pre">lcms2.__version__</span></code>.</p></td>
 </tr>
@@ -375,7 +387,9 @@ code in <code class="docutils literal notranslate"><span class="pre">lcms2/_nati
 </tbody>
 </table>
 </div>
-<p>Run <code class="docutils literal notranslate"><span class="pre">dev.py</span> <span class="pre">check</span></code> before opening a pull request, and add the <code class="docutils literal notranslate"><span class="pre">full-tests</span></code> label to run every OS and Python.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">dev.py</span> <span class="pre">check</span></code> before opening a pull request. CI also runs the notebook and stub docstring checks, which
+<code class="docutils literal notranslate"><span class="pre">dev.py</span> <span class="pre">check</span></code> does not, so run those when you touch what they cover. Add the <code class="docutils literal notranslate"><span class="pre">full-tests</span></code> label to run every OS
+and Python.</p>
 </section>
 <section id="conventions">
 <h2>Conventions<a class="headerlink" href="#conventions" title="Link to this heading">¶</a></h2>
@@ -451,7 +465,7 @@ code in <code class="docutils literal notranslate"><span class="pre">lcms2/_nati
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=f7a520e2"></script>
+</div><script src="_static/documentation_options.js?v=1a9b1e2b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

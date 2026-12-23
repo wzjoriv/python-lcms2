@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.10.2</span>
+  <span class="sidebar-versions-label">0.11.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
@@ -273,6 +273,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -326,7 +330,8 @@
           <section id="profiles">
 <h1>1.2 Profiles<a class="headerlink" href="#profiles" title="Link to this heading">¶</a></h1>
 <p><strong>Files:</strong> <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/01_basics/02_profiles/profiles.py"><code class="docutils literal notranslate"><span class="pre">profiles.py</span></code></a> · <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/01_basics/02_profiles/profiles.ipynb"><code class="docutils literal notranslate"><span class="pre">profiles.ipynb</span></code></a> · <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/01_basics/02_profiles">the lesson folder</a></p>
-<p>Open, inspect, edit, create and save ICC profiles.</p>
+<p>Open, inspect, edit, create and save ICC profiles.
+See the <a class="reference external" href="https://wzjoriv.github.io/python-lcms2/stable/guides/profiles.html">profiles guide</a> for more.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">lcms2</span>
 </pre></div>
 </div>
@@ -373,8 +378,8 @@ My display
  [  0 213   0]]
 </pre></div>
 </div>
-<p>Profiles also report what they can do: the black point for an intent, the channel names, the total ink limit
-of a CMYK press and whether an intent is supported.</p>
+<p>Profiles also report what they can do: the black point for an intent, the channel names, the most ink the
+tables of a CMYK press reach (<code class="docutils literal notranslate"><span class="pre">tac</span></code>, 318 here under its 330 limit) and whether an intent is supported.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">press</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"Coated CMYK"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">press</span><span class="o">.</span><span class="n">channel_names</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">press</span><span class="o">.</span><span class="n">tac</span><span class="p">),</span> <span class="n">press</span><span class="o">.</span><span class="n">black_point</span><span class="p">(</span><span class="s2">"relative"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">press</span><span class="o">.</span><span class="n">is_intent_supported</span><span class="p">(</span><span class="s2">"perceptual"</span><span class="p">),</span> <span class="n">srgb</span><span class="o">.</span><span class="n">is_matrix_shaper</span><span class="p">)</span>
@@ -450,7 +455,7 @@ in every language, <code class="docutils literal notranslate"><span class="pre">
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=f7a520e2"></script>
+</div><script src="../../../_static/documentation_options.js?v=1a9b1e2b"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

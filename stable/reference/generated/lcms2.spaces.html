@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.10.2</span>
+  <span class="sidebar-versions-label">0.11.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
@@ -273,6 +273,10 @@
 <li class="toctree-l2"><a class="reference internal" href="lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lcms2.icc.html">lcms2.icc</a></li>
@@ -637,7 +641,7 @@ from the channel count, denser when the functions cannot be traced.</p></li>
 <li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Profile description text. Defaults to the class name.</p></li>
 <li><p><strong>copyright</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Profile copyright text. Defaults to a generic notice.</p></li>
 <li><p><strong>force_clut</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Always write sampled lookup tables. Defaults to False.</p></li>
-<li><p><strong>strict</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Raise <code class="xref py py-class docutils literal notranslate"><span class="pre">ICCWriteError</span></code> instead of falling back to sampled lookup
+<li><p><strong>strict</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Raise <a class="reference internal" href="lcms2.icc.html#lcms2.icc.ICCWriteError" title="lcms2.icc.ICCWriteError"><code class="xref py py-class docutils literal notranslate"><span class="pre">ICCWriteError</span></code></a> instead of falling back to sampled lookup
 tables when <cite>to_xyz</cite> or <cite>from_xyz</cite> has no exact representation, for example
 because it branches on values or calls a non-NumPy library. The message names
 the operation that could not be traced. Defaults to False.</p></li>
@@ -2810,7 +2814,7 @@ Defaults to False.</p></li>
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=f7a520e2"></script>
+</div><script src="../../_static/documentation_options.js?v=1a9b1e2b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

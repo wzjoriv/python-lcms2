@@ -1,0 +1,83 @@
+﻿lcms2.DeviceClass
+=================
+
+.. currentmodule:: lcms2
+
+.. autoclass:: DeviceClass
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~DeviceClass.encode
+      ~DeviceClass.replace
+      ~DeviceClass.split
+      ~DeviceClass.rsplit
+      ~DeviceClass.join
+      ~DeviceClass.capitalize
+      ~DeviceClass.casefold
+      ~DeviceClass.title
+      ~DeviceClass.center
+      ~DeviceClass.count
+      ~DeviceClass.expandtabs
+      ~DeviceClass.find
+      ~DeviceClass.partition
+      ~DeviceClass.index
+      ~DeviceClass.ljust
+      ~DeviceClass.lower
+      ~DeviceClass.lstrip
+      ~DeviceClass.rfind
+      ~DeviceClass.rindex
+      ~DeviceClass.rjust
+      ~DeviceClass.rstrip
+      ~DeviceClass.rpartition
+      ~DeviceClass.splitlines
+      ~DeviceClass.strip
+      ~DeviceClass.swapcase
+      ~DeviceClass.translate
+      ~DeviceClass.upper
+      ~DeviceClass.startswith
+      ~DeviceClass.endswith
+      ~DeviceClass.removeprefix
+      ~DeviceClass.removesuffix
+      ~DeviceClass.isascii
+      ~DeviceClass.islower
+      ~DeviceClass.isupper
+      ~DeviceClass.istitle
+      ~DeviceClass.isspace
+      ~DeviceClass.isdecimal
+      ~DeviceClass.isdigit
+      ~DeviceClass.isnumeric
+      ~DeviceClass.isalpha
+      ~DeviceClass.isalnum
+      ~DeviceClass.isidentifier
+      ~DeviceClass.isprintable
+      ~DeviceClass.zfill
+      ~DeviceClass.format
+      ~DeviceClass.format_map
+      ~DeviceClass.maketrans
+      ~DeviceClass.from_signature
+      ~DeviceClass.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~DeviceClass.signature
+      ~DeviceClass.INPUT
+      ~DeviceClass.DISPLAY
+      ~DeviceClass.OUTPUT
+      ~DeviceClass.LINK
+      ~DeviceClass.ABSTRACT
+      ~DeviceClass.COLOR_SPACE
+      ~DeviceClass.NAMED_COLOR
+   
+   

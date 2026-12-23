@@ -3,6 +3,7 @@
 **Files:** [`colorimetry.py`](https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/03_color_science/02_colorimetry/colorimetry.py) · [`colorimetry.ipynb`](https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/03_color_science/02_colorimetry/colorimetry.ipynb) · [the lesson folder](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/03_color_science/02_colorimetry)
 
 Color differences, Lab and LCh, white points, chromatic adaptation, and CIECAM02.
+See the [colorimetry guide](https://wzjoriv.github.io/python-lcms2/stable/guides/colorimetry.html) for more.
 
 ```python
 import matplotlib.pyplot as plt

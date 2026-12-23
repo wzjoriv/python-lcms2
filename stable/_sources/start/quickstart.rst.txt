@@ -28,6 +28,8 @@ Profiles
    cmyk = lcms2.Profile("press.icc")             # file, or lcms2.Profile.load("press.icc")
    lcms2.Profile.names()                         # the 26 built-in names; Profile.get(name) builds one
 
+``press.icc`` stands for your printer's profile; the built-in ``lcms2.Profile("Coated CMYK")`` works without a file.
+
 ``Profile.transform`` converts from that profile to another:
 
 .. code-block:: python
@@ -42,7 +44,7 @@ default rendering intent is relative colorimetric; pass ``intent="perceptual"`` 
 
 .. code-block:: python
 
-   to_print = lcms2.Transform(srgb, cmyk, intent="relative", bpc=True)
+   to_print = lcms2.Transform(srgb, cmyk, intent="perceptual", bpc=True)
    ink = to_print(img)                           # (H, W, 4) uint8
 
 Pixels, lists and single colors
@@ -60,6 +62,7 @@ Python lists of integers are read as 8-bit (16-bit when a value exceeds 255); li
 Next
 ----
 
+- :doc:`../guides/profiles`: open, inspect, edit and create profiles
 - :doc:`../guides/transforms`: intents, proofing, chains
 - :doc:`../guides/spaces`: OKLab, HSV, PQ and friends
 - :doc:`../guides/colormaps`: colormaps
