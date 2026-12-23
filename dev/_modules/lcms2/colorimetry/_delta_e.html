@@ -331,6 +331,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArrayLike</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">_lcms2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._names</span><span class="w"> </span><span class="kn">import</span> <span class="n">unknown_name</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._parallel</span><span class="w"> </span><span class="kn">import</span> <span class="n">parallel_worthwhile</span><span class="p">,</span> <span class="n">run_chunks</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._core</span><span class="w"> </span><span class="kn">import</span> <span class="n">_triple</span>
 
@@ -367,8 +368,10 @@
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
+<span class="sd">    UnknownNameError</span>
+<span class="sd">        For an unknown method, suggesting close ones (a subclass of ``ValueError``).</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        For an unknown method or an array whose last axis is not 3.</span>
+<span class="sd">        For an array whose last axis is not 3.</span>
 <span class="sd">    TypeError</span>
 <span class="sd">        For a parameter the chosen method does not take.</span>
 
@@ -386,7 +389,7 @@
 <span class="sd">    """</span>
     <span class="n">key</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">method</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"cie"</span><span class="p">)</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"de"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_DE_METHODS</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown delta E method </span><span class="si">{</span><span class="n">method</span><span class="si">!r}</span><span class="s2">; use one of </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">_DE_METHODS</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="n">unknown_name</span><span class="p">(</span><span class="s2">"delta E method"</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">_DE_METHODS</span><span class="p">))</span>
     <span class="n">code</span> <span class="o">=</span> <span class="n">_DE_METHODS</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
     <span class="n">names</span> <span class="o">=</span> <span class="n">_DE_PARAMS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="p">())</span>
     <span class="n">extra</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">params</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
