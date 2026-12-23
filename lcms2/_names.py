@@ -30,12 +30,16 @@ def unknown_name(
     kind: str,
     name: object,
     names: Iterable[str],
-    listing: str,
+    listing: str | None = None,
     error: type[UnknownNameError] = UnknownNameError,
 ) -> UnknownNameError:
-    """An `error` for `name`, suggesting close matches among `names` and pointing to `listing`."""
+    """An `error` for `name`, suggesting close matches among `names`.
+
+    The message points to `listing` (for example ``"Profile.names()"``), or lists `names` when there is none.
+    """
     names = list(names)
     by_key = {normalize_name(n): n for n in names}
     close = difflib.get_close_matches(normalize_name(name), list(by_key), n=3, cutoff=0.6)
     hint = f"; did you mean {', '.join(repr(by_key[k]) for k in close)}?" if close else "."
-    return error(f"unknown {kind} {name!r}{hint} See {listing} for the available names.")
+    see = f"See {listing} for the available names." if listing else f"Use one of: {', '.join(names)}."
+    return error(f"unknown {kind} {name!r}{hint} {see}")

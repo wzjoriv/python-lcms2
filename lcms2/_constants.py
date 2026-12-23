@@ -72,8 +72,8 @@ class Intent(IntEnum):
 
         Raises
         ------
-        ValueError
-            For unknown names or numbers, listing the valid names.
+        UnknownNameError
+            For unknown names or numbers, suggesting close names (a subclass of ``ValueError``).
 
         See Also
         --------
@@ -96,12 +96,11 @@ class Intent(IntEnum):
                 return cls(value)
             except ValueError:
                 pass
-        names = ", ".join(m.name.lower() for m in cls)
-        aliases = ", ".join(f"{a.lower()!r}" for a in _INTENT_ALIASES)
-        raise ValueError(
-            f"unknown rendering intent {value!r}; use one of: {names} or the numbers 0-3 and 10-15. "
-            f"Short aliases: {aliases}. Case is ignored and '-' or ' ' may replace '_'."
-        )
+        from ._names import unknown_name
+
+        names = [m.name.lower() for m in cls] + [a.lower() for a in _INTENT_ALIASES]
+        err = unknown_name("rendering intent", value, names)
+        raise type(err)(f"{err.args[0][:-1]}, or the numbers 0-3 and 10-15.")
 
 
 _INTENT_ALIASES = {

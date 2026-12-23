@@ -140,8 +140,10 @@ def resolve_white_point(
 
     Raises
     ------
+    UnknownNameError
+        For an unknown illuminant, suggesting close names (a subclass of ``ValueError``).
     ValueError
-        For unknown illuminants or observers, listing the valid ones.
+        For an observer other than 2 or 10.
     """
     if temperature is not None:
         if white_point is not None:

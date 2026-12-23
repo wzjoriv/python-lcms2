@@ -64,7 +64,7 @@ def test_unknown_profile_is_also_file_not_found():
 
 
 def test_convert_unknown_name():
-    with pytest.raises(UnknownNameError, match="Color spaces"):
+    with pytest.raises(UnknownNameError, match=r"Profile\.names\(\) and ColorSpace\.names\(\)"):
         lcms2.convert([0.5, 0.5, 0.5], "nope", "sRGB")
 
 
@@ -102,7 +102,7 @@ def test_intent_spellings(text, intent):
 
 
 def test_intent_error_lists_spellings():
-    with pytest.raises(ValueError, match="perceptual.*Short aliases: 'perc'"):
+    with pytest.raises(ValueError, match="Use one of: perceptual, .*, perc, .*numbers 0-3"):
         lcms2.Intent.parse("vivid")
 
 
@@ -110,3 +110,28 @@ def test_save_returns_the_path(tmp_path):
     assert Profile("sRGB").save(tmp_path / "a.icc") == Path(tmp_path / "a.icc")
     assert CGATS.from_columns({"A": [1.0]}).save(str(tmp_path / "a.txt")) == tmp_path / "a.txt"
     assert Profile.load(tmp_path / "a.icc").to_bytes() == Profile("sRGB").to_bytes()
+
+
+@pytest.mark.parametrize(
+    ("call", "suggestion"),
+    [
+        (lambda: lcms2.convert([1.0, 0.0, 0.0], "sRGB", "oklhc"), "'oklch'"),
+        (lambda: lcms2.Profile.rgb("D6S"), "'D65'"),
+        (lambda: lcms2.convert([255, 0, 0], "sRGB", "Lab", intent="perceptul"), "'perceptual'"),
+        (lambda: lcms2.delta_e([50, 0, 0], [51, 0, 0], method="200"), "'2000'"),
+    ],
+)
+def test_every_name_lookup_suggests_close_names(call, suggestion):
+    with pytest.raises(lcms2.UnknownNameError, match="did you mean") as info:
+        call()
+    assert suggestion in str(info.value)
+    assert isinstance(info.value, ValueError)
+
+
+def test_short_choices_are_listed_and_long_ones_point_to_a_listing():
+    with pytest.raises(lcms2.UnknownNameError, match=r"Use one of: 2000, 76, 94, bfd, cmc\."):
+        lcms2.delta_e([50, 0, 0], [51, 0, 0], method="xyz")
+    with pytest.raises(lcms2.UnknownNameError, match=r"lcms2\.WHITE_POINTS\[2\]"):
+        lcms2.Profile.rgb("Q99")
+    with pytest.raises(lcms2.UnknownNameError, match="pass a path to an ICC file"):
+        lcms2.convert([1.0, 0.0, 0.0], "sRGB", "nosuchspace")
