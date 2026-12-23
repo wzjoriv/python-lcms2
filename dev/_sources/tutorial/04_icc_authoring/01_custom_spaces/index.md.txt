@@ -3,6 +3,7 @@
 **Files:** [`custom_spaces.py`](https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/01_custom_spaces/custom_spaces.py) · [`custom_spaces.ipynb`](https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/01_custom_spaces/custom_spaces.ipynb) · [the lesson folder](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/04_icc_authoring/01_custom_spaces)
 
 Write a color space as two NumPy functions and turn it into an ICC profile of version 2, 4 or 5.
+See the [ICC authoring guide](https://wzjoriv.github.io/python-lcms2/stable/guides/icc-authoring.html) for more.
 
 ```python
 import numpy as np

@@ -275,6 +275,10 @@
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -318,7 +322,7 @@
           
 <section class="genindex-section">
   <h1 id="index">Index</h1>
-  <div class="genindex-jumpbox"><a href="#_"><strong>_</strong></a> | <a href="#A"><strong>A</strong></a> | <a href="#B"><strong>B</strong></a> | <a href="#C"><strong>C</strong></a> | <a href="#D"><strong>D</strong></a> | <a href="#E"><strong>E</strong></a> | <a href="#F"><strong>F</strong></a> | <a href="#G"><strong>G</strong></a> | <a href="#H"><strong>H</strong></a> | <a href="#I"><strong>I</strong></a> | <a href="#J"><strong>J</strong></a> | <a href="#K"><strong>K</strong></a> | <a href="#L"><strong>L</strong></a> | <a href="#M"><strong>M</strong></a> | <a href="#N"><strong>N</strong></a> | <a href="#O"><strong>O</strong></a> | <a href="#P"><strong>P</strong></a> | <a href="#R"><strong>R</strong></a> | <a href="#S"><strong>S</strong></a> | <a href="#T"><strong>T</strong></a> | <a href="#U"><strong>U</strong></a> | <a href="#V"><strong>V</strong></a> | <a href="#W"><strong>W</strong></a> | <a href="#X"><strong>X</strong></a></div>
+  <div class="genindex-jumpbox"><a href="#_"><strong>_</strong></a> | <a href="#A"><strong>A</strong></a> | <a href="#B"><strong>B</strong></a> | <a href="#C"><strong>C</strong></a> | <a href="#D"><strong>D</strong></a> | <a href="#E"><strong>E</strong></a> | <a href="#F"><strong>F</strong></a> | <a href="#G"><strong>G</strong></a> | <a href="#H"><strong>H</strong></a> | <a href="#I"><strong>I</strong></a> | <a href="#J"><strong>J</strong></a> | <a href="#K"><strong>K</strong></a> | <a href="#L"><strong>L</strong></a> | <a href="#M"><strong>M</strong></a> | <a href="#N"><strong>N</strong></a> | <a href="#O"><strong>O</strong></a> | <a href="#P"><strong>P</strong></a> | <a href="#R"><strong>R</strong></a> | <a href="#S"><strong>S</strong></a> | <a href="#T"><strong>T</strong></a> | <a href="#U"><strong>U</strong></a> | <a href="#V"><strong>V</strong></a> | <a href="#W"><strong>W</strong></a> | <a href="#X"><strong>X</strong></a> | <a href="#Y"><strong>Y</strong></a></div>
 </section>
 <section id="_" class="genindex-section">
   <h2>_</h2>
@@ -327,7 +331,11 @@
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.__init__">__init__() (CGATS method)</a>
 
         <ul>
+          <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.__init__">(ColorSpaceSignature method)</a>
+</li>
           <li><a href="reference/generated/lcms2.CurveSegment.html#lcms2.CurveSegment.__init__">(CurveSegment method)</a>
+</li>
+          <li><a href="reference/generated/lcms2.DeviceClass.html#lcms2.DeviceClass.__init__">(DeviceClass method)</a>
 </li>
           <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.__init__">(Flag method)</a>
 </li>
@@ -354,12 +362,14 @@
 </li>
         <li><a href="reference/generated/lcms2.Intent.html#lcms2.Intent.ABSOLUTE_COLORIMETRIC">ABSOLUTE_COLORIMETRIC (Intent attribute)</a>
 </li>
-        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.abstract">abstract() (Profile class method)</a>
+        <li><a href="reference/generated/lcms2.DeviceClass.html#lcms2.DeviceClass.ABSTRACT">ABSTRACT (DeviceClass attribute)</a>
 </li>
-        <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.adapt">adapt() (in module lcms2.colorimetry)</a>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.abstract">abstract() (Profile class method)</a>
 </li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.adapt">adapt() (in module lcms2.colorimetry)</a>
+</li>
         <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.adaptation_matrix">adaptation_matrix() (in module lcms2.colorimetry)</a>
 </li>
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.add_table">add_table() (CGATS method)</a>
@@ -436,11 +446,17 @@
 </li>
         <li><a href="reference/generated/lcms2.CMSError.html#lcms2.CMSError">CMSError (in module lcms2)</a>
 </li>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.CMY">CMY (ColorSpaceSignature attribute)</a>
+</li>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.CMYK">CMYK (ColorSpaceSignature attribute)</a>
+</li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.cmyk">cmyk() (Profile class method)</a>
 </li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.CMYKSpace">CMYKSpace (class in lcms2.spaces)</a>
+</li>
+        <li><a href="reference/generated/lcms2.DeviceClass.html#lcms2.DeviceClass.COLOR_SPACE">COLOR_SPACE (DeviceClass attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.color_space">color_space (Profile property)</a>
 </li>
@@ -453,6 +469,8 @@
         <li><a href="reference/generated/lcms2.colormap.html#lcms2.colormap.Colormap.colors">colors (Colormap property)</a>
 </li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.ColorSpace">ColorSpace (class in lcms2.spaces)</a>
+</li>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature">ColorSpaceSignature (class in lcms2)</a>
 </li>
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.column">column() (CGATS method)</a>
 </li>
@@ -510,10 +528,10 @@
 </li>
         <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.delta_e">delta_e() (in module lcms2.colorimetry)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.description">description (Profile property)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.device_class">device_class (Profile property)</a>
 </li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.CMYKSpace.device_domain">device_domain (CMYKSpace attribute)</a>
@@ -536,6 +554,10 @@
           <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.device_domain">(Profile property)</a>
 </li>
         </ul></li>
+        <li><a href="reference/generated/lcms2.DeviceClass.html#lcms2.DeviceClass">DeviceClass (class in lcms2)</a>
+</li>
+        <li><a href="reference/generated/lcms2.DeviceClass.html#lcms2.DeviceClass.DISPLAY">DISPLAY (DeviceClass attribute)</a>
+</li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.DisplayP3LinearSpace">DisplayP3LinearSpace (class in lcms2.spaces)</a>
 </li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.DisplayP3Space">DisplayP3Space (class in lcms2.spaces)</a>
@@ -592,6 +614,8 @@
 </li>
         <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.FORCE_CLUT">FORCE_CLUT (Flag attribute)</a>
 </li>
+        <li><a href="reference/api.html#lcms2.FORMATS">FORMATS (in module lcms2)</a>
+</li>
         <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.CIECAM02.forward">forward() (CIECAM02 method)</a>
 </li>
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.from_bytes">from_bytes() (CGATS class method)</a>
@@ -608,8 +632,16 @@
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.from_cube">from_cube() (Profile class method)</a>
 </li>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.from_signature">from_signature() (ColorSpaceSignature class method)</a>
+
+        <ul>
+          <li><a href="reference/generated/lcms2.DeviceClass.html#lcms2.DeviceClass.from_signature">(DeviceClass class method)</a>
+</li>
+        </ul></li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.from_space">from_space() (Profile class method)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.CMYKSpace.from_xyz">from_xyz() (CMYKSpace method)</a>
 
         <ul>
@@ -634,8 +666,6 @@
           <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.RGBSpace.from_xyz">(RGBSpace method)</a>
 </li>
         </ul></li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.SampledError.from_xyz_max">from_xyz_max (SampledError attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.SampledError.from_xyz_p99">from_xyz_p99 (SampledError attribute)</a>
@@ -674,7 +704,11 @@
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.ICCProfile.get_tag">get_tag() (ICCProfile method)</a>
 </li>
+        <li><a href="reference/generated/lcms2.get_threads.html#lcms2.get_threads">get_threads() (in module lcms2)</a>
+</li>
         <li><a href="reference/generated/lcms2.get_version.html#lcms2.get_version">get_version() (in module lcms2)</a>
+</li>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.GRAY">GRAY (ColorSpaceSignature attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.gray">gray() (Profile class method)</a>
 </li>
@@ -702,11 +736,15 @@
         </ul></li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.header">header (Profile property)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.colormap.html#lcms2.colormap.Colormap.hex">hex() (Colormap method)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.HIGHRESPRECALC">HIGHRESPRECALC (Flag attribute)</a>
+</li>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.HLS">HLS (ColorSpaceSignature attribute)</a>
+</li>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.HSV">HSV (ColorSpaceSignature attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.HSVSpace">HSVSpace (class in lcms2.spaces)</a>
 </li>
@@ -758,6 +796,8 @@
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.ink_limiting">ink_limiting() (Profile class method)</a>
 </li>
+        <li><a href="reference/generated/lcms2.DeviceClass.html#lcms2.DeviceClass.INPUT">INPUT (DeviceClass attribute)</a>
+</li>
         <li><a href="reference/generated/lcms2.Transform.html#lcms2.Transform.input_format">input_format (Transform property)</a>
 </li>
         <li><a href="reference/generated/lcms2.Transform.html#lcms2.Transform.input_profile">input_profile (Transform property)</a>
@@ -808,6 +848,8 @@
   <h2>L</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.LAB">LAB (ColorSpaceSignature attribute)</a>
+</li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.lab">lab() (Profile class method)</a>
 </li>
         <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.lab_to_lch">lab_to_lch() (in module lcms2.colorimetry)</a>
@@ -852,6 +894,8 @@
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.linearization">linearization() (Profile class method)</a>
 </li>
+        <li><a href="reference/generated/lcms2.DeviceClass.html#lcms2.DeviceClass.LINK">LINK (DeviceClass attribute)</a>
+</li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.ColorSpace.list">list() (ColorSpace class method)</a>
 </li>
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.load">load() (CGATS class method)</a>
@@ -867,6 +911,8 @@
         <li><a href="reference/generated/lcms2.Flag.html#lcms2.Flag.LOWRESPRECALC">LOWRESPRECALC (Flag attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.luminance">luminance (Profile property)</a>
+</li>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.LUV">LUV (ColorSpaceSignature attribute)</a>
 </li>
     </ul></td>
   </tr></table>
@@ -908,6 +954,14 @@
         </ul></li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.MCH5">MCH5 (ColorSpaceSignature attribute)</a>
+</li>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.MCH6">MCH6 (ColorSpaceSignature attribute)</a>
+</li>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.MCH7">MCH7 (ColorSpaceSignature attribute)</a>
+</li>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.MCH8">MCH8 (ColorSpaceSignature attribute)</a>
+</li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.media_white_point">media_white_point (Profile property)</a>
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.metadata">metadata (Profile property)</a>
@@ -1005,6 +1059,8 @@
         </ul></li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.DeviceClass.html#lcms2.DeviceClass.NAMED_COLOR">NAMED_COLOR (DeviceClass attribute)</a>
+</li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.named_colors">named_colors (Profile property)</a>
 </li>
         <li><a href="reference/generated/lcms2.colormap.html#lcms2.colormap.Colormap.names">names() (Colormap class method)</a>
@@ -1047,9 +1103,11 @@
 </li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.OKLChSpace">OKLChSpace (class in lcms2.spaces)</a>
 </li>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.open">open() (Profile class method)</a>
+</li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.open">open() (Profile class method)</a>
+        <li><a href="reference/generated/lcms2.DeviceClass.html#lcms2.DeviceClass.OUTPUT">OUTPUT (DeviceClass attribute)</a>
 </li>
         <li><a href="reference/generated/lcms2.Transform.html#lcms2.Transform.output_format">output_format (Transform property)</a>
 </li>
@@ -1131,10 +1189,10 @@
 </li>
         <li><a href="reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve.rec709">rec709() (ToneCurve class method)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.Intent.html#lcms2.Intent.RELATIVE_COLORIMETRIC">RELATIVE_COLORIMETRIC (Intent attribute)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.rendering_intent">rendering_intent (Profile property)</a>
 </li>
         <li><a href="reference/generated/lcms2.colormap.html#lcms2.colormap.Colormap.resampled">resampled() (Colormap method)</a>
@@ -1143,7 +1201,11 @@
 </li>
         <li><a href="reference/generated/lcms2.colormap.html#lcms2.colormap.Colormap.reversed">reversed() (Colormap method)</a>
 </li>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.RGB">RGB (ColorSpaceSignature attribute)</a>
+</li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.rgb">rgb() (Profile class method)</a>
+</li>
+        <li><a href="reference/api.html#lcms2.RGB_SPACES">RGB_SPACES (in module lcms2)</a>
 </li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.RGBSpace">RGBSpace (class in lcms2.spaces)</a>
 </li>
@@ -1181,11 +1243,15 @@
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.set_header">set_header() (Profile method)</a>
 </li>
+        <li><a href="reference/generated/lcms2.set_threads.html#lcms2.set_threads">set_threads() (in module lcms2)</a>
+</li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.set_translations">set_translations() (Profile method)</a>
 </li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.CGATS.html#lcms2.CGATS.sheet_type">sheet_type (CGATS property)</a>
+</li>
+        <li><a href="reference/generated/lcms2.DeviceClass.html#lcms2.DeviceClass.signature">signature (DeviceClass property)</a>
 </li>
         <li><a href="reference/generated/lcms2.Gamut.html#lcms2.Gamut.size">size (Gamut attribute)</a>
 </li>
@@ -1337,10 +1403,12 @@
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.white_point_from_temperature">white_point_from_temperature() (in module lcms2.colorimetry)</a>
 </li>
-        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.write_icc_bytes">write_icc_bytes() (in module lcms2.icc)</a>
+        <li><a href="reference/api.html#lcms2.WHITE_POINTS">WHITE_POINTS (in module lcms2)</a>
 </li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.write_icc_bytes">write_icc_bytes() (in module lcms2.icc)</a>
+</li>
         <li><a href="reference/generated/lcms2.icc.html#lcms2.icc.write_output_profile">write_output_profile() (in module lcms2.icc)</a>
 </li>
         <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.write_tag_raw">write_tag_raw() (Profile method)</a>
@@ -1355,17 +1423,33 @@
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.xyy_to_xyz">xyy_to_xyz() (in module lcms2.colorimetry)</a>
 </li>
-        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.xyz">xyz() (Profile class method)</a>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.XYZ">XYZ (ColorSpaceSignature attribute)</a>
 </li>
-        <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.xyz_to_lab">xyz_to_lab() (in module lcms2.colorimetry)</a>
+        <li><a href="reference/generated/lcms2.Profile.html#lcms2.Profile.xyz">xyz() (Profile class method)</a>
 </li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.xyz_to_lab">xyz_to_lab() (in module lcms2.colorimetry)</a>
+</li>
         <li><a href="reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.xyz_to_xyy">xyz_to_xyy() (in module lcms2.colorimetry)</a>
 </li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.XYZD50Space">XYZD50Space (class in lcms2.spaces)</a>
 </li>
         <li><a href="reference/generated/lcms2.spaces.html#lcms2.spaces.XYZD65Space">XYZD65Space (class in lcms2.spaces)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="Y" class="genindex-section">
+  <h2>Y</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.YCBCR">YCBCR (ColorSpaceSignature attribute)</a>
+</li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.YXY">YXY (ColorSpaceSignature attribute)</a>
 </li>
     </ul></td>
   </tr></table>

@@ -276,6 +276,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -325,6 +329,19 @@
 <span class="sd">&gt;&gt;&gt; import numpy as np, lcms2</span>
 <span class="sd">&gt;&gt;&gt; lcms2.convert(np.array([255, 0, 0], np.uint8), "sRGB", "Lab", intent="relative").round(2)</span>
 <span class="sd">array([54.29, 80.81, 69.89])</span>
+
+<span class="sd">Sub-packages</span>
+<span class="sd">------------</span>
+<span class="sd">cgats</span>
+<span class="sd">    Reading and writing CGATS.17 / IT8 measurement files.</span>
+<span class="sd">colorimetry</span>
+<span class="sd">    Color differences, white points, CIECAM02 and basic color space conversions.</span>
+<span class="sd">colormap</span>
+<span class="sd">    Perceptually designed colormaps, gamut-mapped to sRGB.</span>
+<span class="sd">icc</span>
+<span class="sd">    Reading and writing ICC profiles (v2, v4 and v5) in pure NumPy.</span>
+<span class="sd">spaces</span>
+<span class="sd">    Color spaces defined by conversions to and from CIE XYZ (D50).</span>
 <span class="sd">"""</span>
 
 <span class="n">__version__</span> <span class="o">=</span> <span class="s2">"0.10.2"</span>

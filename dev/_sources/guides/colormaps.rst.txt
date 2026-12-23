@@ -2,7 +2,7 @@ Colormaps
 =========
 
 :class:`lcms2.Colormap` builds colormaps by interpolating in a perceptual space (OKLab by default), so equal
-steps in data look like equal steps in color.
+steps in data look like equal steps in color. Tutorial lesson: :doc:`../tutorial/05_colormaps/01_colormaps/index`.
 
 .. code-block:: python
 

@@ -277,6 +277,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -331,6 +335,7 @@
 <h1>2.2 Soft proofing and gamut checks<a class="headerlink" href="#soft-proofing-and-gamut-checks" title="Link to this heading">¶</a></h1>
 <p><strong>Files:</strong> <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/02_images/02_proofing/proofing.py"><code class="docutils literal notranslate"><span class="pre">proofing.py</span></code></a> · <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/02_images/02_proofing/proofing.ipynb"><code class="docutils literal notranslate"><span class="pre">proofing.ipynb</span></code></a> · <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/02_images/02_proofing">the lesson folder</a></p>
 <p>Preview colors as a printer would show them with <code class="docutils literal notranslate"><span class="pre">proof=</span></code>, and mark what it cannot show with <code class="docutils literal notranslate"><span class="pre">gamut_check</span></code>.
+See the <a class="reference external" href="https://wzjoriv.github.io/python-lcms2/stable/guides/transforms.html">transforms guide</a> for more.
 The photo is by Josue N Rivera, CC BY 4.0; see <code class="docutils literal notranslate"><span class="pre">assets/CREDITS.md</span></code>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -355,7 +360,8 @@ The photo is by Josue N Rivera, CC BY 4.0; see <code class="docutils literal not
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">Profile.cmyk</span></code> builds a press with your own total ink limit (<code class="docutils literal notranslate"><span class="pre">tac</span></code>) and black generation (<code class="docutils literal notranslate"><span class="pre">gcr</span></code>).
-<code class="docutils literal notranslate"><span class="pre">preserve_black=True</span></code> prints RGB black as pure K.</p>
+<code class="docutils literal notranslate"><span class="pre">preserve_black=True</span></code> prints RGB black as pure K (see
+<a class="reference internal" href="../../04_icc_authoring/02_print_cmyk/index.html"><span class="std std-doc">4.2 Print CMYK</span></a>).</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">own</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">cmyk</span><span class="p">(</span><span class="n">tac</span><span class="o">=</span><span class="mi">280</span><span class="p">,</span> <span class="n">gcr</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">black_start</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <span class="n">ink</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Transform</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">,</span> <span class="n">own</span><span class="p">)(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]]))</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">ink</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">ink</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
@@ -395,7 +401,7 @@ colors in bulk, here the photo’s. <code class="docutils literal notranslate"><
 <span class="nb">print</span><span class="p">(</span><span class="n">boundary</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="n">photo_lab</span><span class="p">[:</span><span class="mi">1</span><span class="p">,</span> <span class="p">:</span><span class="mi">1</span><span class="p">]),</span> <span class="s2">"inside:"</span><span class="p">,</span> <span class="n">boundary</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="n">photo_lab</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[[ True]] inside: 0.638
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[[ True]] inside: 0.721
 </pre></div>
 </div>
 <p>Next: <a class="reference internal" href="../03_device_links/index.html"><span class="std std-doc">2.3 Device links and options</span></a>.</p>

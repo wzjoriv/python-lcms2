@@ -277,6 +277,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -330,7 +334,8 @@
           <section id="tutorial">
 <h1>Tutorial<a class="headerlink" href="#tutorial" title="Link to this heading">¶</a></h1>
 <p>The <a class="reference internal" href="../tutorial/index.html"><span class="doc">course</span></a> teaches python-lcms2 in twelve short lessons: converting colors, profiles and
-tone curves, images and proofing, color spaces, colorimetry and measurement files, writing your own ICC profiles, and colormaps.</p>
+tone curves, images and proofing, color spaces, colorimetry and measurement files, writing your own ICC profiles,
+and colormaps.</p>
 <p><strong>Start here:</strong> <a class="reference internal" href="../tutorial/01_basics/01_conversions/index.html"><span class="doc">1.1 Conversions</span></a>.</p>
 <p>Every lesson is a folder in the repository’s <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/tree/main/tutorial">tutorial/</a>
 with a script and a notebook of the same name; the pages in the Tutorial section show each step with its
@@ -352,7 +357,7 @@ output. To run one, clone the repository and run the script from its folder, for
 <td><p>one-line conversions, built-in and custom profiles, tone curves</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../tutorial/02_images/index.html"><span class="doc">2 Images</span></a></p></td>
-<td><p>transforms on images, dtypes and alpha, intents, soft proofing, gamut checks and device links</p></td>
+<td><p>transforms on images, dtypes and alpha, intents, soft proofing, gamut checks, device links and <code class="docutils literal notranslate"><span class="pre">.cube</span></code> LUTs</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../tutorial/03_color_science/index.html"><span class="doc">3 Color science</span></a></p></td>
 <td><p>OKLab, HSV, PQ and other spaces, color differences, white points, CIECAM02, CGATS measurement files</p></td>

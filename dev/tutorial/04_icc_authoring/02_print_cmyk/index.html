@@ -277,6 +277,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -331,8 +335,8 @@
 <h1>4.2 Print CMYK<a class="headerlink" href="#print-cmyk" title="Link to this heading">¶</a></h1>
 <p><strong>Files:</strong> <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/02_print_cmyk/print_cmyk.py"><code class="docutils literal notranslate"><span class="pre">print_cmyk.py</span></code></a> · <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/04_icc_authoring/02_print_cmyk/print_cmyk.ipynb"><code class="docutils literal notranslate"><span class="pre">print_cmyk.ipynb</span></code></a> · <a class="reference external" href="https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/04_icc_authoring/02_print_cmyk">the lesson folder</a></p>
 <p>Build a CMYK press profile from an ink model: paper, total ink limit and black generation. Save it and
-soft-proof colors on it. The <a class="reference external" href="https://wzjoriv.github.io/python-lcms2/stable/guides/icc-authoring.html">ICC authoring guide</a>
-covers how profiles are written.</p>
+soft-proof colors on it. See <a class="reference external" href="https://wzjoriv.github.io/python-lcms2/stable/guides/profiles.html#printing-in-cmyk">Printing in CMYK</a> in the
+profiles guide for more.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 

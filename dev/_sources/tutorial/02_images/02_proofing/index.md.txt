@@ -3,6 +3,7 @@
 **Files:** [`proofing.py`](https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/02_images/02_proofing/proofing.py) · [`proofing.ipynb`](https://github.com/wzjoriv/python-lcms2/blob/main/tutorial/02_images/02_proofing/proofing.ipynb) · [the lesson folder](https://github.com/wzjoriv/python-lcms2/tree/main/tutorial/02_images/02_proofing)
 
 Preview colors as a printer would show them with `proof=`, and mark what it cannot show with `gamut_check`.
+See the [transforms guide](https://wzjoriv.github.io/python-lcms2/stable/guides/transforms.html) for more.
 The photo is by Josue N Rivera, CC BY 4.0; see `assets/CREDITS.md`.
 
 ```python
@@ -32,7 +33,8 @@ print(lcms2.Transform("sRGB", press, intent="relative", bpc=True)(colors))
 ```
 
 `Profile.cmyk` builds a press with your own total ink limit (`tac`) and black generation (`gcr`).
-`preserve_black=True` prints RGB black as pure K.
+`preserve_black=True` prints RGB black as pure K (see
+[4.2 Print CMYK](../../04_icc_authoring/02_print_cmyk/index.md)).
 
 ```python
 own = lcms2.Profile.cmyk(tac=280, gcr=1.0, black_start=0)
@@ -85,7 +87,7 @@ print(boundary.contains(photo_lab[:1, :1]), "inside:", boundary.contains(photo_l
 ```
 
 ```text
-[[ True]] inside: 0.638
+[[ True]] inside: 0.721
 ```
 
 Next: [2.3 Device links and options](../03_device_links/index.md).

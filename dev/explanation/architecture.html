@@ -277,6 +277,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -340,19 +344,21 @@
   colormap/      Colormap
 </pre></div>
 </div>
-<p><strong>Binding.</strong> The extension is hand-written C. Each LittleCMS object (profile, transform, tone curve, IT8
-handle) is a capsule owned by a small Python class; there are no C types with mutable state. A LittleCMS error
-handler records the last message per thread, so failures raise <a class="reference internal" href="../reference/generated/lcms2.CMSError.html#lcms2.CMSError" title="lcms2.CMSError"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.CMSError</span></code></a> with LittleCMS’s own
-explanation. Transforms run with the GIL released, in chunks, and are created with <code class="docutils literal notranslate"><span class="pre">cmsFLAGS_NOCACHE</span></code> so
-they can be shared between threads.</p>
+<p>How <code class="docutils literal notranslate"><span class="pre">_formats.py</span></code> picks a pixel format is described in <a class="reference internal" href="formats.html"><span class="doc">How arrays become pixel formats</span></a>.</p>
+<p><strong>Binding.</strong> The extension is hand-written C. Each LittleCMS object (profile, transform, tone curve, IT8 handle, gamut
+boundary descriptor) is a capsule owned by a small Python class; there are no C types with mutable state. A LittleCMS
+error handler records the last message per thread, so failures raise <a class="reference internal" href="../reference/generated/lcms2.CMSError.html#lcms2.CMSError" title="lcms2.CMSError"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.CMSError</span></code></a> with LittleCMS’s own
+explanation. Transforms run with the GIL released, in chunks, in parallel for large inputs (see
+<a class="reference internal" href="../guides/transforms.html"><span class="doc">Transforms</span></a>), and are created with <code class="docutils literal notranslate"><span class="pre">cmsFLAGS_NOCACHE</span></code> so they can be shared between threads.</p>
 <p><strong>Two color models.</strong> ICC profiles are evaluated by LittleCMS; analytic color spaces are NumPy functions
 through an XYZ (D50) hub. <code class="docutils literal notranslate"><span class="pre">lcms2.convert</span></code> resolves each side (a built-in profile name wins over a color-space
 name) and routes profile↔profile through LittleCMS, anything involving a color space through XYZ.</p>
 <p><strong>Why C and not Cython.</strong> LittleCMS does the work in one <code class="docutils literal notranslate"><span class="pre">cmsDoTransform</span></code> call per chunk, so the wrapper is
 thin; plain C keeps the build dependency-free and gives direct control over the GIL and object lifetimes.</p>
-<p><strong>LittleCMS updates.</strong> LittleCMS is a git submodule in <code class="docutils literal notranslate"><span class="pre">vendor/Little-CMS</span></code>. Dependabot opens a pull request
-for new upstream commits; <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/dev.py</span> <span class="pre">lcms2</span> <span class="pre">update</span></code> checks out the newest release, regenerates the
-pixel-format table and lists API functions added or removed.</p>
+<p><strong>LittleCMS updates.</strong> LittleCMS is a git submodule in <code class="docutils literal notranslate"><span class="pre">vendor/Little-CMS</span></code>. A monthly workflow
+(<code class="docutils literal notranslate"><span class="pre">.github/workflows/littlecms.yml</span></code>) opens a pull request when LittleCMS has a new stable release. It runs
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/dev.py</span> <span class="pre">lcms2</span> <span class="pre">update</span></code>, which checks out the newest release, regenerates the pixel-format table and
+lists API functions added or removed; see <a class="reference internal" href="../contributing.html"><span class="doc">Contributing</span></a>.</p>
 </section>
 
         </article>

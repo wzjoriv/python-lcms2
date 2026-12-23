@@ -277,6 +277,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -329,7 +333,8 @@
         <article role="main" id="furo-main-content">
           <section id="profiles">
 <h1>Profiles<a class="headerlink" href="#profiles" title="Link to this heading">¶</a></h1>
-<p>A <a class="reference internal" href="../reference/generated/lcms2.Profile.html#lcms2.Profile" title="lcms2.Profile"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.Profile</span></code></a> wraps one ICC profile.</p>
+<p>A <a class="reference internal" href="../reference/generated/lcms2.Profile.html#lcms2.Profile" title="lcms2.Profile"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.Profile</span></code></a> wraps one ICC profile.
+Tutorial lesson: <a class="reference internal" href="../tutorial/01_basics/02_profiles/index.html"><span class="doc">1.2 Profiles</span></a>.</p>
 <section id="getting-one">
 <h2>Getting one<a class="headerlink" href="#getting-one" title="Link to this heading">¶</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">lcms2</span>
@@ -388,7 +393,8 @@ and spaces.</p>
 </tbody>
 </table>
 </div>
-<p>White points accept an illuminant name (<code class="docutils literal notranslate"><span class="pre">&quot;D65&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;A&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;F2&quot;</span></code>, …) or <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code> / <code class="docutils literal notranslate"><span class="pre">xyY</span></code>. Only
+<p>White points accept an illuminant name (<code class="docutils literal notranslate"><span class="pre">&quot;D65&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;A&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;F2&quot;</span></code>, …) or <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code> / <code class="docutils literal notranslate"><span class="pre">xyY</span></code>; for <code class="docutils literal notranslate"><span class="pre">Profile.rgb</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Profile.gray</span></code> and <code class="docutils literal notranslate"><span class="pre">Profile.lab</span></code> a bare number is a daylight temperature in kelvin (see <a class="reference internal" href="colorimetry.html"><span class="doc">Colorimetry</span></a>). Only
 <code class="docutils literal notranslate"><span class="pre">Profile.lab</span></code> also takes <code class="docutils literal notranslate"><span class="pre">temperature=</span></code>.</p>
 </section>
 </section>
@@ -398,7 +404,7 @@ and spaces.</p>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">p</span>
 <span class="go">&lt;Profile 'FOGRA39L Coated' CMYK output v2.2&gt;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">p</span><span class="o">.</span><span class="n">color_space</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">pcs</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">device_class</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">channels</span>
-<span class="go">('CMYK', 'Lab', 'output', 4)</span>
+<span class="go">(&lt;ColorSpaceSignature.CMYK: 'CMYK'&gt;, &lt;ColorSpaceSignature.LAB: 'Lab'&gt;, &lt;DeviceClass.OUTPUT: 'output'&gt;, 4)</span>
 </pre></div>
 </div>
 <p>Header: <code class="docutils literal notranslate"><span class="pre">version</span></code>, <code class="docutils literal notranslate"><span class="pre">device_class</span></code>, <code class="docutils literal notranslate"><span class="pre">color_space</span></code>, <code class="docutils literal notranslate"><span class="pre">pcs</span></code>, <code class="docutils literal notranslate"><span class="pre">rendering_intent</span></code>, <code class="docutils literal notranslate"><span class="pre">creation_date</span></code>, <code class="docutils literal notranslate"><span class="pre">profile_id</span></code>,
@@ -409,7 +415,7 @@ Tags: <code class="docutils literal notranslate"><span class="pre">tags</span></
 <code class="docutils literal notranslate"><span class="pre">media_white_point</span></code>, <code class="docutils literal notranslate"><span class="pre">chromatic_adaptation</span></code>, <code class="docutils literal notranslate"><span class="pre">colorants</span></code>, <code class="docutils literal notranslate"><span class="pre">luminance</span></code>, <code class="docutils literal notranslate"><span class="pre">trc</span></code> (as <a class="reference internal" href="../reference/generated/lcms2.ToneCurve.html#lcms2.ToneCurve" title="lcms2.ToneCurve"><code class="xref py py-class docutils literal notranslate"><span class="pre">ToneCurve</span></code></a>).
 Capabilities: <code class="docutils literal notranslate"><span class="pre">is_matrix_shaper</span></code>, <code class="docutils literal notranslate"><span class="pre">is_clut(intent,</span> <span class="pre">direction)</span></code>, <code class="docutils literal notranslate"><span class="pre">is_intent_supported(intent)</span></code>,
 <code class="docutils literal notranslate"><span class="pre">supported_intents</span></code>, <code class="docutils literal notranslate"><span class="pre">black_point(intent)</span></code>, <code class="docutils literal notranslate"><span class="pre">tac</span></code> (total area coverage), <code class="docutils literal notranslate"><span class="pre">named_colors</span></code>,
-<code class="docutils literal notranslate"><span class="pre">estimate_gamma()</span></code> (RGB profiles: the gamma of the grey axis, whatever the tags), <code class="docutils literal notranslate"><span class="pre">gamut()</span></code> (see <a class="reference internal" href="#gamut">Gamut</a>).</p>
+<code class="docutils literal notranslate"><span class="pre">estimate_gamma()</span></code> (RGB profiles: the gamma of the gray axis, whatever the tags), <code class="docutils literal notranslate"><span class="pre">gamut()</span></code> (see <a class="reference internal" href="#gamut">Gamut</a>).</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">rgb</span><span class="p">(</span><span class="n">gamma</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span><span class="o">.</span><span class="n">estimate_gamma</span><span class="p">(),</span> <span class="mi">2</span><span class="p">)</span>
 <span class="go">1.8</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">estimate_gamma</span><span class="p">(),</span> <span class="mi">2</span><span class="p">)</span>    <span class="c1"># not a pure power law; best fit</span>
@@ -424,7 +430,7 @@ conventional ones of its color space (<code class="docutils literal notranslate"
 <code class="docutils literal notranslate"><span class="pre">device_domain</span></code> the <code class="docutils literal notranslate"><span class="pre">(lo,</span> <span class="pre">hi)</span></code> range of each channel in the float values <code class="docutils literal notranslate"><span class="pre">transform</span></code> takes: 0 to 1, ink (CMY,
 CMYK, nCLR) 0 to 100, Lab L 0 to 100 and a, b -128 to 127, XYZ 0 to 1.99997, or the <code class="docutils literal notranslate"><span class="pre">crsD</span></code> ranges of a generated
 profile.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"FOGRA39L_coated.icc"</span><span class="p">)</span><span class="o">.</span><span class="n">channel_names</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"Coated CMYK"</span><span class="p">)</span><span class="o">.</span><span class="n">channel_names</span>
 <span class="go">('c', 'm', 'y', 'k')</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"Lab"</span><span class="p">)</span><span class="o">.</span><span class="n">device_domain</span>
 <span class="go">[(0.0, 100.0), (-128.0, 127.0), (-128.0, 127.0)]</span>
@@ -447,7 +453,7 @@ to it). Version 2 profiles hold one text per field, so only version 4 keeps the 
 <h3>Metadata<a class="headerlink" href="#metadata" title="Link to this heading">¶</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">metadata</span></code> is the ICC <code class="docutils literal notranslate"><span class="pre">meta</span></code> tag, a dictionary of strings that tools use for things like a camera model
 or a look name. It behaves like a <code class="docutils literal notranslate"><span class="pre">dict</span></code> and every change is written to the profile, so <code class="docutils literal notranslate"><span class="pre">save()</span></code> keeps
-it; assign a mapping to replace it all, or <code class="docutils literal notranslate"><span class="pre">{}</span></code> to remove the tag. Localised display names are not handled.</p>
+it; assign a mapping to replace it all, or <code class="docutils literal notranslate"><span class="pre">{}</span></code> to remove the tag. Localized display names are not handled.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">p</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"Look"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"warm"</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">p</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">Camera</span><span class="o">=</span><span class="s2">"X100"</span><span class="p">,</span> <span class="n">ISO</span><span class="o">=</span><span class="s2">"400"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">dict</span><span class="p">(</span><span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">())</span><span class="o">.</span><span class="n">metadata</span><span class="p">)</span>
@@ -457,11 +463,12 @@ it; assign a mapping to replace it all, or <code class="docutils literal notrans
 </section>
 <section id="gamut">
 <h3>Gamut<a class="headerlink" href="#gamut" title="Link to this heading">¶</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">profile.gamut()</span></code> samples the device’s colours into a <a class="reference internal" href="../reference/generated/lcms2.Gamut.html#lcms2.Gamut" title="lcms2.Gamut"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.Gamut</span></code></a> (a LittleCMS gamut boundary
-descriptor) whose <code class="docutils literal notranslate"><span class="pre">contains(lab)</span></code> tests any number of Lab colours at once, without the GIL. It is fast and
-approximate: Lab space is cut into 16 x 16 directions around mid grey, so colours within a few delta E of the
-boundary can go either way. <code class="docutils literal notranslate"><span class="pre">lcms2.Gamut(lab)</span></code> builds one from any measured or computed Lab colours. For the
-exact answer for a printer, proof with <code class="docutils literal notranslate"><span class="pre">gamut_check=True</span></code> (see <a class="reference internal" href="transforms.html"><span class="doc">Transforms</span></a>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">profile.gamut()</span></code> samples the device’s colors into a <a class="reference internal" href="../reference/generated/lcms2.Gamut.html#lcms2.Gamut" title="lcms2.Gamut"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.Gamut</span></code></a> (a LittleCMS gamut boundary
+descriptor) whose <code class="docutils literal notranslate"><span class="pre">contains(lab)</span></code> tests any number of Lab colors at once, without the GIL. It is fast and
+approximate: Lab space is cut into 16 x 16 directions around mid gray, so colors within a few delta E of the
+boundary can go either way. <code class="docutils literal notranslate"><span class="pre">lcms2.Gamut(lab)</span></code> builds one from any measured or computed Lab colors. For the
+exact answer for a printer, proof with <code class="docutils literal notranslate"><span class="pre">gamut_check=True</span></code> (see <a class="reference internal" href="transforms.html"><span class="doc">Transforms</span></a> and the lesson
+<a class="reference internal" href="../tutorial/02_images/02_proofing/index.html"><span class="doc">2.2 Soft proofing and gamut checks</span></a>).</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">srgb</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="p">(</span><span class="s2">"sRGB"</span><span class="p">)</span><span class="o">.</span><span class="n">gamut</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">srgb</span><span class="o">.</span><span class="n">contains</span><span class="p">([[</span><span class="mi">60</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">],</span> <span class="p">[</span><span class="mi">60</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">120</span><span class="p">]])</span>
 <span class="go">array([ True, False])</span>
@@ -508,7 +515,7 @@ perceptual, relative colorimetric and saturation intents:</p>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">tac</span></code> is the total ink limit in percent; the separation keeps <code class="docutils literal notranslate"><span class="pre">C</span> <span class="pre">+</span> <span class="pre">M</span> <span class="pre">+</span> <span class="pre">Y</span> <span class="pre">+</span> <span class="pre">K</span></code> under it.
-<code class="docutils literal notranslate"><span class="pre">gcr</span></code> (0..1) sets how much of the grey component black ink replaces, <code class="docutils literal notranslate"><span class="pre">black_start</span></code> the
+<code class="docutils literal notranslate"><span class="pre">gcr</span></code> (0..1) sets how much of the gray component black ink replaces, <code class="docutils literal notranslate"><span class="pre">black_start</span></code> the
 level where black begins and <code class="docutils literal notranslate"><span class="pre">black_max</span></code> the most black used. <code class="docutils literal notranslate"><span class="pre">primaries</span></code> takes measured
 absolute D50 Lab for <code class="docutils literal notranslate"><span class="pre">paper</span></code>, <code class="docutils literal notranslate"><span class="pre">c</span></code>, <code class="docutils literal notranslate"><span class="pre">m</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">k</span></code> and the overprints <code class="docutils literal notranslate"><span class="pre">my</span></code>, <code class="docutils literal notranslate"><span class="pre">cy</span></code>,
 <code class="docutils literal notranslate"><span class="pre">cm</span></code>, <code class="docutils literal notranslate"><span class="pre">cmy</span></code>. Print conditions are rows of <code class="docutils literal notranslate"><span class="pre">lcms2/_data/cmyk_spaces.csv</span></code>.</p>

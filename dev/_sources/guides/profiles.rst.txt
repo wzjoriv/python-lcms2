@@ -2,6 +2,7 @@ Profiles
 ========
 
 A :class:`lcms2.Profile` wraps one ICC profile.
+Tutorial lesson: :doc:`../tutorial/01_basics/02_profiles/index`.
 
 Getting one
 -----------
@@ -51,7 +52,8 @@ Creating profiles
    * - ``Profile.linearization(curves, color_space)``
      - A per-channel curve device link.
 
-White points accept an illuminant name (``"D65"``, ``"A"``, ``"F2"``, ...) or ``(x, y)`` / ``xyY``. Only
+White points accept an illuminant name (``"D65"``, ``"A"``, ``"F2"``, ...) or ``(x, y)`` / ``xyY``; for ``Profile.rgb``,
+``Profile.gray`` and ``Profile.lab`` a bare number is a daylight temperature in kelvin (see :doc:`colorimetry`). Only
 ``Profile.lab`` also takes ``temperature=``.
 
 Inspecting
@@ -63,7 +65,7 @@ Inspecting
    >>> p
    <Profile 'FOGRA39L Coated' CMYK output v2.2>
    >>> p.color_space, p.pcs, p.device_class, p.channels
-   ('CMYK', 'Lab', 'output', 4)
+   (<ColorSpaceSignature.CMYK: 'CMYK'>, <ColorSpaceSignature.LAB: 'Lab'>, <DeviceClass.OUTPUT: 'output'>, 4)
 
 Header: ``version``, ``device_class``, ``color_space``, ``pcs``, ``rendering_intent``, ``creation_date``, ``profile_id``,
 ``header`` (everything at once; ``set_header(**fields)`` to change several).
@@ -73,7 +75,7 @@ Tags: ``tags``, ``has_tag(sig)``, ``read_tag_raw(sig)``, ``write_tag_raw(sig, da
 ``media_white_point``, ``chromatic_adaptation``, ``colorants``, ``luminance``, ``trc`` (as :class:`~lcms2.ToneCurve`).
 Capabilities: ``is_matrix_shaper``, ``is_clut(intent, direction)``, ``is_intent_supported(intent)``,
 ``supported_intents``, ``black_point(intent)``, ``tac`` (total area coverage), ``named_colors``,
-``estimate_gamma()`` (RGB profiles: the gamma of the grey axis, whatever the tags), ``gamut()`` (see `Gamut`_).
+``estimate_gamma()`` (RGB profiles: the gamma of the gray axis, whatever the tags), ``gamut()`` (see `Gamut`_).
 
 .. code-block:: python
 
@@ -94,7 +96,7 @@ profile.
 
 .. code-block:: python
 
-   >>> lcms2.Profile("FOGRA39L_coated.icc").channel_names
+   >>> lcms2.Profile("Coated CMYK").channel_names
    ('c', 'm', 'y', 'k')
    >>> lcms2.Profile("Lab").device_domain
    [(0.0, 100.0), (-128.0, 127.0), (-128.0, 127.0)]
@@ -118,7 +120,7 @@ Metadata
 
 ``metadata`` is the ICC ``meta`` tag, a dictionary of strings that tools use for things like a camera model
 or a look name. It behaves like a ``dict`` and every change is written to the profile, so ``save()`` keeps
-it; assign a mapping to replace it all, or ``{}`` to remove the tag. Localised display names are not handled.
+it; assign a mapping to replace it all, or ``{}`` to remove the tag. Localized display names are not handled.
 
 .. code-block:: python
 
@@ -130,11 +132,12 @@ it; assign a mapping to replace it all, or ``{}`` to remove the tag. Localised d
 Gamut
 ~~~~~
 
-``profile.gamut()`` samples the device's colours into a :class:`lcms2.Gamut` (a LittleCMS gamut boundary
-descriptor) whose ``contains(lab)`` tests any number of Lab colours at once, without the GIL. It is fast and
-approximate: Lab space is cut into 16 x 16 directions around mid grey, so colours within a few delta E of the
-boundary can go either way. ``lcms2.Gamut(lab)`` builds one from any measured or computed Lab colours. For the
-exact answer for a printer, proof with ``gamut_check=True`` (see :doc:`transforms`).
+``profile.gamut()`` samples the device's colors into a :class:`lcms2.Gamut` (a LittleCMS gamut boundary
+descriptor) whose ``contains(lab)`` tests any number of Lab colors at once, without the GIL. It is fast and
+approximate: Lab space is cut into 16 x 16 directions around mid gray, so colors within a few delta E of the
+boundary can go either way. ``lcms2.Gamut(lab)`` builds one from any measured or computed Lab colors. For the
+exact answer for a printer, proof with ``gamut_check=True`` (see :doc:`transforms` and the lesson
+:doc:`../tutorial/02_images/02_proofing/index`).
 
 .. code-block:: python
 
@@ -189,7 +192,7 @@ perceptual, relative colorimetric and saturation intents:
    lcms2.spaces.PrintCMYKSpace(tac=300).to_icc_profile("press.icc")
 
 ``tac`` is the total ink limit in percent; the separation keeps ``C + M + Y + K`` under it.
-``gcr`` (0..1) sets how much of the grey component black ink replaces, ``black_start`` the
+``gcr`` (0..1) sets how much of the gray component black ink replaces, ``black_start`` the
 level where black begins and ``black_max`` the most black used. ``primaries`` takes measured
 absolute D50 Lab for ``paper``, ``c``, ``m``, ``y``, ``k`` and the overprints ``my``, ``cy``,
 ``cm``, ``cmy``. Print conditions are rows of ``lcms2/_data/cmyk_spaces.csv``.

@@ -276,6 +276,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -574,6 +578,8 @@
 
 
 
+<div class="viewcode-block" id="DeviceClass">
+<a class="viewcode-back" href="../../reference/generated/lcms2.DeviceClass.html#lcms2.DeviceClass">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">DeviceClass</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""ICC profile/device class, with readable values (``"display"``) and the header signature.</span>
 
@@ -604,6 +610,8 @@
 <span class="w">        </span><span class="sd">"""The 4-character header signature (``"mntr"`` for DISPLAY)."""</span>
         <span class="k">return</span> <span class="n">_CLASS_SIGS</span><span class="p">[</span><span class="bp">self</span><span class="p">]</span>
 
+<div class="viewcode-block" id="DeviceClass.from_signature">
+<a class="viewcode-back" href="../../reference/generated/lcms2.DeviceClass.html#lcms2.DeviceClass.from_signature">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_signature</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">sig</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DeviceClass</span> <span class="o">|</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The class for a header signature; unknown signatures are returned unchanged.</span>
@@ -626,7 +634,9 @@
         <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">_CLASS_SIGS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="k">if</span> <span class="n">v</span> <span class="o">==</span> <span class="n">sig</span><span class="p">:</span>
                 <span class="k">return</span> <span class="n">k</span>
-        <span class="k">return</span> <span class="n">sig</span>
+        <span class="k">return</span> <span class="n">sig</span></div>
+</div>
+
 
 
 <span class="n">_CLASS_SIGS</span> <span class="o">=</span> <span class="p">{</span>
@@ -640,6 +650,8 @@
 <span class="p">}</span>
 
 
+<div class="viewcode-block" id="ColorSpaceSignature">
+<a class="viewcode-back" href="../../reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ColorSpaceSignature</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""ICC data colour spaces by header signature without padding (``"RGB"``, ``"Lab"``, ``"CMYK"``).</span>
 
@@ -677,6 +689,8 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span>
 
+<div class="viewcode-block" id="ColorSpaceSignature.from_signature">
+<a class="viewcode-back" href="../../reference/generated/lcms2.ColorSpaceSignature.html#lcms2.ColorSpaceSignature.from_signature">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_signature</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">sig</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ColorSpaceSignature</span> <span class="o">|</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The member for a (possibly space-padded) signature; unknown ones come back stripped.</span>
@@ -700,7 +714,9 @@
         <span class="k">try</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">s</span>
+            <span class="k">return</span> <span class="n">s</span></div>
+</div>
+
 
 
 <span class="c1"># ---- Shared defaults and encodings ----</span>

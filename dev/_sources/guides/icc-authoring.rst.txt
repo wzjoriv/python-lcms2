@@ -3,6 +3,8 @@ ICC authoring
 
 ``lcms2.Profile(space)`` turns any :class:`~lcms2.ColorSpace` into an ICC profile that other color
 management systems (Photoshop, browsers, OS color pipelines) can use.
+The spaces themselves are covered in :doc:`spaces`; tutorial lessons:
+:doc:`../tutorial/04_icc_authoring/01_custom_spaces/index` and :doc:`../tutorial/04_icc_authoring/02_print_cmyk/index`.
 
 How it works
 ------------
@@ -51,9 +53,9 @@ and ``result.sampled_error`` and ``notes`` give their measured XYZ error. Pass `
 
 .. note::
 
-   Spaces with a circular hue channel (HSV, HSL, HWB, LCh, OKLCh) are sampled into a CLUT in v2 and v4
+   Spaces with a circular hue channel (HSV, HWB, LCh, OKLCh) are sampled into a CLUT in v2 and v4
    (``version=5`` writes them exactly as calculator elements). ICC interpolation is linear and does not
-   wrap hue, so colours whose hue lies between the last grid point and 360° are interpolated through the
+   wrap hue, so colors whose hue lies between the last grid point and 360° are interpolated through the
    whole hue range. For LCh-like spaces (LCh, OKLCh) the PCS-to-device table is sampled on a CIELab grid
    that puts the hue seam between grid nodes and crowds nodes near the neutral axis, which keeps that
    error small; v2 profiles of these spaces use a Lab PCS for this. HSV-like spaces still show it near
@@ -61,9 +63,10 @@ and ``result.sampled_error`` and ``notes`` give their measured XYZ error. Pass `
    space itself (``lcms2.convert(x, "sRGB", "oklch")``) is exact, and so is a transform into
    ``space.profile``, which finishes with the space's own math.
 
-Sampled grids are accurate to about 1 to 2 dE2000 for HSV and HWB, and under 1.5 for LCh and OKLCh, at the
-default 33 points per axis (measured on sRGB colors). ``to_icc_profile(grid_size=65)`` roughly halves that, at about 3 MB per profile. Profiles that only
-convert one way (no ``from_xyz``) are written as input profiles with an A2B0 table only.
+Sampled grids are accurate to about 1 to 2 dE2000 for HSV and HWB, and under 1.5 for LCh and OKLCh, at the default 33
+points per axis (measured on sRGB colors). ``to_icc_profile(grid_size=65)`` roughly halves that, at about 7 MB per
+profile (about 3.3 MB with ``version=2``). Profiles that only convert one way (no ``from_xyz``) are written as input
+profiles with an A2B0 table only.
 
 Device values
 -------------

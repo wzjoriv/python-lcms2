@@ -277,6 +277,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_version.html">lcms2.get_version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.supported_intents.html">lcms2.supported_intents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.spaces.html">lcms2.spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.icc.html">lcms2.icc</a></li>
@@ -330,7 +334,9 @@
           <section id="icc-authoring">
 <h1>ICC authoring<a class="headerlink" href="#icc-authoring" title="Link to this heading">¶</a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">lcms2.Profile(space)</span></code> turns any <a class="reference internal" href="../reference/generated/lcms2.spaces.html#lcms2.spaces.ColorSpace" title="lcms2.spaces.ColorSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColorSpace</span></code></a> into an ICC profile that other color
-management systems (Photoshop, browsers, OS color pipelines) can use.</p>
+management systems (Photoshop, browsers, OS color pipelines) can use.
+The spaces themselves are covered in <a class="reference internal" href="spaces.html"><span class="doc">Color spaces</span></a>; tutorial lessons:
+<a class="reference internal" href="../tutorial/04_icc_authoring/01_custom_spaces/index.html"><span class="doc">4.1 Custom spaces as ICC profiles</span></a> and <a class="reference internal" href="../tutorial/04_icc_authoring/02_print_cmyk/index.html"><span class="doc">4.2 Print CMYK</span></a>.</p>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading">¶</a></h2>
 <p>The space’s <code class="docutils literal notranslate"><span class="pre">to_xyz</span></code> / <code class="docutils literal notranslate"><span class="pre">from_xyz</span></code> are run once on a tracing array that records every NumPy operation. The
@@ -353,7 +359,7 @@ recorded graph is then matched against ICC building blocks, in order of exactnes
 <p><code class="docutils literal notranslate"><span class="pre">to_icc_profile</span></code> returns an <a class="reference internal" href="../reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteResult" title="lcms2.icc.ICCWriteResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ICCWriteResult</span></code></a>. <code class="docutils literal notranslate"><span class="pre">result.exact</span></code> is True for the <code class="docutils literal notranslate"><span class="pre">exact_*</span></code>
 methods.</p>
 <p>With the default <code class="docutils literal notranslate"><span class="pre">version=4</span></code>, OKLab’s XYZ goes beyond the 0 to 1.99997 range that v2 and v4 can store, so the
-writer emits <code class="docutils literal notranslate"><span class="pre">clipped_lut</span></code> tables and issues an <code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.ICCWriteWarning</span></code> (<code class="docutils literal notranslate"><span class="pre">strict=True</span></code> raises
+writer emits <code class="docutils literal notranslate"><span class="pre">clipped_lut</span></code> tables and issues an <a class="reference internal" href="../reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteWarning" title="lcms2.icc.ICCWriteWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.ICCWriteWarning</span></code></a> (<code class="docutils literal notranslate"><span class="pre">strict=True</span></code> raises
 instead). <code class="docutils literal notranslate"><span class="pre">version=5</span></code> keeps the full range.</p>
 </section>
 <section id="writing-traceable-functions">
@@ -366,14 +372,14 @@ array values, iteration, or calls into other libraries. Helpers that must accept
 <a class="reference internal" href="../reference/generated/lcms2.colorimetry.html#lcms2.colorimetry.as_float_array" title="lcms2.colorimetry.as_float_array"><code class="xref py py-func docutils literal notranslate"><span class="pre">lcms2.colorimetry.as_float_array()</span></code></a>, which passes the tracing array through.</p>
 <p>When a function cannot be traced, the writer still finds per-channel curves and matrices by probing the
 function numerically (those profiles stay exact); anything else becomes denser sampled tables. Sampled
-tables written because of a tracing failure issue an <code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.ICCWriteWarning</span></code> naming the operation,
+tables written because of a tracing failure issue an <a class="reference internal" href="../reference/generated/lcms2.icc.html#lcms2.icc.ICCWriteWarning" title="lcms2.icc.ICCWriteWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">lcms2.ICCWriteWarning</span></code></a> naming the operation,
 and <code class="docutils literal notranslate"><span class="pre">result.sampled_error</span></code> and <code class="docutils literal notranslate"><span class="pre">notes</span></code> give their measured XYZ error. Pass <code class="docutils literal notranslate"><span class="pre">strict=True</span></code> to get an
 <code class="docutils literal notranslate"><span class="pre">ICCWriteError</span></code> instead whenever no exact representation is found.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Spaces with a circular hue channel (HSV, HSL, HWB, LCh, OKLCh) are sampled into a CLUT in v2 and v4
+<p>Spaces with a circular hue channel (HSV, HWB, LCh, OKLCh) are sampled into a CLUT in v2 and v4
 (<code class="docutils literal notranslate"><span class="pre">version=5</span></code> writes them exactly as calculator elements). ICC interpolation is linear and does not
-wrap hue, so colours whose hue lies between the last grid point and 360° are interpolated through the
+wrap hue, so colors whose hue lies between the last grid point and 360° are interpolated through the
 whole hue range. For LCh-like spaces (LCh, OKLCh) the PCS-to-device table is sampled on a CIELab grid
 that puts the hue seam between grid nodes and crowds nodes near the neutral axis, which keeps that
 error small; v2 profiles of these spaces use a Lab PCS for this. HSV-like spaces still show it near
@@ -381,9 +387,10 @@ hue 0/360. Converting with the
 space itself (<code class="docutils literal notranslate"><span class="pre">lcms2.convert(x,</span> <span class="pre">&quot;sRGB&quot;,</span> <span class="pre">&quot;oklch&quot;)</span></code>) is exact, and so is a transform into
 <code class="docutils literal notranslate"><span class="pre">space.profile</span></code>, which finishes with the space’s own math.</p>
 </div>
-<p>Sampled grids are accurate to about 1 to 2 dE2000 for HSV and HWB, and under 1.5 for LCh and OKLCh, at the
-default 33 points per axis (measured on sRGB colors). <code class="docutils literal notranslate"><span class="pre">to_icc_profile(grid_size=65)</span></code> roughly halves that, at about 3 MB per profile. Profiles that only
-convert one way (no <code class="docutils literal notranslate"><span class="pre">from_xyz</span></code>) are written as input profiles with an A2B0 table only.</p>
+<p>Sampled grids are accurate to about 1 to 2 dE2000 for HSV and HWB, and under 1.5 for LCh and OKLCh, at the default 33
+points per axis (measured on sRGB colors). <code class="docutils literal notranslate"><span class="pre">to_icc_profile(grid_size=65)</span></code> roughly halves that, at about 7 MB per
+profile (about 3.3 MB with <code class="docutils literal notranslate"><span class="pre">version=2</span></code>). Profiles that only convert one way (no <code class="docutils literal notranslate"><span class="pre">from_xyz</span></code>) are written as input
+profiles with an A2B0 table only.</p>
 </section>
 <section id="device-values">
 <h2>Device values<a class="headerlink" href="#device-values" title="Link to this heading">¶</a></h2>
