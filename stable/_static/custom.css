@@ -34,3 +34,11 @@ table.docutils td,
 table.docutils th {
     vertical-align: top;
 }
+
+/* Page changes: the sidebar, header and table of contents stay still while the article cross-fades. */
+@view-transition { navigation: auto; }
+.sidebar-drawer { view-transition-name: sidebar; }
+.mobile-header { view-transition-name: header; }
+.toc-drawer { view-transition-name: toc; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 120ms; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
