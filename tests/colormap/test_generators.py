@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+import lcms2
 from lcms2.colormap import Colormap
 from lcms2.colormap import names as list_maps
 from lcms2.colormap._build import oklab_to_lch
@@ -70,4 +71,21 @@ def test_qualitative_distinct(k):
 
 
 def test_builtin_names_present():
-    assert {"glacier", "polar", "halo", "parade"} <= set(list_maps())
+    assert {"glacier", "polar", "halo", "parade", "graphite", "mosaic"} <= set(list_maps())
+
+
+def test_graphite_is_neutral_and_even():
+    cm = Colormap.get("graphite")
+    lab = lcms2.convert(cm.colors, "sRGB", "Lab")
+    assert np.abs(lab[:, 1:]).max() < 0.01
+    assert cm.is_lightness_monotonic() and cm.uniformity() < 0.01
+
+
+@pytest.mark.parametrize("vision", [None, "deuteranopia", "protanopia", "tritanopia"])
+def test_mosaic_categories_stay_distinct(vision):
+    cm = Colormap.get("mosaic")
+    assert len(cm) == 12
+    lab = lcms2.convert((cm.simulate(vision) if vision else cm).colors, "sRGB", "Lab")
+    de = lcms2.delta_e(lab[:, None], lab[None]) + np.eye(12) * 99
+    assert de.min() > 11
+    assert de[:4, :4].min() > 15
