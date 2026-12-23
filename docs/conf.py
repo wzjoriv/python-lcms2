@@ -64,6 +64,7 @@ html_title = project
 html_static_path = ["_static"]
 templates_path = ["_templates"]
 html_css_files = ["custom.css"]
+html_js_files = ["sidebar-scroll.js"]
 html_context = {
     "docs_channel": DOCS_CHANNEL,
     "docs_base_url": DOCS_BASE_URL,
