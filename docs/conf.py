@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "docs" / "_ext"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
 import lcms2  # noqa: E402
 
@@ -30,6 +31,7 @@ extensions = [
     "sphinx_design",
     "tutorial_pages",
     "top_level_aliases",
+    "devkit.sphinx_nav",
 ]
 
 source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
@@ -64,7 +66,6 @@ html_title = project
 html_static_path = ["_static"]
 templates_path = ["_templates"]
 html_css_files = ["custom.css"]
-html_js_files = ["sidebar-scroll.js"]
 html_context = {
     "docs_channel": DOCS_CHANNEL,
     "docs_base_url": DOCS_BASE_URL,
