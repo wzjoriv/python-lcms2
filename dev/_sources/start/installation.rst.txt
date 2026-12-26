@@ -56,7 +56,7 @@ Check what you got:
 
    >>> import lcms2
    >>> lcms2.__version__, lcms2.get_version()   # package, bundled LittleCMS
-   ('0.11.0', '2.20')
+   ('0.12.0', '2.20')
 
 From source
 -----------
