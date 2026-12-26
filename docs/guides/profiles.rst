@@ -182,6 +182,10 @@ Neugebauer ink model. They approximate a coated (FOGRA39-like, 330 % ink limit) 
 (FOGRA29-like, 300 %) offset press; they are **not** FOGRA characterization data, so use your
 printer's profile when it supplies one. Both use medium GCR.
 
+The first use builds the profile, which takes a second or two; python-lcms2 then saves it (about
+1.6 MB) in the user cache folder, so later processes open it at once. :func:`lcms2.clear_cache`
+removes the saved files, and ``LCMS2_NO_CACHE=1`` turns the cache off.
+
 :meth:`Profile.cmyk <lcms2.Profile.cmyk>` builds your own, with A2B and B2A tables for the
 perceptual, relative colorimetric and saturation intents:
 
