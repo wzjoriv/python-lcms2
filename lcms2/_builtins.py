@@ -8,7 +8,7 @@ import functools
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from . import _lcms2
+from . import _cache, _lcms2
 from ._constants import DEFAULT_COPYRIGHT
 from ._data import ALL_RGB_SPACES, CMYK_SPACES
 from ._names import normalize_name
@@ -30,9 +30,16 @@ def _rgb(name: str) -> Callable[[], Any]:
 
 @functools.cache
 def _cmyk_bytes(name: str) -> bytes:
+    from . import __version__
     from .spaces import PrintCMYKSpace
 
-    return (
+    if (data := _cache.load(name, __version__)) is not None:
+        try:
+            _lcms2.profile_open(data)
+            return data
+        except Exception:
+            pass
+    data = (
         PrintCMYKSpace(name)
         .to_icc_profile(
             description=name,
@@ -40,6 +47,8 @@ def _cmyk_bytes(name: str) -> bytes:
         )
         .data
     )
+    _cache.store(name, __version__, data)
+    return data
 
 
 def _cmyk(name: str) -> Callable[[], Any]:

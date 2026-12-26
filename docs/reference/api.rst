@@ -29,6 +29,7 @@ Core
    set_adaptation_state
    set_threads
    get_threads
+   clear_cache
    DeviceClass
    ColorSpaceSignature
 

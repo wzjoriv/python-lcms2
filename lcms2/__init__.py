@@ -25,6 +25,7 @@ __version__ = "0.11.0"
 __author__ = "Josue N Rivera"
 
 from . import _lcms2, cgats, colorimetry, colormap, icc, spaces
+from ._cache import clear_cache
 from ._cms_settings import set_adaptation_state, supported_intents
 from ._constants import ColorSpaceSignature, DeviceClass, Flag, Intent
 from ._convert import convert
@@ -97,4 +98,5 @@ __all__ = [
     "set_adaptation_state",
     "set_threads",
     "get_threads",
+    "clear_cache",
 ]
