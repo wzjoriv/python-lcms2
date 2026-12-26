@@ -1,0 +1,6 @@
+﻿lcms2.clear\_cache
+==================
+
+.. currentmodule:: lcms2
+
+.. autofunction:: clear_cache

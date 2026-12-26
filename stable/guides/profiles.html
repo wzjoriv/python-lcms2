@@ -193,7 +193,7 @@
   <span class="sidebar-brand-text">python-lcms2</span>
   
 </a><div class="sidebar-versions">
-  <span class="sidebar-versions-label">0.11.0</span>
+  <span class="sidebar-versions-label">0.12.0</span>
   <a href="https://wzjoriv.github.io/python-lcms2/stable/" class="current">stable</a>
   <a href="https://wzjoriv.github.io/python-lcms2/dev/" class="">dev</a>
 </div><form class="sidebar-search-container" method="get" action="../search.html" role="search">
@@ -275,6 +275,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_adaptation_state.html">lcms2.set_adaptation_state</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.set_threads.html">lcms2.set_threads</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.get_threads.html">lcms2.get_threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.clear_cache.html">lcms2.clear_cache</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.DeviceClass.html">lcms2.DeviceClass</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.ColorSpaceSignature.html">lcms2.ColorSpaceSignature</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/generated/lcms2.colorimetry.html">lcms2.colorimetry</a></li>
@@ -290,6 +291,28 @@
 </ul>
 
 </div></div>
+<script>
+  (() => {
+    const scroller = document.currentScript.previousElementSibling;
+    const place = (top) => scroller.scrollTo({ top, behavior: "instant" });
+    const current = scroller.querySelector(".current-page > a");
+    const inside = (link) => link.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem("python-lcms2-sidebar") || "null"); } catch (error) { saved = null; }
+    if (saved && current && saved.href && new URL(saved.href).pathname === location.pathname) {
+      place(inside(current) - saved.offset);
+    } else if (saved) {
+      place(saved.top);
+    }
+    if (current) {
+      const box = current.getBoundingClientRect();
+      const view = scroller.getBoundingClientRect();
+      if (box.top < view.top || box.bottom > view.bottom) {
+        place(inside(current) - (view.height - box.height) / 2);
+      }
+    }
+  })();
+</script>
       </div>
       
     </div>
@@ -503,6 +526,9 @@ from published ISO 12647-2 aims (paper, solid and overprint Lab, tone value incr
 Neugebauer ink model. They approximate a coated (FOGRA39-like, 330 % ink limit) and an uncoated
 (FOGRA29-like, 300 %) offset press; they are <strong>not</strong> FOGRA characterization data, so use your
 printer’s profile when it supplies one. Both use medium GCR.</p>
+<p>The first use builds the profile, which takes a second or two; python-lcms2 then saves it (about
+1.6 MB) in the user cache folder, so later processes open it at once. <a class="reference internal" href="../reference/generated/lcms2.clear_cache.html#lcms2.clear_cache" title="lcms2.clear_cache"><code class="xref py py-func docutils literal notranslate"><span class="pre">lcms2.clear_cache()</span></code></a>
+removes the saved files, and <code class="docutils literal notranslate"><span class="pre">LCMS2_NO_CACHE=1</span></code> turns the cache off.</p>
 <p><a class="reference internal" href="../reference/generated/lcms2.Profile.html#lcms2.Profile.cmyk" title="lcms2.Profile.cmyk"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Profile.cmyk</span></code></a> builds your own, with A2B and B2A tables for the
 perceptual, relative colorimetric and saturation intents:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">press</span> <span class="o">=</span> <span class="n">lcms2</span><span class="o">.</span><span class="n">Profile</span><span class="o">.</span><span class="n">cmyk</span><span class="p">(</span><span class="n">tac</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">gcr</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">black_start</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>    <span class="c1"># neutrals in black ink only</span>
@@ -608,11 +634,11 @@ intents work only from CMYK, so a transform takes <code class="docutils literal 
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=1a9b1e2b"></script>
+</div><script src="../_static/documentation_options.js?v=b7cb6ee7"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script data-storage-key="python-lcms2-sidebar" src="../_static/devkit-sidebar.js?v=2f6b09d6"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
-    <script src="../_static/sidebar-scroll.js?v=c627a592"></script>
     </body>
 </html>

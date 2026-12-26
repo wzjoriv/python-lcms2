@@ -1,0 +1,90 @@
+﻿lcms2.ColorSpaceSignature
+=========================
+
+.. currentmodule:: lcms2
+
+.. autoclass:: ColorSpaceSignature
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ColorSpaceSignature.encode
+      ~ColorSpaceSignature.replace
+      ~ColorSpaceSignature.split
+      ~ColorSpaceSignature.rsplit
+      ~ColorSpaceSignature.join
+      ~ColorSpaceSignature.capitalize
+      ~ColorSpaceSignature.casefold
+      ~ColorSpaceSignature.title
+      ~ColorSpaceSignature.center
+      ~ColorSpaceSignature.count
+      ~ColorSpaceSignature.expandtabs
+      ~ColorSpaceSignature.find
+      ~ColorSpaceSignature.partition
+      ~ColorSpaceSignature.index
+      ~ColorSpaceSignature.ljust
+      ~ColorSpaceSignature.lower
+      ~ColorSpaceSignature.lstrip
+      ~ColorSpaceSignature.rfind
+      ~ColorSpaceSignature.rindex
+      ~ColorSpaceSignature.rjust
+      ~ColorSpaceSignature.rstrip
+      ~ColorSpaceSignature.rpartition
+      ~ColorSpaceSignature.splitlines
+      ~ColorSpaceSignature.strip
+      ~ColorSpaceSignature.swapcase
+      ~ColorSpaceSignature.translate
+      ~ColorSpaceSignature.upper
+      ~ColorSpaceSignature.startswith
+      ~ColorSpaceSignature.endswith
+      ~ColorSpaceSignature.removeprefix
+      ~ColorSpaceSignature.removesuffix
+      ~ColorSpaceSignature.isascii
+      ~ColorSpaceSignature.islower
+      ~ColorSpaceSignature.isupper
+      ~ColorSpaceSignature.istitle
+      ~ColorSpaceSignature.isspace
+      ~ColorSpaceSignature.isdecimal
+      ~ColorSpaceSignature.isdigit
+      ~ColorSpaceSignature.isnumeric
+      ~ColorSpaceSignature.isalpha
+      ~ColorSpaceSignature.isalnum
+      ~ColorSpaceSignature.isidentifier
+      ~ColorSpaceSignature.isprintable
+      ~ColorSpaceSignature.zfill
+      ~ColorSpaceSignature.format
+      ~ColorSpaceSignature.format_map
+      ~ColorSpaceSignature.maketrans
+      ~ColorSpaceSignature.from_signature
+      ~ColorSpaceSignature.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ColorSpaceSignature.XYZ
+      ~ColorSpaceSignature.LAB
+      ~ColorSpaceSignature.LUV
+      ~ColorSpaceSignature.YCBCR
+      ~ColorSpaceSignature.YXY
+      ~ColorSpaceSignature.RGB
+      ~ColorSpaceSignature.GRAY
+      ~ColorSpaceSignature.HSV
+      ~ColorSpaceSignature.HLS
+      ~ColorSpaceSignature.CMYK
+      ~ColorSpaceSignature.CMY
+      ~ColorSpaceSignature.MCH5
+      ~ColorSpaceSignature.MCH6
+      ~ColorSpaceSignature.MCH7
+      ~ColorSpaceSignature.MCH8
+   
+   
