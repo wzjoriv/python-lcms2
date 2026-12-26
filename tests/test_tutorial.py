@@ -21,9 +21,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "docs" / "_ext"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
-import tutorial_pages  # noqa: E402
+from devkit.tutorial_pages import course  # noqa: E402
+
+COURSE = course(ROOT / "docs")
 
 SCRIPTS = sorted((ROOT / "tutorial").glob("[0-9][0-9]_*/[0-9][0-9]_*/*.py"))
 
@@ -69,30 +71,30 @@ def test_tutorial_pages_render():
         {path.parent for path in SCRIPTS} | {path.parent.parent for path in SCRIPTS} | {ROOT / "tutorial"}
     )
     for folder in folders:
-        text = tutorial_pages.page(folder)
+        text = COURSE.page(folder)
         assert "<img" not in text, folder
         assert not re.findall(r"\]\([^)\s]*(?:/|README\.md)\)", text), folder
 
 
 def test_lesson_page_has_title_files_and_next():
     folder = ROOT / "tutorial" / "01_basics" / "01_conversions"
-    lines = tutorial_pages.page(folder).splitlines()
+    lines = COURSE.page(folder).splitlines()
     assert lines[0].startswith("# 1.1 ")
     assert any(line.startswith("**Files:** [`conversions.py`](https://github.com/") for line in lines)
     assert "](../02_profiles/index.md)" in "\n".join(lines)
 
 
 def test_chapters_have_toctrees_and_overview_does_not():
-    overview = tutorial_pages.page(ROOT / "tutorial")
+    overview = COURSE.page(ROOT / "tutorial")
     assert overview.startswith("# Course overview\n")
     assert "{toctree}" not in overview
-    assert "01_conversions/index" in tutorial_pages.page(ROOT / "tutorial" / "01_basics")
+    assert "01_conversions/index" in COURSE.page(ROOT / "tutorial" / "01_basics")
 
 
 def test_tutorial_pages_are_stable(tmp_path):
-    first = {path: path.read_bytes() for path in tutorial_pages.generate(tmp_path)}
+    first = {path: path.read_bytes() for path in COURSE.generate(tmp_path)}
     stamps = {path: path.stat().st_mtime_ns for path in first}
-    second = tutorial_pages.generate(tmp_path)
+    second = COURSE.generate(tmp_path)
     assert set(second) == set(first)
     assert all(
         path.read_bytes() == first[path] and path.stat().st_mtime_ns == stamps[path] for path in second
