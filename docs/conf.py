@@ -29,7 +29,7 @@ extensions = [
     "sphinx.ext.viewcode",
     "myst_parser",
     "sphinx_design",
-    "tutorial_pages",
+    "devkit.tutorial_pages",
     "top_level_aliases",
     "devkit.sphinx_nav",
 ]
