@@ -21,7 +21,7 @@ spaces
     Color spaces defined by conversions to and from CIE XYZ (D50).
 """
 
-__version__ = "0.11.0"
+__version__ = "0.12.0"
 __author__ = "Josue N Rivera"
 
 from . import _lcms2, cgats, colorimetry, colormap, icc, spaces
